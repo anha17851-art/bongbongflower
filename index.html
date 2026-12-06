@@ -602,6 +602,22 @@ body.hub-light .quest-card { background: rgba(255,255,255,0.75); border-color: #
 .rp-gift-btn:hover { transform: scale(1.08); background: rgba(255,180,225,0.3); }
 body.hub-light .rp-gift-btn { background: #fff0f8; border-color: #e4bce0; }
 @media (max-width: 640px) { .food-gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* THE QUA TANG HIEN ANH DO AN TRONG DOAN CHAT */
+.chat-gift-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; margin-bottom: 8px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,225,245,0.2));
+    border: 1.5px solid rgba(255,255,255,0.72);
+    box-shadow: 0 4px 12px rgba(120,35,85,0.18);
+}
+.chat-gift-img {
+    width: 56px; height: 56px; object-fit: contain; flex-shrink: 0;
+    filter: drop-shadow(0 2px 5px rgba(255,255,255,0.45));
+}
+.chat-gift-img.gif-cutout { filter: url(#removeWhiteBg) drop-shadow(0 2px 5px rgba(255,255,255,0.45)); }
+.chat-gift-info { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.chat-gift-badge { font-size: 11px; font-weight: 700; opacity: 0.94; }
+.chat-gift-title { font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(130,35,85,0.35); }
 </style>
 </head>
 
@@ -3707,6 +3723,141 @@ pullGardenFromCloud(true);
         await syncMyWalletAndBagFromCloud();
     })();
 })(); 
+    /* === HIEN ANH MON QUA TRONG DOAN CHAT & HOI UC === */
+(function initGiftCardInChat() {
+    const FALLBACK_FOOD_URLS = {
+        "Món Ngọt 1": "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg",
+        "Món Ngon 2": "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg",
+        "Quà Động 3": "https://i.postimg.cc/w76DkH17/IMG-5503.gif",
+        "Món Ngon 4": "https://i.postimg.cc/VdYXF1Jk/IMG-5504.jpg",
+        "Món Ngon 5": "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg",
+        "Món Ngon 6": "https://i.postimg.cc/HVpbtHrH/IMG-5506.jpg",
+        "Món Ngon 7": "https://i.postimg.cc/jLsyhKD0/IMG-5507.jpg",
+        "Món Ngon 8": "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg",
+        "Món Ngon 9": "https://i.postimg.cc/0b87CxzP/IMG-5509.jpg",
+        "Món Ngon 10": "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg",
+        "Đặc Sản Động 11": "https://i.postimg.cc/crsfcZr5/IMG-5511.gif",
+        "Đặc Sản Động 12": "https://i.postimg.cc/5j5wvj2c/IMG-5512.gif"
+    };
+    const giftPngCache = {};
+
+    function cutoutGiftImg(srcUrl, imgEl) {
+        if (!srcUrl || !imgEl) return;
+        if (giftPngCache[srcUrl]) { imgEl.src = giftPngCache[srcUrl]; return; }
+        if (srcUrl.startsWith("data:")) return;
+        const probe = new Image();
+        probe.crossOrigin = "anonymous";
+        probe.onload = function() {
+            try {
+                const W = probe.width, H = probe.height;
+                const cv = document.createElement("canvas");
+                cv.width = W; cv.height = H;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(probe, 0, 0);
+                const id = ctx.getImageData(0, 0, W, H), d = id.data;
+                const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+                const isW = i => {
+                    const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
+                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                    return mn > 220 && (mx - mn) < 30;
+                };
+                let hd = 0, tl = 0;
+                const push = (x, y) => {
+                    if (x < 0 || x >= W || y < 0 || y >= H) return;
+                    const idx = y * W + x;
+                    if (vis[idx]) return;
+                    if (isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+                };
+                for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); }
+                for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
+                while (hd < tl) {
+                    const c = q[hd++]; d[c * 4 + 3] = 0;
+                    const x = c % W, y = (c - x) / W;
+                    if (x > 0) push(x - 1, y); if (x + 1 < W) push(x + 1, y);
+                    if (y > 0) push(x, y - 1); if (y + 1 < H) push(x, y + 1);
+                }
+                ctx.putImageData(id, 0, 0);
+                giftPngCache[srcUrl] = cv.toDataURL("image/png");
+                imgEl.src = giftPngCache[srcUrl];
+            } catch {}
+        };
+        probe.src = srcUrl;
+    }
+
+    function createGiftCardElement(gift) {
+        const card = document.createElement("div");
+        card.className = "chat-gift-card";
+        const img = document.createElement("img");
+        img.className = "chat-gift-img" + (gift.isGif ? " gif-cutout" : "");
+        img.src = gift.url || "";
+        img.alt = gift.name || "Quà tặng";
+        if (!gift.isGif && gift.url) cutoutGiftImg(gift.url, img);
+
+        const info = document.createElement("div");
+        info.className = "chat-gift-info";
+        info.innerHTML = `<span class="chat-gift-badge">🎁 Quà tặng đã gửi</span><span class="chat-gift-title">${escapeHtml(gift.name || "Món quà")}</span>`;
+        card.appendChild(img);
+        card.appendChild(info);
+        return card;
+    }
+
+    const bagGrid = document.getElementById("bagGiftGrid");
+    if (bagGrid) {
+        bagGrid.addEventListener("click", e => {
+            const card = e.target.closest(".food-card");
+            if (!card) return;
+            const name = card.querySelector(".food-name")?.textContent?.trim() || "Món quà";
+            const img = card.querySelector("img");
+            const isGif = Boolean(img && img.classList.contains("gif-cutout"));
+            let catalog = [];
+            try { catalog = JSON.parse(localStorage.getItem("khuVuon_foodCatalog") || "[]"); } catch {}
+            const matched = catalog.find(x => x.name === name);
+            const url = matched?.url || FALLBACK_FOOD_URLS[name] || (img ? img.src : "");
+            window._pendingGiftItem = { name, url, isGif };
+            setTimeout(() => { window._pendingGiftItem = null; }, 200);
+        }, true);
+    }
+
+    if (typeof submitRpMessage === "function") {
+        const _giftOrigSubmit = submitRpMessage;
+        submitRpMessage = async function() {
+            const pendingGift = window._pendingGiftItem || null;
+            window._pendingGiftItem = null;
+            const prevLen = rpHistory.length;
+            const p = _giftOrigSubmit();
+            if (pendingGift && rpHistory.length > prevLen) {
+                const userMsg = rpHistory[prevLen];
+                if (userMsg && userMsg.role === "user") {
+                    userMsg.gift = pendingGift;
+                    const modeLabel = (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.roleplay).label;
+                    recordSessionChat(activeRpChar.name, rpHistory, modeLabel);
+                    const userBubbles = rpMessagesEl.querySelectorAll(".rp-bubble.user");
+                    const lastUserBubble = userBubbles[userBubbles.length - 1];
+                    if (lastUserBubble) {
+                        lastUserBubble.insertBefore(createGiftCardElement(pendingGift), lastUserBubble.firstChild);
+                        rpMessagesEl.scrollTop = rpMessagesEl.scrollHeight;
+                    }
+                }
+            }
+            await p;
+        };
+    }
+
+    const _giftOrigRender = renderRpMessages;
+    renderRpMessages = function() {
+        _giftOrigRender();
+        const userBubbles = rpMessagesEl.querySelectorAll(".rp-bubble.user");
+        const userMsgs = rpHistory.filter(m => m.role === "user");
+        userBubbles.forEach((bubble, i) => {
+            const msg = userMsgs[i];
+            if (msg && msg.gift && !bubble.querySelector(".chat-gift-card")) {
+                bubble.insertBefore(createGiftCardElement(msg.gift), bubble.firstChild);
+            }
+        });
+        rpMessagesEl.scrollTop = rpMessagesEl.scrollHeight;
+    };
+})();
 </script>
 </body>
 </html>
