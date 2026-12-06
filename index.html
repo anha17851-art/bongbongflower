@@ -494,6 +494,20 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
 .rp-tool-chip:hover { opacity: 1; transform: translateY(-1px); background: rgba(255,255,255,0.32); }
 .rp-memory-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(163,247,203,0.18); border: 1px solid rgba(163,247,203,0.45); color: #bbfde0; font-size: 11.5px; font-weight: 700; margin-bottom: 8px; cursor: pointer; font-family: inherit; }
 body.hub-light .rp-memory-badge { background: rgba(110,200,155,0.18); color: #1d6e47; border-color: #6bc499; }
+    /* CAN CHUAN CHO MAN HINH DIEN THOAI */
+.hub-navbar-inner, .rp-header-inner { flex-wrap: wrap; gap: 8px; }
+.nav-actions { flex-wrap: wrap !important; flex-shrink: 1 !important; max-width: 100%; justify-content: flex-end; gap: 6px; }
+@media (max-width: 640px) {
+    .hub-navbar, .rp-header { padding: 8px 10px; }
+    .hub-navbar-inner { gap: 6px; }
+    .nav-actions { width: 100%; justify-content: flex-end; }
+    .rp-char-sub { max-width: 56vw; }
+    .nav-pill-btn { padding: 5px 9px; font-size: 11px; white-space: nowrap; }
+    .rp-mode-pill-btn { padding: 5px 10px; font-size: 11.5px; }
+    .glass-pill-btn { padding: 10px 14px; font-size: 13px; gap: 6px; }
+    .pill-icon-img { width: 22px; height: 22px; }
+    .rp-main { width: 92vw; height: 68dvh; }
+}
 </style>
 </head>
 
@@ -2790,6 +2804,28 @@ renderTags();
 renderCharacters();
 updateAuthUI();
 pullGardenFromCloud(true);
+    /* === TU DONG DOI NUT VE DUNG CHO TREN DIEN THOAI === */
+(function fixMobileNavbarLayout() {
+    const pillBox = document.querySelector("#charHub .pill-actions");
+    const personaBtn = document.getElementById("openPersonaHubBtn");
+    const addCharBtn = document.getElementById("adminAddCharBtn");
+    if (pillBox && personaBtn) {
+        if (addCharBtn && addCharBtn.parentElement === pillBox) {
+            pillBox.insertBefore(personaBtn, addCharBtn);
+        } else {
+            pillBox.appendChild(personaBtn);
+        }
+    }
+    const playNavActions = document.querySelector("#playRoom .rp-header .nav-actions");
+    const quickSumBtn = document.getElementById("rpQuickSummaryBtn");
+    if (playNavActions && quickSumBtn) {
+        const playHistBtn = playNavActions.querySelector('[onclick*="openHistoryScreenDirect"]');
+        if (playHistBtn) playNavActions.insertBefore(quickSumBtn, playHistBtn);
+        else playNavActions.appendChild(quickSumBtn);
+    }
+    const histSpan = document.querySelector("#historyHubBtn span");
+    if (histSpan) histSpan.textContent = "Lịch sử đoạn chat (Hồi ức Khu Vườn) ✨";
+})();
 </script>
 </body>
 </html>
