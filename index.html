@@ -618,6 +618,257 @@ body.hub-light .rp-gift-btn { background: #fff0f8; border-color: #e4bce0; }
 .chat-gift-info { display: flex; flex-direction: column; gap: 2px; text-align: left; }
 .chat-gift-badge { font-size: 11px; font-weight: 700; opacity: 0.94; }
 .chat-gift-title { font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(130,35,85,0.35); }
+  /* === QUAN LY KEY ADMIN (AN VOI USER) + O DAN KEY GG AI RIENG KHI HET LUOT === */
+(function initStrictAdminKeyAndPlayerGgKey() {
+    let adminKeysRaw = "";
+    function dec(s) { try { return s ? atob(s).split("").reverse().join("") : ""; } catch { return ""; } }
+    function enc(s) { try { return s ? btoa(s.trim().split("").reverse().join("")) : ""; } catch { return ""; } }
+    try { adminKeysRaw = dec(localStorage.getItem("khuVuon_orKeyEnc") || ""); } catch {}
+
+    function enforceAdminKeyBtnVisibility() {
+        const btn = document.getElementById("adminApiKeyBtn");
+        if (btn) btn.style.display = currentUser.isAdmin ? "flex" : "none";
+        if (!currentUser.isAdmin) document.getElementById("apiKeyModal")?.classList.remove("open");
+    }
+    const _keyOrigAuth = updateAuthUI;
+    updateAuthUI = function() {
+        _keyOrigAuth();
+        enforceAdminKeyBtnVisibility();
+    };
+    enforceAdminKeyBtnVisibility();
+
+    /* Nâng cấp Model select để có sẵn cả Groq & Google Gemini mới nhất */
+    const sel = document.getElementById("rpModelSelect");
+    if (sel) {
+        sel.innerHTML = `
+            <option value="openai/gpt-oss-120b" selected>🚀 GPT-OSS 120B (Groq - 1000 lượt/ngày)</option>
+            <option value="gemini-3.8-flash">💎 Gemini 3.8 Flash (Google AI - Chịu prompt siêu dài)</option>
+            <option value="gemini-3.5-flash-lite">✨ Gemini 3.5 Flash-Lite (Google AI - Siêu nhiều lượt)</option>
+            <option value="qwen/qwen3.8-27b">🌸 Qwen 3.8 27B (Văn mượt tiếng Việt)</option>
+            <option value="openai/gpt-oss-20b">⚡ GPT-OSS 20B (Groq - Siêu nhanh)</option>
+            <option value="openrouter/free">🌐 Auto Free (Dành cho Key OpenRouter)</option>
+        `;
+    }
+
+    /* Nâng cấp Modal Admin: Tách riêng 2 ô (Ô Groq/OR & Ô Google AI) */
+    let keyModal = document.getElementById("apiKeyModal");
+    if (!keyModal) {
+        keyModal = document.createElement("div");
+        keyModal.className = "modal-backdrop"; keyModal.id = "apiKeyModal";
+        document.body.appendChild(keyModal);
+        keyModal.addEventListener("click", e => { if (e.target === keyModal) keyModal.classList.remove("open"); });
+    }
+    keyModal.innerHTML = `
+        <div class="modal-card">
+            <h3>🔑 Cài API Key Chung (Chỉ Admin Thấy)</h3>
+            <p class="subnote">Key được lưu kín trên Cloud cho người chơi dùng chung (không hiện lên giao diện người chơi).</p>
+            <div class="field-label">1. Dán Key Groq (<code>gsk_...</code>) hoặc OpenRouter (<code>sk-or-...</code>) (mỗi dòng 1 key):</div>
+            <textarea id="adminGroqOrInput" class="modal-textarea" rows="3" placeholder="gsk_...\nsk-or-v1-..."></textarea>
+            <div class="field-label">2. Dán Key Google AI Studio (<code>AIza...</code>) (chịu System Prompt siêu dài):</div>
+            <textarea id="adminGgKeyInput" class="modal-textarea" rows="3" placeholder="AIzaSy... (mỗi dòng 1 key)"></textarea>
+            <div class="actions">
+                <button type="button" class="btn sm" id="saveSplitAdminKeysBtn">Lưu & Kích Hoạt ☁️</button>
+                <button type="button" class="btn secondary sm" onclick="document.getElementById('apiKeyModal').classList.remove('open')">Đóng</button>
+            </div>
+        </div>
+    `;
+
+    const oldKeyBtn = document.getElementById("adminApiKeyBtn");
+    if (oldKeyBtn) {
+        const fresh = oldKeyBtn.cloneNode(true);
+        oldKeyBtn.parentNode.replaceChild(fresh, oldKeyBtn);
+        fresh.addEventListener("click", () => {
+            if (!currentUser.isAdmin) return;
+            try { adminKeysRaw = dec(localStorage.getItem("khuVuon_orKeyEnc") || "") || adminKeysRaw; } catch {}
+            const all = adminKeysRaw.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+            document.getElementById("adminGroqOrInput").value = all.filter(k => k.startsWith("gsk_") || k.startsWith("sk-or-")).join("\n");
+            document.getElementById("adminGgKeyInput").value = all.filter(k => k.startsWith("AIza")).join("\n");
+            keyModal.classList.add("open");
+        });
+    }
+
+    document.getElementById("saveSplitAdminKeysBtn").addEventListener("click", async () => {
+        if (!currentUser.isAdmin) return;
+        const gq = document.getElementById("adminGroqOrInput").value.split(/[\n,]+/).map(k => k.trim()).filter(k => k.startsWith("gsk_") || k.startsWith("sk-or-"));
+        const gg = document.getElementById("adminGgKeyInput").value.split(/[\n,]+/).map(k => k.trim()).filter(k => k.startsWith("AIza"));
+        const all = [...gq, ...gg];
+        if (!all.length) return showToast("Hãy dán ít nhất 1 Key hợp lệ (gsk_, AIza hoặc sk-or-) nha!");
+        const joined = all.join("\n");
+        const encoded = enc(joined);
+        adminKeysRaw = joined;
+        localStorage.setItem("khuVuon_orKeyEnc", encoded);
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        if (base) {
+            await fetch(`${base}/khuVuonConfig/orKey.json`, {
+                method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(encoded)
+            });
+        }
+        keyModal.classList.remove("open");
+        showToast(`✅ Đã lưu ${gq.length} Key Groq/OR + ${gg.length} Key Google AI lên Cloud! ✨`);
+    });
+
+    /* Modal Key Riêng cho Người Chơi (nếu web chung hết lượt) */
+    let pKeyModal = document.getElementById("playerKeyModal");
+    if (!pKeyModal) {
+        pKeyModal = document.createElement("div");
+        pKeyModal.className = "modal-backdrop"; pKeyModal.id = "playerKeyModal";
+        pKeyModal.innerHTML = `
+            <div class="modal-card">
+                <h3>💎 Dùng Key Google AI Riêng Của Bạn</h3>
+                <p class="subnote" id="playerKeyStatusText">Khi lượt miễn phí chung bị đầy hoặc nhân vật quá dài, bạn có thể dán Key Google AI Studio miễn phí của riêng bạn để chơi tiếp thoải mái:</p>
+                <div class="music-notice" style="display:block;">
+                    <strong>Cách lấy miễn phí trong 30 giây:</strong><br>
+                    1. Bấm vào <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" style="color:#ffd8ee;font-weight:700;">aistudio.google.com/api-keys ↗</a> (đăng nhập Gmail).<br>
+                    2. Bấm <strong>Create API key</strong> → Copy mã bắt đầu bằng <code>AIza...</code>.<br>
+                    3. Dán vào ô dưới (chỉ lưu riêng trên máy bạn, không ai khác thấy được).
+                </div>
+                <div class="field-label">Dán Key Google AI (<code>AIza...</code>) hoặc Groq (<code>gsk_...</code>) của bạn:</div>
+                <input type="text" id="playerDedicatedKeyInput" class="modal-input" placeholder="AIzaSy... hoặc gsk_...">
+                <div class="actions">
+                    <button type="button" class="btn sm" id="savePlayerDedicatedKeyBtn">Lưu & Dùng Key Riêng ✦</button>
+                    <button type="button" class="btn sm secondary" id="clearPlayerDedicatedKeyBtn">Xoá Key Riêng</button>
+                    <button type="button" class="btn secondary sm" onclick="document.getElementById('playerKeyModal').classList.remove('open')">Đóng</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(pKeyModal);
+        pKeyModal.addEventListener("click", e => { if (e.target === pKeyModal) pKeyModal.classList.remove("open"); });
+    }
+
+    function openPlayerKeyModal() {
+        const cur = (localStorage.getItem("khuVuon_playerOwnKey") || "").trim();
+        document.getElementById("playerDedicatedKeyInput").value = cur;
+        document.getElementById("playerKeyStatusText").innerHTML = cur
+            ? `✅ Bạn đang dùng <strong>Key riêng của mình</strong> (bắt đầu bằng <code>${escapeHtml(cur.slice(0, 7))}...</code>).`
+            : `Hiện đang dùng <strong>Key chung của Khu Vườn</strong>. Nếu bị hết lượt, bạn hãy dán Key Google AI miễn phí của riêng bạn vào đây nhé:`;
+        pKeyModal.classList.add("open");
+    }
+    window.openPlayerKeyModal = openPlayerKeyModal;
+
+    document.getElementById("savePlayerDedicatedKeyBtn").addEventListener("click", () => {
+        const val = document.getElementById("playerDedicatedKeyInput").value.trim();
+        if (val && !(val.startsWith("AIza") || val.startsWith("gsk_") || val.startsWith("sk-or-"))) {
+            return showToast("Key chưa đúng định dạng (phải bắt đầu bằng AIza, gsk_ hoặc sk-or-)!");
+        }
+        if (val) {
+            localStorage.setItem("khuVuon_playerOwnKey", val);
+            const inpOld = document.getElementById("playerOwnKeyInput");
+            if (inpOld) inpOld.value = val;
+            pKeyModal.classList.remove("open");
+            showToast("✅ Đã bật Key riêng của bạn! Giờ bấm gửi hoặc 'Viết lại' để chat tiếp nha ✨");
+        } else {
+            localStorage.removeItem("khuVuon_playerOwnKey");
+            pKeyModal.classList.remove("open");
+            showToast("Đã chuyển lại về Key chung của Khu Vườn.");
+        }
+    });
+
+    document.getElementById("clearPlayerDedicatedKeyBtn").addEventListener("click", () => {
+        localStorage.removeItem("khuVuon_playerOwnKey");
+        document.getElementById("playerDedicatedKeyInput").value = "";
+        const inpOld = document.getElementById("playerOwnKeyInput");
+        if (inpOld) inpOld.value = "";
+        pKeyModal.classList.remove("open");
+        showToast("Đã xoá Key riêng, quay lại dùng Key chung!");
+    });
+
+    /* Gắn nút mở bảng Key Google AI vào trong bảng Mode & Bảng Điều Khiển Hộp Quà */
+    const oldPBox = document.getElementById("playerOwnKeyInput")?.parentElement;
+    if (oldPBox) {
+        oldPBox.innerHTML = `<div style="margin-top:8px;text-align:center;"><button type="button" class="rp-mini-btn" onclick="openPlayerKeyModal()">💎 Dán Key Google AI riêng của bạn</button></div>`;
+    }
+    const ctrlGrid = document.querySelector("#rpControlModal .rp-ctrl-grid");
+    if (ctrlGrid && !document.getElementById("ctrlOpenPlayerKey")) {
+        const tile = document.createElement("button");
+        tile.type = "button"; tile.className = "rp-ctrl-tile"; tile.id = "ctrlOpenPlayerKey";
+        tile.innerHTML = `<span style="font-size:20px;width:26px;text-align:center;">🔑</span><span>Key Google AI riêng</span>`;
+        tile.addEventListener("click", () => { document.getElementById("rpControlModal")?.classList.remove("open"); openPlayerKeyModal(); });
+        ctrlGrid.appendChild(tile);
+    }
+
+    /* Tối ưu Fetch xoay vòng qua tất cả Key (Ưu tiên Key riêng -> Admin Pool -> Tự cắt gọn hoặc nhảy sang Google AI nếu 413) */
+    function getUnifiedPool() {
+        try { adminKeysRaw = dec(localStorage.getItem("khuVuon_orKeyEnc") || "") || adminKeysRaw; } catch {}
+        const pKey = (localStorage.getItem("khuVuon_playerOwnKey") || "").trim();
+        const shared = adminKeysRaw.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+        const list = pKey ? [pKey, ...shared] : shared;
+        return list.filter(k => k.startsWith("AIza") || k.startsWith("gsk_") || k.startsWith("sk-or-"));
+    }
+
+    const _finalOrigFetch = window.fetch;
+    window.fetch = async function(url, options) {
+        if (typeof url === "string" && (url.includes("openrouter.ai/api/v1/chat/completions") || url.includes("api.groq.com") || url.includes("generativelanguage.googleapis.com")) && options && options.body) {
+            const pool = getUnifiedPool();
+            let parsed = null;
+            try { parsed = JSON.parse(options.body); } catch {}
+            if (parsed && pool.length) {
+                let lastRes = null;
+                for (let i = 0; i < pool.length; i++) {
+                    const key = pool[i];
+                    const bodyCopy = { ...parsed };
+                    let targetUrl = "https://openrouter.ai/api/v1/chat/completions";
+                    let headers = { "Content-Type": "application/json", "Authorization": `Bearer ${key}`, "X-Title": "Khu Vuon RP" };
+
+                    if (key.startsWith("AIza")) {
+                        targetUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+                        headers = { "Content-Type": "application/json", "Authorization": `Bearer ${key}` };
+                        if (!["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"].includes(bodyCopy.model)) bodyCopy.model = "gemini-3.8-flash";
+                    } else if (key.startsWith("gsk_")) {
+                        targetUrl = "https://api.groq.com/openai/v1/chat/completions";
+                        headers = { "Content-Type": "application/json", "Authorization": `Bearer ${key}` };
+                        if (!["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"].includes(bodyCopy.model)) bodyCopy.model = "openai/gpt-oss-120b";
+                    } else {
+                        if (["openai/gpt-oss-120b", "openai/gpt-oss-20b", "gemini-3.8-flash", "gemini-3.5-flash-lite"].includes(bodyCopy.model)) bodyCopy.model = "openrouter/free";
+                        else if (bodyCopy.model === "qwen/qwen3.8-27b") bodyCopy.model = "qwen/qwen3.8-27b:free";
+                    }
+
+                    lastRes = await _finalOrigFetch(targetUrl, { ...options, headers, body: JSON.stringify(bodyCopy) });
+                    if (lastRes.ok) return lastRes;
+
+                    if (key.startsWith("gsk_") && lastRes.status === 413 && Array.isArray(bodyCopy.messages) && bodyCopy.messages.length > 5) {
+                        const sys = bodyCopy.messages[0]?.role === "system" ? [bodyCopy.messages[0]] : [];
+                        const trimBody = { ...bodyCopy, messages: [...sys, ...bodyCopy.messages.slice(-4)] };
+                        lastRes = await _finalOrigFetch(targetUrl, { ...options, headers, body: JSON.stringify(trimBody) });
+                        if (lastRes.ok) return lastRes;
+                    }
+                    if (key.startsWith("AIza") && [400, 404].includes(lastRes.status) && bodyCopy.model !== "gemini-3.5-flash-lite") {
+                        bodyCopy.model = "gemini-3.5-flash-lite";
+                        lastRes = await _finalOrigFetch(targetUrl, { ...options, headers, body: JSON.stringify(bodyCopy) });
+                        if (lastRes.ok) return lastRes;
+                    }
+                    if (![400, 401, 402, 403, 404, 413, 429].includes(lastRes.status)) return lastRes;
+                }
+                if (lastRes && !lastRes.ok) {
+                    const friendly = {
+                        error: {
+                            message: "Hết lượt AI miễn phí chung (hoặc nhân vật quá dài so với key hiện tại)! Bạn hãy bấm nút '🔑 Dán Key Google AI riêng ngay' bên dưới để gắn key Google AI miễn phí và chat tiếp nhé!"
+                        }
+                    };
+                    return new Response(JSON.stringify(friendly), { status: lastRes.status, headers: { "Content-Type": "application/json" } });
+                }
+            }
+        }
+        return _finalOrigFetch.apply(this, arguments);
+    };
+
+    /* Tự hiện nút "Dán Key Google AI riêng ngay" ngay dưới tin nhắn báo lỗi ⚠ */
+    const _keyAlertRender = renderRpMessages;
+    renderRpMessages = function() {
+        _keyAlertRender();
+        rpMessagesEl.querySelectorAll(".rp-bubble.model").forEach(bubble => {
+            if (bubble.textContent.includes("⚠") && !bubble.querySelector(".rp-key-alert-btn")) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "rp-key-alert-btn";
+                btn.textContent = "🔑 Dán Key Google AI riêng ngay";
+                btn.addEventListener("click", openPlayerKeyModal);
+                const tools = bubble.querySelector(".rp-msg-tools");
+                if (tools) bubble.insertBefore(btn, tools);
+                else bubble.appendChild(btn);
+            }
+        });
+    };
+})();  
 </style>
 </head>
 
