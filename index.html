@@ -4349,73 +4349,7 @@ pullGardenFromCloud(true);
             const bal = document.getElementById("ctrlPanelBal");
             if (bal) {
                 const txt = currentUser.isAdmin ? "∞ Vô hạn Xu (Admin)" : `${localStorage.getItem("khuVuon_coins_" + currentUser.username) ?? 20} Xu`;
-                bal.textContent = `🪙 Số dư: ${txt}`;
-            }
-            ctrlModal.classList.add("open");
-        });
-    }
 
-    const closeCtrl = () => ctrlModal.classList.remove("open");
-    document.getElementById("ctrlOpenGiftBag").addEventListener("click", () => { closeCtrl(); document.getElementById("_hiddenOpenBagBtn")?.click(); });
-    document.getElementById("ctrlOpenSecret").addEventListener("click", () => { closeCtrl(); document.getElementById("rpSecretBtn")?.click(); });
-    document.getElementById("ctrlOpenWeather").addEventListener("click", () => { closeCtrl(); document.getElementById("rpWeatherBtn")?.click(); });
-    document.getElementById("ctrlOpenSummary").addEventListener("click", () => {
-        closeCtrl();
-        if (typeof openSummaryModal === "function") openSummaryModal();
-        else document.getElementById("rpQuickSummaryBtn")?.click();
-    });
-    document.getElementById("ctrlOpenPersona").addEventListener("click", () => {
-        closeCtrl();
-        if (typeof openPersonaModal === "function") openPersonaModal();
-        else document.getElementById("openPersonaHubBtn")?.click();
-    });
-    document.getElementById("ctrlOpenGacha").addEventListener("click", () => {
-        closeCtrl();
-        document.getElementById("openShopHubBtn")?.click();
-        setTimeout(() => {
-            const btn = document.querySelector('#shopTabRow [data-stab="gacha"]');
-            if (btn) btn.click();
-            const backBtn = document.getElementById("shopBackBtn");
-            if (backBtn) backBtn.onclick = () => showScreen("playRoom");
-        }, 60);
-    });
-    document.getElementById("ctrlGoShopPage").addEventListener("click", () => {
-        closeCtrl();
-        document.getElementById("openShopHubBtn")?.click();
-    });
-    document.getElementById("ctrlGoHistPage").addEventListener("click", () => {
-        closeCtrl();
-        if (typeof openHistoryScreenDirect === "function") openHistoryScreenDirect();
-        else showScreen("historyScreen");
-    });
-
-    /* Tự random sticker cắt nền & nền giấy mờ theo từng khung tin nhắn AI */
-    const _randOrigRender = renderRpMessages;
-    renderRpMessages = function() {
-        _randOrigRender();
-        const modelBubbles = rpMessagesEl.querySelectorAll(".rp-bubble.model");
-        const modelMsgs = rpHistory.filter(m => m.role === "model");
-        modelBubbles.forEach((bubble, i) => {
-            const msg = modelMsgs[i];
-            if (!msg) return;
-            if (typeof msg.stickerIdx !== "number") msg.stickerIdx = Math.floor(Math.random() * STICKERS.length);
-            if (typeof msg.paperIdx !== "number") msg.paperIdx = (Math.random() < 0.45) ? Math.floor(Math.random() * PAPER_BGS.length) : -1;
-
-            const topBar = bubble.querySelector(".rp-frame-top");
-            if (topBar && !topBar.querySelector(".rp-frame-sticker")) {
-                const stImg = document.createElement("img");
-                stImg.className = "rp-frame-sticker";
-                stImg.alt = "";
-                setCutImg(stImg, STICKERS[msg.stickerIdx]);
-                topBar.appendChild(stImg);
-            }
-            if (msg.paperIdx >= 0) {
-                bubble.classList.add("has-rand-paper");
-                bubble.style.backgroundImage = `linear-gradient(rgba(255,245,252,0.85), rgba(242,232,255,0.88)), url("${PAPER_BGS[msg.paperIdx]}")`;
-            }
-        });
-    };
-})();
     /* === HO TRO GROQ (1000 LUOT/NGAY) + XOAY VONG NHIEU KEY + KEY RIENG NGUOI CHOI === */
 (function initGroqAndMultiKeyPool() {
     let adminKeyText = "";
