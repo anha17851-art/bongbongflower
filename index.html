@@ -22,7 +22,51 @@
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { overflow-x: hidden; width: 100%; }
 body { font-family: "Quicksand", sans-serif; color: #8f4e6f; background: #fff0f7; }
-
+/* TOI UU CHONG LAG TU DONG + CHE DO SIEU MUOT (ANTI-LAG) */
+.rp-bubble, .char-card, .history-card, .food-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 160px;
+}
+body.anti-lag * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.05s !important;
+}
+body.anti-lag .heart-glass,
+body.anti-lag .garden-box,
+body.anti-lag .hub-navbar,
+body.anti-lag .rp-header,
+body.anti-lag .rp-main,
+body.anti-lag .glass-pill-btn,
+body.anti-lag .tags-card,
+body.anti-lag .history-card,
+body.anti-lag .shop-glass-card,
+body.anti-lag .chat-window,
+body.anti-lag .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+body.anti-lag .hub-navbar,
+body.anti-lag .rp-header { background: rgba(28, 19, 52, 0.95) !important; }
+body.anti-lag.hub-light .hub-navbar,
+body.anti-lag.hub-light .rp-header { background: rgba(255, 244, 251, 0.96) !important; }
+body.anti-lag .rp-main { background: rgba(28, 19, 52, 0.9) !important; }
+body.anti-lag.hub-light .rp-main { background: rgba(255, 248, 253, 0.94) !important; }
+body.anti-lag #stars,
+body.anti-lag .garden-starfall,
+body.anti-lag .hub-starfall,
+body.anti-lag .rp-weather-layer,
+body.anti-lag .shop-bg-gif,
+body.anti-lag .history-bg-gif,
+body.anti-lag .box-sparkle { display: none !important; }
+body.anti-lag .rp-bubble,
+body.anti-lag .char-card,
+body.anti-lag .btn { box-shadow: none !important; }
+.nav-pill-btn.lag-on {
+    border-color: #a3f7cb !important;
+    background: rgba(84,182,137,0.32) !important;
+    color: #bbfde0 !important;
+}
 /* SAO BĂNG & SAO NHỎ RƠI TRANG 1 */
 #stars { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
 .shooting-star {
@@ -4336,6 +4380,89 @@ pullGardenFromCloud(true);
     };
 
     pullAdminKeys();
+})();
+    /* === CHONG LAG WEB + CHI GUI TIN NHAN KHI BAM NUT GUI === */
+(function initAntiLagAndManualSendOnly() {
+    /* 1. CHẶN ENTER TỰ GỬI TIN NHẮN (CHỈ GỬI KHI ẤN NÚT GỬI) */
+    const rpTa = document.getElementById("rpTextarea");
+    if (rpTa) {
+        rpTa.placeholder = "Nhập lời thoại hoặc *hành động*... (Ấn nút Gửi để gửi)";
+        rpTa.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+                e.stopImmediatePropagation();
+            }
+        }, true);
+    }
+    const helperInput = document.getElementById("chatInput");
+    if (helperInput) {
+        helperInput.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+    }
+
+    /* 2. BẬT / TẮT CHẾ ĐỘ CHỐNG LAG WEB */
+    let antiLagOn = localStorage.getItem("khuVuon_antiLag") === "1";
+
+    function syncAntiLagUI() {
+        document.body.classList.toggle("anti-lag", antiLagOn);
+        const navBtn = document.getElementById("antiLagNavBtn");
+        if (navBtn) {
+            navBtn.classList.toggle("lag-on", antiLagOn);
+            navBtn.textContent = antiLagOn ? "🚀 Đang mượt" : "🚀 Chống lag";
+        }
+        const ctrlTile = document.getElementById("ctrlToggleAntiLag");
+        if (ctrlTile) {
+            ctrlTile.querySelector("span:last-child").textContent = antiLagOn ? "Chống lag: ĐANG BẬT" : "Chống lag: Đang tắt";
+        }
+    }
+
+    function toggleAntiLag() {
+        antiLagOn = !antiLagOn;
+        localStorage.setItem("khuVuon_antiLag", antiLagOn ? "1" : "0");
+        syncAntiLagUI();
+        showToast(antiLagOn ? "🚀 Đã bật Chế độ Chống Lag (siêu mượt, đỡ nóng máy)!" : "✨ Đã bật lại đầy đủ hiệu ứng lung linh!");
+    }
+
+    const hubNavActions = document.querySelector("#charHub .hub-navbar .nav-actions");
+    if (hubNavActions && !document.getElementById("antiLagNavBtn")) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "nav-pill-btn";
+        b.id = "antiLagNavBtn";
+        b.title = "Bật/tắt chế độ chống lag cho điện thoại";
+        b.addEventListener("click", toggleAntiLag);
+        const musicBtnEl = document.getElementById("musicBtn");
+        if (musicBtnEl) hubNavActions.insertBefore(b, musicBtnEl);
+        else hubNavActions.appendChild(b);
+    }
+
+    const ctrlGrid = document.querySelector("#rpControlModal .rp-ctrl-grid");
+    if (ctrlGrid && !document.getElementById("ctrlToggleAntiLag")) {
+        const t = document.createElement("button");
+        t.type = "button";
+        t.className = "rp-ctrl-tile";
+        t.id = "ctrlToggleAntiLag";
+        t.innerHTML = `<span style="font-size:20px;width:26px;text-align:center;">🚀</span><span>Chống lag: Đang tắt</span>`;
+        t.addEventListener("click", () => {
+            toggleAntiLag();
+        });
+        ctrlGrid.appendChild(t);
+    }
+
+    /* Tự dọn hiệu ứng sao rơi trang 1 khi không ở trang 1 cho nhẹ RAM */
+    const _lagOrigShowScreen = showScreen;
+    showScreen = function(id) {
+        _lagOrigShowScreen(id);
+        if (id !== "welcome") {
+            const st = document.getElementById("stars");
+            if (st) st.innerHTML = "";
+        }
+    };
+
+    syncAntiLagUI();
 })();
 </script>
 </body>
