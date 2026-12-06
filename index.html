@@ -508,6 +508,59 @@ body.hub-light .rp-memory-badge { background: rgba(110,200,155,0.18); color: #1d
     .pill-icon-img { width: 22px; height: 22px; }
     .rp-main { width: 92vw; height: 68dvh; }
 }
+    /* HIEU UNG 9 GIF 3D MO AO CHI HIEN TRONG KHUNG CHAT */
+.rp-main { position: relative; overflow: hidden !important; }
+.rp-messages { position: relative; z-index: 2; }
+.rp-input-bar { position: relative; z-index: 4; }
+.rp-weather-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden;
+    border-radius: inherit; perspective: 700px;
+}
+.rp-gif-layer {
+    position: absolute; inset: -6%; width: 112%; height: 112%;
+    object-fit: cover; pointer-events: none; user-select: none;
+}
+.rp-gif-layer.depth-back {
+    opacity: var(--fx-op-back, 0.22);
+    filter: blur(0.7px) saturate(1.15);
+    animation: fx3dBack 9s ease-in-out infinite;
+}
+.rp-gif-layer.depth-front {
+    opacity: var(--fx-op-front, 0.32);
+    filter: saturate(1.2) drop-shadow(0 0 8px rgba(255,205,240,0.32));
+    animation: fx3dFront 7s ease-in-out infinite;
+}
+.rp-weather-layer[data-blend="screen"] .rp-gif-layer { mix-blend-mode: screen; }
+.rp-weather-layer[data-blend="white"] .rp-gif-layer.depth-back { filter: url(#removeWhiteBg) blur(0.7px) saturate(1.15); }
+.rp-weather-layer[data-blend="white"] .rp-gif-layer.depth-front { filter: url(#removeWhiteBg) saturate(1.2); }
+.rp-weather-layer[data-blend="normal"] .rp-gif-layer { mix-blend-mode: normal; }
+@keyframes fx3dBack {
+    0%, 100% { transform: translate3d(0, 0, -24px) scale(1.04) rotateX(3deg); }
+    50% { transform: translate3d(8px, -6px, 0px) scale(1.09) rotateX(-2deg); }
+}
+@keyframes fx3dFront {
+    0%, 100% { transform: scaleX(-1) translate3d(0, 0, 12px) scale(1.06) rotateY(-2deg); }
+    50% { transform: scaleX(-1) translate3d(-8px, 6px, 26px) scale(1.12) rotateY(2deg); }
+}
+.rp-fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.rp-fx-card {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; cursor: pointer;
+    border: 2px solid rgba(255,215,240,0.28); background: #1d1536; padding: 0; transition: 0.2s;
+}
+.rp-fx-card.active { border-color: #ff9fd4; box-shadow: 0 0 0 2px rgba(255,159,212,0.45); transform: scale(1.03); }
+.rp-fx-card img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.9; }
+.rp-fx-card span {
+    position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+    padding: 1px 8px; border-radius: 999px; background: rgba(25,16,52,0.78);
+    color: #ffe3f5; font-size: 11px; font-weight: 700; white-space: nowrap; font-family: inherit;
+}
+.rp-fx-blend-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+.rp-fx-blend-btn {
+    padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,215,240,0.32);
+    background: rgba(255,255,255,0.08); color: #fff3fc; font-family: inherit;
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.rp-fx-blend-btn.active { background: linear-gradient(135deg, #f39acb, #d874b4); border-color: #ffd9ef; color: #fff; }
 </style>
 </head>
 
@@ -2825,6 +2878,193 @@ pullGardenFromCloud(true);
     }
     const histSpan = document.querySelector("#historyHubBtn span");
     if (histSpan) histSpan.textContent = "Lịch sử đoạn chat (Hồi ức Khu Vườn) ✨";
+})();
+    /* === 9 HIEU UNG GIF 3D MO AO TRONG KHUNG CHAT === */
+(function initGif3dChatEffects() {
+    const FX_GIFS = [
+        { id: "fx1", name: "Hiệu ứng 1", url: "https://i.postimg.cc/qNvRF5GS/IMG-5492.gif" },
+        { id: "fx2", name: "Hiệu ứng 2", url: "https://i.postimg.cc/YvC9Psxb/IMG-5493.gif" },
+        { id: "fx3", name: "Hiệu ứng 3", url: "https://i.postimg.cc/87z5Y0bd/IMG-5494.gif" },
+        { id: "fx4", name: "Hiệu ứng 4", url: "https://i.postimg.cc/CRx12Q4s/IMG-5495.gif" },
+        { id: "fx5", name: "Hiệu ứng 5", url: "https://i.postimg.cc/xcR8t2L3/IMG-5496.gif" },
+        { id: "fx6", name: "Hiệu ứng 6", url: "https://i.postimg.cc/zyGBQcjz/IMG-5497.gif" },
+        { id: "fx7", name: "Hiệu ứng 7", url: "https://i.postimg.cc/563ynV8p/IMG-5498.gif" },
+        { id: "fx8", name: "Hiệu ứng 8", url: "https://i.postimg.cc/7fVhmkSB/IMG-5499.gif" },
+        { id: "fx9", name: "Hiệu ứng 9", url: "https://i.postimg.cc/rKJsQk55/IMG-5500.gif" }
+    ];
+
+    if (!document.getElementById("removeWhiteBg")) {
+        const defs = document.querySelector("svg defs");
+        if (defs) {
+            const f = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+            f.setAttribute("id", "removeWhiteBg");
+            f.setAttribute("color-interpolation-filters", "sRGB");
+            f.innerHTML = `<feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -6 -6 -6 1 16.7" result="alphaCut"/><feComposite in="alphaCut" in2="SourceGraphic" operator="in"/>`;
+            defs.appendChild(f);
+        }
+    }
+
+    const rpMain = document.querySelector("#playRoom .rp-main");
+    let weatherLayer = document.getElementById("rpWeatherLayer");
+    if (rpMain && !weatherLayer) {
+        weatherLayer = document.createElement("div");
+        weatherLayer.className = "rp-weather-layer";
+        weatherLayer.id = "rpWeatherLayer";
+        weatherLayer.setAttribute("aria-hidden", "true");
+        rpMain.insertBefore(weatherLayer, rpMain.firstChild);
+    }
+
+    const playActions = document.querySelector("#playRoom .rp-header .nav-actions");
+    let weatherBtn = document.getElementById("rpWeatherBtn");
+    if (playActions && !weatherBtn) {
+        weatherBtn = document.createElement("button");
+        weatherBtn.type = "button";
+        weatherBtn.className = "nav-pill-btn";
+        weatherBtn.id = "rpWeatherBtn";
+        weatherBtn.title = "Đổi hiệu ứng 3D trong khung chat";
+        weatherBtn.textContent = "✨ Hiệu ứng";
+        const themePlay = document.getElementById("themeTogglePlay");
+        if (themePlay) playActions.insertBefore(weatherBtn, themePlay);
+        else playActions.appendChild(weatherBtn);
+    }
+
+    let weatherModal = document.getElementById("rpWeatherModal");
+    if (!weatherModal) {
+        weatherModal = document.createElement("div");
+        weatherModal.className = "modal-backdrop";
+        weatherModal.id = "rpWeatherModal";
+        document.body.appendChild(weatherModal);
+    }
+    weatherModal.innerHTML = `
+        <div class="modal-card">
+            <h3>✨ Hiệu Ứng 3D Trong Khung Chat</h3>
+            <p class="subnote">Chỉ bay mờ ảo bên trong khung trò chuyện (chọn 1 trong 9 mẫu):</p>
+            <div class="rp-fx-grid" id="rpFxGrid"></div>
+            <div class="field-label" style="margin-top:6px;">Kiểu tách nền GIF (nếu bị dính nền đen hoặc trắng):</div>
+            <div class="rp-fx-blend-row" id="rpFxBlendRow">
+                <button type="button" class="rp-fx-blend-btn active" data-blend="auto">✨ Tự động</button>
+                <button type="button" class="rp-fx-blend-btn" data-blend="screen">🌙 Nền đen phát sáng</button>
+                <button type="button" class="rp-fx-blend-btn" data-blend="white">🌸 Nền trắng trong suốt</button>
+                <button type="button" class="rp-fx-blend-btn" data-blend="normal">🫧 Giữ nguyên</button>
+            </div>
+            <div class="field-label">Độ mờ ảo: <span id="rpFxOpLabel">32%</span></div>
+            <input type="range" id="rpFxOpRange" min="12" max="60" value="32" style="width:100%;accent-color:#f39acb;margin-bottom:10px;">
+            <div class="actions">
+                <button type="button" class="btn sm secondary" id="rpFxOffBtn">🚫 Tắt hiệu ứng</button>
+                <button type="button" class="btn sm" onclick="document.getElementById('rpWeatherModal').classList.remove('open')">Xong ✦</button>
+            </div>
+        </div>
+    `;
+
+    let currentFxId = "fx1";
+    let currentBlendMode = localStorage.getItem("khuVuon_fxBlend") || "auto";
+    let currentOpacity = Number(localStorage.getItem("khuVuon_fxOpacity") || 32);
+
+    function detectGifBlend(url, cb) {
+        const probe = new Image();
+        probe.crossOrigin = "anonymous";
+        probe.onload = function() {
+            try {
+                const c = document.createElement("canvas");
+                c.width = 16; c.height = 16;
+                const ctx = c.getContext("2d");
+                ctx.drawImage(probe, 0, 0, 16, 16);
+                const d = ctx.getImageData(0, 0, 1, 1).data;
+                if (d[3] < 40) cb("normal");
+                else if (d[0] > 210 && d[1] > 210 && d[2] > 210) cb("white");
+                else cb("screen");
+            } catch { cb("screen"); }
+        };
+        probe.onerror = () => cb("screen");
+        probe.src = url;
+    }
+
+    function updateFxOpacity(val) {
+        currentOpacity = Math.max(12, Math.min(60, Number(val) || 32));
+        localStorage.setItem("khuVuon_fxOpacity", String(currentOpacity));
+        if (weatherLayer) {
+            weatherLayer.style.setProperty("--fx-op-front", (currentOpacity / 100).toFixed(2));
+            weatherLayer.style.setProperty("--fx-op-back", ((currentOpacity * 0.68) / 100).toFixed(2));
+        }
+        const lb = document.getElementById("rpFxOpLabel");
+        const rg = document.getElementById("rpFxOpRange");
+        if (lb) lb.textContent = currentOpacity + "%";
+        if (rg) rg.value = String(currentOpacity);
+    }
+
+    function applyFxBlend(blend) {
+        if (!weatherLayer) return;
+        const fx = FX_GIFS.find(x => x.id === currentFxId);
+        if (blend === "auto" && fx) {
+            detectGifBlend(fx.url, detected => {
+                if (weatherLayer) weatherLayer.setAttribute("data-blend", detected);
+            });
+        } else {
+            weatherLayer.setAttribute("data-blend", blend === "auto" ? "screen" : blend);
+        }
+    }
+
+    function applyGifEffect(fxId) {
+        currentFxId = (fxId === "none") ? "none" : (FX_GIFS.some(x => x.id === fxId) ? fxId : "fx1");
+        if (activeRpChar) localStorage.setItem(`khuVuon_fx_${activeRpChar.name}`, currentFxId);
+        document.querySelectorAll("#rpFxGrid .rp-fx-card").forEach(c => c.classList.toggle("active", c.dataset.fx === currentFxId));
+        if (weatherBtn) weatherBtn.textContent = currentFxId === "none" ? "🌦 Tắt" : "✨ Hiệu ứng";
+        if (!weatherLayer) return;
+        weatherLayer.innerHTML = "";
+        if (currentFxId === "none") return;
+        const fx = FX_GIFS.find(x => x.id === currentFxId);
+        if (!fx) return;
+        weatherLayer.innerHTML = `
+            <img class="rp-gif-layer depth-back" src="${fx.url}" alt="">
+            <img class="rp-gif-layer depth-front" src="${fx.url}" alt="">
+        `;
+        updateFxOpacity(currentOpacity);
+        applyFxBlend(currentBlendMode);
+    }
+
+    const fxGrid = document.getElementById("rpFxGrid");
+    FX_GIFS.forEach(fx => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "rp-fx-card";
+        card.dataset.fx = fx.id;
+        card.innerHTML = `<img src="${fx.url}" alt="${fx.name}"><span>${fx.name}</span>`;
+        card.addEventListener("click", () => {
+            applyGifEffect(fx.id);
+            showToast(`Đã bật ${fx.name} (3D mờ ảo trong khung chat) ✨`);
+        });
+        fxGrid.appendChild(card);
+    });
+
+    document.querySelectorAll("#rpFxBlendRow .rp-fx-blend-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.blend === currentBlendMode);
+        btn.addEventListener("click", () => {
+            currentBlendMode = btn.dataset.blend;
+            localStorage.setItem("khuVuon_fxBlend", currentBlendMode);
+            document.querySelectorAll("#rpFxBlendRow .rp-fx-blend-btn").forEach(b => b.classList.toggle("active", b.dataset.blend === currentBlendMode));
+            applyFxBlend(currentBlendMode);
+        });
+    });
+
+    document.getElementById("rpFxOpRange").addEventListener("input", e => updateFxOpacity(e.target.value));
+    document.getElementById("rpFxOffBtn").addEventListener("click", () => {
+        applyGifEffect("none");
+        showToast("Đã tắt hiệu ứng khung chat 🚫");
+    });
+
+    if (weatherBtn) weatherBtn.addEventListener("click", () => weatherModal.classList.add("open"));
+    weatherModal.addEventListener("click", e => { if (e.target === weatherModal) weatherModal.classList.remove("open"); });
+
+    const _fxOpenRoom = openPlayRoom;
+    openPlayRoom = function(char) {
+        _fxOpenRoom(char);
+        applyGifEffect(localStorage.getItem(`khuVuon_fx_${char.name}`) || "fx1");
+    };
+    const _fxOpenRoomMsg = openPlayRoomWithMessages;
+    openPlayRoomWithMessages = function(char, messages) {
+        _fxOpenRoomMsg(char, messages);
+        applyGifEffect(localStorage.getItem(`khuVuon_fx_${char.name}`) || "fx1");
+    };
 })();
 </script>
 </body>
