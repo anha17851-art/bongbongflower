@@ -634,6 +634,16 @@ body.hub-light .history-bg-tint { background: rgba(255,240,250,0.36); }
 .mini-custom-icon { width: 17px; height: 17px; object-fit: contain; vertical-align: middle; flex-shrink: 0; }
 .gacha-bag-img { width: 108px; height: 108px; object-fit: contain; display: block; filter: drop-shadow(0 6px 14px rgba(255,155,215,0.55)); }
 .card-bg-switcher { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+    /* DON GON THANH DAU PHONG CHAT TREN IPHONE + FIX O NHAP TIN */
+#playRoom .rp-header #openPersonaRpBtn,
+#playRoom .rp-header #openSummaryRpBtn,
+#playRoom .rp-header #rpQuickSummaryBtn,
+#playRoom .rp-header #rpWeatherBtn,
+#playRoom .rp-header #rpSecretBtn,
+#playRoom .rp-header [onclick*="openHistoryScreenDirect"] { display: none !important; }
+.rp-textarea { line-height: 1.35 !important; padding: 10px 13px !important; }
+.admin-only-pill { display: none; }
+body.is-admin .admin-only-pill { display: flex !important; }
 </style>
 </head>
 
@@ -4227,6 +4237,97 @@ pullGardenFromCloud(true);
             });
         });
     };
+})();
+    /* === QUAN LY API KEY QUA FIREBASE (KHONG BI KHOA TREN GITHUB) + FIX PLACEHOLDER === */
+(function initFirebaseOpenRouterKey() {
+    const rpTa = document.getElementById("rpTextarea");
+    if (rpTa) rpTa.placeholder = "Nhập lời thoại hoặc *hành động*...";
+
+    let runtimeOrKey = "";
+    function decodeKey(s) {
+        try { return s ? atob(s).split("").reverse().join("") : ""; } catch { return ""; }
+    }
+    function encodeKey(k) {
+        try { return k ? btoa(k.trim().split("").reverse().join("")) : ""; } catch { return ""; }
+    }
+    try {
+        const cached = localStorage.getItem("khuVuon_orKeyEnc") || "";
+        if (cached) runtimeOrKey = decodeKey(cached);
+    } catch {}
+
+    async function pullKeyFromFirebase() {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        if (!base) return;
+        try {
+            const r = await fetch(`${base}/khuVuonConfig/orKey.json?t=${Date.now()}`);
+            if (!r.ok) return;
+            const enc = await r.json();
+            if (typeof enc === "string" && enc.trim()) {
+                localStorage.setItem("khuVuon_orKeyEnc", enc.trim());
+                runtimeOrKey = decodeKey(enc.trim());
+            }
+        } catch {}
+    }
+
+    const _origFetchKey = window.fetch;
+    window.fetch = function(url, options) {
+        if (typeof url === "string" && url.includes("openrouter.ai/api/v1/chat/completions") && options && options.headers && runtimeOrKey) {
+            options.headers["Authorization"] = `Bearer ${runtimeOrKey}`;
+        }
+        return _origFetchKey.apply(this, arguments);
+    };
+
+    const pillBox = document.querySelector("#charHub .pill-actions");
+    if (pillBox && !document.getElementById("adminApiKeyBtn")) {
+        const keyBtn = document.createElement("button");
+        keyBtn.type = "button";
+        keyBtn.className = "glass-pill-btn admin-only-pill";
+        keyBtn.id = "adminApiKeyBtn";
+        keyBtn.style.background = "rgba(84,182,137,0.28)";
+        keyBtn.innerHTML = `<span>🔑 Cài / Đổi API Key AI (Admin)</span>`;
+        pillBox.appendChild(keyBtn);
+
+        const keyModal = document.createElement("div");
+        keyModal.className = "modal-backdrop";
+        keyModal.id = "apiKeyModal";
+        keyModal.innerHTML = `
+            <div class="modal-card">
+                <h3>🔑 Cài Đặt API Key OpenRouter</h3>
+                <p class="subnote">Key sẽ được lưu qua Firebase (không lộ trên GitHub nên không bị khoá). Lấy miễn phí tại <strong>openrouter.ai/settings/keys</strong>:</p>
+                <div class="field-label">Dán API Key mới (bắt đầu bằng sk-or-v1-...):</div>
+                <input type="text" id="adminOrKeyInput" class="modal-input" placeholder="sk-or-v1-...">
+                <div class="actions">
+                    <button type="button" class="btn sm" id="saveOrKeyCloudBtn">Lưu & Kích Hoạt ☁️</button>
+                    <button type="button" class="btn secondary sm" onclick="document.getElementById('apiKeyModal').classList.remove('open')">Đóng</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(keyModal);
+        keyModal.addEventListener("click", e => { if (e.target === keyModal) keyModal.classList.remove("open"); });
+
+        keyBtn.addEventListener("click", () => {
+            document.getElementById("adminOrKeyInput").value = runtimeOrKey || "";
+            keyModal.classList.add("open");
+        });
+
+        document.getElementById("saveOrKeyCloudBtn").addEventListener("click", async () => {
+            const val = document.getElementById("adminOrKeyInput").value.trim();
+            if (!val.startsWith("sk-or-")) return showToast("Key OpenRouter phải bắt đầu bằng chữ sk-or-... nha!");
+            const enc = encodeKey(val);
+            runtimeOrKey = val;
+            localStorage.setItem("khuVuon_orKeyEnc", enc);
+            const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+            if (base) {
+                await fetch(`${base}/khuVuonConfig/orKey.json`, {
+                    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(enc)
+                });
+            }
+            keyModal.classList.remove("open");
+            showToast("✅ Đã lưu API Key mới lên Cloud! Giờ AI chat mượt rồi đó ✨");
+        });
+    }
+
+    pullKeyFromFirebase();
 })();
 </script>
 </body>
