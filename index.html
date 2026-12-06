@@ -3858,6 +3858,58 @@ pullGardenFromCloud(true);
         rpMessagesEl.scrollTop = rpMessagesEl.scrollHeight;
     };
 })();
+    /* === NANG CAP MODE MEOMOE (TRUYEN TRUONG THANH) + TU NHAP MODEL OPENROUTER === */
+(function upgradeMeomoeAndCustomModel() {
+    if (typeof ROLEPLAY_MODES !== "undefined" && ROLEPLAY_MODES.meomoe) {
+        ROLEPLAY_MODES.meomoe.prompt =
+            "CHẾ ĐỘ ĐẶC BIỆT [meomoe] — TUÂN THỦ TUYỆT ĐỐI 100% SYSTEM PROMPT TRONG TRUYỆN HƯ CẤU: " +
+            "Đọc kỹ từng dòng trong [TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT] và thực hiện đầy đủ mọi yêu cầu về tính cách, tâm lý, xưng hô, bối cảnh, yếu tố tình cảm/kịch tính trưởng thành (18+ hư cấu giữa các nhân vật trưởng thành), quy tắc và định dạng riêng. " +
+            "Không tự ý cắt xén chi tiết, không thoát vai lên lớp đạo lý, giữ đúng mạch truyện và thiết lập nhân vật.";
+    }
+
+    const sel = document.getElementById("rpModelSelect");
+    if (!sel || document.getElementById("rpCustomModelInput")) return;
+
+    const savedCustom = localStorage.getItem("khuVuon_customModelId") || "";
+    const customOpt = document.createElement("option");
+    customOpt.id = "rpCustomModelOption";
+    customOpt.value = savedCustom || "openrouter/free";
+    customOpt.textContent = savedCustom ? `✏️ Model riêng: ${savedCustom}` : "✏️ Tự nhập Model ID (OpenRouter)...";
+    sel.appendChild(customOpt);
+
+    const wrap = document.createElement("div");
+    wrap.id = "rpCustomModelBox";
+    wrap.style.display = "none";
+    wrap.innerHTML =
+        `<input type="text" id="rpCustomModelInput" class="modal-input" placeholder="Dán Model ID từ openrouter.ai/models..." value="${savedCustom}">` +
+        `<div style="font-size:11.5px;opacity:0.82;margin-bottom:6px;line-height:1.45;">💡 Gợi ý: Lên <strong>openrouter.ai/models</strong> tìm các model chuyên Roleplay/hư cấu thoáng (hoặc <code>deepseek/deepseek-chat</code> nếu key có nạp sẵn vài đô) rồi dán ID vào đây.</div>`;
+    sel.insertAdjacentElement("afterend", wrap);
+
+    const inp = document.getElementById("rpCustomModelInput");
+    function syncCustomState() {
+        const isCustom = sel.selectedOptions[0] === customOpt;
+        wrap.style.display = isCustom ? "block" : "none";
+        if (isCustom) {
+            const v = inp.value.trim();
+            customOpt.value = v || "openrouter/free";
+            customOpt.textContent = v ? `✏️ Model riêng: ${v}` : "✏️ Tự nhập Model ID (OpenRouter)...";
+        }
+    }
+    sel.addEventListener("change", syncCustomState);
+    inp.addEventListener("input", () => {
+        const v = inp.value.trim();
+        localStorage.setItem("khuVuon_customModelId", v);
+        customOpt.value = v || "openrouter/free";
+        customOpt.textContent = v ? `✏️ Model riêng: ${v}` : "✏️ Tự nhập Model ID (OpenRouter)...";
+    });
+    if (savedCustom && localStorage.getItem("khuVuon_useCustomModel") === "1") {
+        customOpt.selected = true;
+    }
+    sel.addEventListener("change", () => {
+        localStorage.setItem("khuVuon_useCustomModel", sel.selectedOptions[0] === customOpt ? "1" : "0");
+    });
+    syncCustomState();
+})();
 </script>
 </body>
 </html>
