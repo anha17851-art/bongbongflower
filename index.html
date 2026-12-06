@@ -561,6 +561,47 @@ body.hub-light .rp-memory-badge { background: rgba(110,200,155,0.18); color: #1d
     font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
 .rp-fx-blend-btn.active { background: linear-gradient(135deg, #f39acb, #d874b4); border-color: #ffd9ef; color: #fff; }
+/* TRANG RIENG QUAN QUA & NHIEM VU (NEN IMG-5513) */
+#shopScreen { display: none; position: relative; overflow-x: hidden; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0 0 92px; color: #f6eeff; }
+#shopScreen.active { display: flex; }
+.shop-bg-gif { position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: url("https://i.postimg.cc/02KXjCGv/IMG-5513.gif"); background-position: center; background-size: cover; background-repeat: no-repeat; }
+.shop-bg-tint { position: fixed; inset: 0; pointer-events: none; z-index: 1; background: rgba(24,15,48,0.44); }
+body.hub-light #shopScreen { color: #5e3257; }
+body.hub-light .shop-bg-tint { background: rgba(255,240,250,0.36); }
+.shop-shell { position: relative; z-index: 2; width: min(860px, 94vw); margin-top: clamp(14px, 2.5vw, 24px); display: flex; flex-direction: column; gap: 14px; }
+.shop-glass-card { padding: 18px 16px; border-radius: 24px; background: rgba(34,24,62,0.76); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1.5px solid rgba(255,215,240,0.3); box-shadow: 0 10px 32px rgba(10,4,24,0.38); }
+body.hub-light .shop-glass-card { background: rgba(255,248,254,0.88); border-color: rgba(225,175,220,0.6); }
+.shop-header-title { font-family: "Dancing Script", cursive; font-size: clamp(28px, 5vw, 38px); font-weight: 700; text-align: center; margin-bottom: 4px; background: linear-gradient(180deg, #ff7eb9 0%, #ffd5ec 50%, #fff0c7 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+body.hub-light .shop-header-title { background: linear-gradient(180deg, #d63f86 0%, #ef77b0 60%, #ffb7d8 100%); -webkit-background-clip: text; background-clip: text; }
+.coin-pill-btn { background: linear-gradient(135deg, rgba(255,205,112,0.28), rgba(243,154,203,0.34)) !important; border-color: rgba(255,224,155,0.65) !important; }
+.coin-balance-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-radius: 16px; margin-bottom: 12px; background: rgba(255,220,145,0.16); border: 1px solid rgba(255,220,145,0.45); font-size: 13.5px; font-weight: 700; color: #ffe8a8; }
+body.hub-light .coin-balance-bar { background: rgba(255,235,180,0.55); color: #7a4612; border-color: #e6be6c; }
+.coin-tabs { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 14px; }
+.coin-tab-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,215,240,0.34); background: rgba(255,255,255,0.09); color: inherit; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+.coin-tab-btn.active { background: linear-gradient(135deg, #f39acb, #d874b4); border-color: #ffd9ef; color: #fff; }
+.food-gift-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.food-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 18px; border: 1.5px solid rgba(255,215,240,0.28); background: rgba(255,255,255,0.08); color: inherit; cursor: pointer; transition: 0.2s; font-family: inherit; text-align: center; }
+.food-card:hover { border-color: #ff9fd4; background: rgba(243,154,203,0.22); transform: translateY(-2px); }
+body.hub-light .food-card { background: rgba(255,255,255,0.75); border-color: #eac7e6; }
+.food-img { width: 56px; height: 56px; object-fit: contain; display: block; filter: drop-shadow(0 2px 5px rgba(255,175,220,0.45)); }
+.food-img.gif-cutout { filter: url(#removeWhiteBg) drop-shadow(0 2px 5px rgba(255,175,220,0.45)); }
+.food-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.food-owned { font-size: 11px; font-weight: 700; opacity: 0.85; }
+.food-price { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255,215,120,0.22); color: #ffe79e; border: 1px solid rgba(255,215,120,0.42); }
+body.hub-light .food-price { background: #fff0c7; color: #8c5412; border-color: #e4be6d; }
+.food-edit-mini { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #96cbff; background: rgba(45,65,115,0.9); color: #d6ecff; font-size: 11px; cursor: pointer; display: none; align-items: center; justify-content: center; }
+body.is-admin .food-edit-mini { display: inline-flex; }
+.quest-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 16px; margin-bottom: 9px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,240,0.24); }
+body.hub-light .quest-card { background: rgba(255,255,255,0.75); border-color: #eac7e6; }
+.quest-info strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.quest-info small { font-size: 11.5px; opacity: 0.82; }
+.quest-claim-btn { padding: 7px 13px; border-radius: 999px; border: none; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; background: linear-gradient(135deg, #ffd475, #f59b6c); color: #472213; }
+.quest-claim-btn:disabled { opacity: 0.48; cursor: not-allowed; background: rgba(255,255,255,0.16); color: inherit; }
+.admin-user-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 12px; margin-bottom: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,240,0.2); font-size: 12.5px; }
+.rp-gift-btn { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,215,240,0.48); background: rgba(255,255,255,0.14); font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s; }
+.rp-gift-btn:hover { transform: scale(1.08); background: rgba(255,180,225,0.3); }
+body.hub-light .rp-gift-btn { background: #fff0f8; border-color: #e4bce0; }
+@media (max-width: 640px) { .food-gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 
@@ -3066,6 +3107,606 @@ pullGardenFromCloud(true);
         applyGifEffect(localStorage.getItem(`khuVuon_fx_${char.name}`) || "fx1");
     };
 })();
+   /* === TRANG QUAN QUA DO AN + NHIEM VU + MA XU + ADMIN GIVE XU === */
+(function initShopPageAndEconomy() {
+    if (!document.getElementById("removeWhiteBg")) {
+        const defs = document.querySelector("svg defs");
+        if (defs) {
+            const f = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+            f.setAttribute("id", "removeWhiteBg");
+            f.setAttribute("color-interpolation-filters", "sRGB");
+            f.innerHTML = `<feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -6 -6 -6 1 16.7" result="alphaCut"/><feComposite in="alphaCut" in2="SourceGraphic" operator="in"/>`;
+            defs.appendChild(f);
+        }
+    }
+
+    const DEFAULT_FOODS = [
+        { id: "f1",  name: "Món Ngọt 1",      price: 20,  isGif: false, url: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg" },
+        { id: "f2",  name: "Món Ngon 2",      price: 25,  isGif: false, url: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg" },
+        { id: "f3",  name: "Quà Động 3",      price: 50,  isGif: true,  url: "https://i.postimg.cc/w76DkH17/IMG-5503.gif" },
+        { id: "f4",  name: "Món Ngon 4",      price: 30,  isGif: false, url: "https://i.postimg.cc/VdYXF1Jk/IMG-5504.jpg" },
+        { id: "f5",  name: "Món Ngon 5",      price: 35,  isGif: false, url: "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg" },
+        { id: "f6",  name: "Món Ngon 6",      price: 40,  isGif: false, url: "https://i.postimg.cc/HVpbtHrH/IMG-5506.jpg" },
+        { id: "f7",  name: "Món Ngon 7",      price: 45,  isGif: false, url: "https://i.postimg.cc/jLsyhKD0/IMG-5507.jpg" },
+        { id: "f8",  name: "Món Ngon 8",      price: 60,  isGif: false, url: "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg" },
+        { id: "f9",  name: "Món Ngon 9",      price: 70,  isGif: false, url: "https://i.postimg.cc/0b87CxzP/IMG-5509.jpg" },
+        { id: "f10", name: "Món Ngon 10",     price: 80,  isGif: false, url: "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg" },
+        { id: "f11", name: "Đặc Sản Động 11", price: 120, isGif: true,  url: "https://i.postimg.cc/crsfcZr5/IMG-5511.gif" },
+        { id: "f12", name: "Đặc Sản Động 12", price: 150, isGif: true,  url: "https://i.postimg.cc/5j5wvj2c/IMG-5512.gif" }
+    ];
+    let FOOD_CATALOG = JSON.parse(localStorage.getItem("khuVuon_foodCatalog") || "null") || DEFAULT_FOODS;
+    const cutoutFoodCache = {};
+    let returnScreenFromShop = "charHub";
+    let activeShopTab = "buy";
+
+    function safeEcoKey(str) { return String(str || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_"); }
+    function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function ecoDbUrl(path) {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        return base ? `${base}/khuVuonEconomy/${path}.json` : "";
+    }
+    async function ecoFetch(path, method = "GET", body = null) {
+        const url = ecoDbUrl(path);
+        if (!url) return null;
+        try {
+            const opt = { method, headers: { "Content-Type": "application/json" } };
+            if (body !== null) opt.body = JSON.stringify(body);
+            const res = await fetch(url + (method === "GET" ? `?t=${Date.now()}` : ""), opt);
+            return res.ok ? await res.json() : null;
+        } catch { return null; }
+    }
+
+    function cutoutFoodWhite(srcUrl, onDone) {
+        if (cutoutFoodCache[srcUrl]) return onDone(cutoutFoodCache[srcUrl]);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const W = img.width, H = img.height;
+                const cv = document.createElement("canvas");
+                cv.width = W; cv.height = H;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+                const imgData = ctx.getImageData(0, 0, W, H);
+                const d = imgData.data;
+                const visited = new Uint8Array(W * H);
+                const q = new Int32Array(W * H);
+                const isWhite = (idx) => {
+                    const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
+                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                    return mn > 220 && (mx - mn) < 30;
+                };
+                let head = 0, tail = 0;
+                const pushSeed = (x, y) => {
+                    if (x < 0 || x >= W || y < 0 || y >= H) return;
+                    const idx = y * W + x;
+                    if (visited[idx]) return;
+                    if (isWhite(idx)) { visited[idx] = 1; q[tail++] = idx; }
+                    else {
+                        const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
+                        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                        const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                        if (mn > 198 && (mx - mn) < 35) d[p+3] = Math.max(0, Math.round((222 - mn) * 7));
+                    }
+                };
+                for (let x = 0; x < W; x++) { pushSeed(x, 0); pushSeed(x, H - 1); }
+                for (let y = 0; y < H; y++) { pushSeed(0, y); pushSeed(W - 1, y); }
+                while (head < tail) {
+                    const cur = q[head++];
+                    d[cur * 4 + 3] = 0;
+                    const x = cur % W, y = (cur - x) / W;
+                    if (x > 0) pushSeed(x - 1, y);
+                    if (x + 1 < W) pushSeed(x + 1, y);
+                    if (y > 0) pushSeed(x, y - 1);
+                    if (y + 1 < H) pushSeed(x, y + 1);
+                }
+                ctx.putImageData(imgData, 0, 0);
+                cutoutFoodCache[srcUrl] = cv.toDataURL("image/png");
+                onDone(cutoutFoodCache[srcUrl]);
+            } catch {}
+        };
+        img.src = srcUrl;
+    }
+
+    /* VÍ XU & TÚI ĐỒ */
+    function getCoinKey() { return `khuVuon_coins_${currentUser.username}`; }
+    function getBagKey() { return `khuVuon_bag_${currentUser.username}`; }
+    function getCoins() {
+        if (currentUser.isAdmin) return Infinity;
+        const raw = localStorage.getItem(getCoinKey());
+        if (raw === null) { localStorage.setItem(getCoinKey(), "20"); return 20; }
+        return Math.max(0, Number(raw) || 0);
+    }
+    function getBag() {
+        try { return JSON.parse(localStorage.getItem(getBagKey()) || "{}") || {}; } catch { return {}; }
+    }
+    function formatCoinsText() { return currentUser.isAdmin ? "∞ Vô hạn Xu (Admin)" : `${getCoins()} Xu`; }
+
+    async function saveCoins(newAmount) {
+        if (currentUser.isAdmin) { updateAllCoinLabels(); return; }
+        const val = Math.max(0, Math.floor(Number(newAmount) || 0));
+        localStorage.setItem(getCoinKey(), String(val));
+        updateAllCoinLabels();
+        if (currentUser.username !== "guest") {
+            await ecoFetch(`wallets/${safeEcoKey(currentUser.username)}`, "PUT", {
+                username: currentUser.username, name: currentUser.name, coins: val, updatedAt: Date.now()
+            });
+        }
+    }
+    async function saveBag(bagObj) {
+        localStorage.setItem(getBagKey(), JSON.stringify(bagObj));
+        if (currentUser.username !== "guest" && !currentUser.isAdmin) {
+            await ecoFetch(`bags/${safeEcoKey(currentUser.username)}`, "PUT", bagObj);
+        }
+    }
+    async function syncMyWalletAndBagFromCloud() {
+        if (currentUser.isAdmin || currentUser.username === "guest") return;
+        const [w, b] = await Promise.all([
+            ecoFetch(`wallets/${safeEcoKey(currentUser.username)}`),
+            ecoFetch(`bags/${safeEcoKey(currentUser.username)}`)
+        ]);
+        if (w && typeof w.coins === "number") localStorage.setItem(getCoinKey(), String(Math.max(0, w.coins)));
+        else await saveCoins(getCoins());
+        if (b && typeof b === "object") localStorage.setItem(getBagKey(), JSON.stringify(b));
+        updateAllCoinLabels();
+    }
+
+    /* NHIỆM VỤ HÀNG NGÀY */
+    function getQuestKey() { return `khuVuon_quests_${currentUser.username}`; }
+    function getQuestState() {
+        const td = todayStr();
+        let st = null;
+        try { st = JSON.parse(localStorage.getItem(getQuestKey()) || "null"); } catch {}
+        if (!st || st.date !== td) {
+            st = { date: td, msgs: 0, gifts: 0, explore: 0, claimed: {} };
+            localStorage.setItem(getQuestKey(), JSON.stringify(st));
+        }
+        return st;
+    }
+    function saveQuestState(st) { localStorage.setItem(getQuestKey(), JSON.stringify(st)); }
+    function bumpDailyQuest(field, delta = 1) {
+        const st = getQuestState();
+        st[field] = (st[field] || 0) + delta;
+        saveQuestState(st);
+        if (shopScreen.classList.contains("active") && activeShopTab === "quests") renderShopQuests();
+    }
+    const QUEST_LIST = [
+        { id: "checkin", title: "☀️ Điểm danh Khu Vườn hôm nay", reward: 30, target: 1, getVal: () => 1 },
+        { id: "chat5",   title: "💬 Nhắn 5 tin nhắn nhập vai",     reward: 40, target: 5, getVal: st => st.msgs || 0 },
+        { id: "chat15",  title: "📜 Nhắn 15 tin nhắn nhập vai",    reward: 80, target: 15, getVal: st => st.msgs || 0 },
+        { id: "gift1",   title: "🎁 Tặng 1 món quà cho nhân vật",  reward: 25, target: 1, getVal: st => st.gifts || 0 },
+        { id: "explore", title: "✨ Ghé thăm Hồi ức hoặc Hồ sơ",   reward: 20, target: 1, getVal: st => st.explore || 0 }
+    ];
+
+    /* TẠO TRANG RIÊNG #shopScreen */
+    let shopScreen = document.getElementById("shopScreen");
+    if (!shopScreen) {
+        shopScreen = document.createElement("section");
+        shopScreen.className = "screen";
+        shopScreen.id = "shopScreen";
+        shopScreen.innerHTML = `
+            <div class="shop-bg-gif" aria-hidden="true"></div>
+            <div class="shop-bg-tint" aria-hidden="true"></div>
+            <header class="hub-navbar">
+                <div class="hub-navbar-inner">
+                    <div class="hub-brand">
+                        <button type="button" class="rp-back-btn" id="shopBackBtn">← Quay lại</button>
+                        <span class="hub-brand-title">Quán Quà & Nhiệm Vụ 🎁</span>
+                    </div>
+                    <div class="nav-actions">
+                        <button type="button" class="nav-pill-btn" id="shopRefreshBtn" title="Làm mới số dư">↻ Cập nhật Xu</button>
+                        <button type="button" class="nav-circle-btn" id="themeToggleShop" title="Đổi Sáng / Tối">
+                            <img class="nav-circle-img" src="https://i.postimg.cc/2VYZ8Tz6/IMG-5482.jpg" alt="Sáng/Tối">
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <div class="shop-shell">
+                <div class="shop-glass-card">
+                    <div class="shop-header-title">Tiệm Bánh & Nhiệm Vụ Khu Vườn</div>
+                    <div class="coin-balance-bar">
+                        <span id="shopScreenBal">🪙 Số dư: 20 Xu</span>
+                        <span style="font-size:11.5px;opacity:0.88;">Mua vào túi rồi vào phòng chat bấm 🎁 để tặng!</span>
+                    </div>
+                    <div class="coin-tabs" id="shopTabRow">
+                        <button type="button" class="coin-tab-btn active" data-stab="buy">🍓 Mua Quà (12 món)</button>
+                        <button type="button" class="coin-tab-btn" data-stab="quests">🎯 Nhiệm Vụ</button>
+                        <button type="button" class="coin-tab-btn" data-stab="redeem">🎟 Nhập Mã Xu</button>
+                        <button type="button" class="coin-tab-btn" data-stab="admin" id="shopAdminTabBtn" style="display:none;">👑 Admin Give & Tạo Mã</button>
+                    </div>
+                    <div id="shopPanelBuy"><div class="food-gift-grid" id="shopFoodGrid"></div></div>
+                    <div id="shopPanelQuests" style="display:none;"><div id="shopQuestsBox"></div></div>
+                    <div id="shopPanelRedeem" style="display:none;">
+                        <p class="subnote" style="text-align:center;margin-bottom:10px;font-size:13px;">Nhập mã Xu bạn đã mua hoặc nhận được từ Admin:</p>
+                        <input type="text" id="shopRedeemInput" class="modal-input" placeholder="Nhập mã Xu (VD: KV-8899)...">
+                        <div class="actions"><button type="button" class="btn sm" id="shopRedeemBtn">Đổi Mã Nhận Xu 🪙</button></div>
+                    </div>
+                    <div id="shopPanelAdmin" style="display:none;">
+                        <div class="field-label">🎁 Give Xu trực tiếp cho tài khoản đã mua:</div>
+                        <input type="text" id="shopGiveUser" class="modal-input" placeholder="Tên tài khoản hoặc Email người nhận...">
+                        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+                            <input type="number" id="shopGiveAmt" class="modal-input" style="margin:0;flex:1;" value="100" placeholder="Số Xu (+ hoặc -)">
+                            <button type="button" class="btn sm" id="shopGiveBtn">Give Xu 🪙</button>
+                        </div>
+                        <div class="field-label">📋 Tài khoản đã đăng ký (bấm để chọn nhanh):</div>
+                        <div id="shopUsersList" style="max-height:160px;overflow-y:auto;margin-bottom:12px;"></div>
+                        <div class="field-label" style="border-top:1px solid rgba(255,255,255,0.16);padding-top:10px;">🎟 Tạo Mã Mua Xu mới (Giftcode):</div>
+                        <div style="display:flex;gap:6px;margin-bottom:6px;">
+                            <input type="text" id="shopCodeInput" class="modal-input" style="margin:0;flex:1;" placeholder="Tên mã (VD: KV-500)...">
+                            <button type="button" class="btn sm secondary" id="shopRandCodeBtn">🎲 Random</button>
+                        </div>
+                        <div style="display:flex;gap:6px;margin-bottom:8px;">
+                            <input type="number" id="shopCodeXu" class="modal-input" style="margin:0;flex:1;" value="200" placeholder="Số Xu">
+                            <input type="number" id="shopCodeMax" class="modal-input" style="margin:0;flex:1;" value="1" placeholder="Lượt dùng">
+                        </div>
+                        <div class="actions" style="margin:4px 0 10px;"><button type="button" class="btn sm" id="shopCreateCodeBtn">Tạo Mã Xu ✦</button></div>
+                        <div id="shopCodesList" style="max-height:150px;overflow-y:auto;"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        const histScreen = document.getElementById("historyScreen");
+        if (histScreen && histScreen.parentNode) histScreen.parentNode.insertBefore(shopScreen, histScreen.nextSibling);
+        else document.body.appendChild(shopScreen);
+    }
+
+    /* THÊM ĐÚNG 1 NÚT GỌN TRÊN TRANG 3 (KHU VƯỜN) */
+    let openShopHubBtn = document.getElementById("openShopHubBtn");
+    const pillBox = document.querySelector("#charHub .pill-actions");
+    if (pillBox && !openShopHubBtn) {
+        openShopHubBtn = document.createElement("button");
+        openShopHubBtn.type = "button";
+        openShopHubBtn.className = "glass-pill-btn coin-pill-btn";
+        openShopHubBtn.id = "openShopHubBtn";
+        const addBtn = document.getElementById("adminAddCharBtn");
+        if (addBtn) pillBox.insertBefore(openShopHubBtn, addBtn);
+        else pillBox.appendChild(openShopHubBtn);
+    }
+
+    function updateAllCoinLabels() {
+        const txt = formatCoinsText();
+        if (openShopHubBtn) openShopHubBtn.innerHTML = `<span>🛍 Quán Quà & Nhiệm Vụ (<strong>${txt}</strong>) ✨</span>`;
+        const sb = document.getElementById("shopScreenBal");
+        if (sb) sb.textContent = `🪙 Số dư: ${txt}`;
+        const bagBal = document.getElementById("bagCoinBal");
+        if (bagBal) bagBal.textContent = `🪙 Số dư: ${txt}`;
+    }
+
+    function renderShopFoods() {
+        const grid = document.getElementById("shopFoodGrid");
+        if (!grid) return;
+        const bag = getBag();
+        grid.innerHTML = "";
+        FOOD_CATALOG.forEach((item, idx) => {
+            const owned = currentUser.isAdmin ? "∞" : (bag[item.id] || 0);
+            const card = document.createElement("div");
+            card.className = "food-card";
+            card.innerHTML = `
+                <button type="button" class="food-edit-mini" title="Admin sửa tên & giá">✏</button>
+                <img class="food-img ${item.isGif ? "gif-cutout" : ""}" src="${item.url}" alt="${escapeHtml(item.name)}">
+                <div class="food-name">${escapeHtml(item.name)}</div>
+                <div class="food-owned">Trong túi: <strong>${owned}</strong></div>
+                <div class="food-price">${currentUser.isAdmin ? "∞ Miễn phí" : `Mua: 🪙 ${item.price} Xu`}</div>
+            `;
+            const imgEl = card.querySelector(".food-img");
+            if (!item.isGif) cutoutFoodWhite(item.url, png => { imgEl.src = png; });
+
+            card.querySelector(".food-edit-mini").addEventListener("click", async e => {
+                e.stopPropagation();
+                if (!currentUser.isAdmin) return;
+                const newName = prompt("Đặt tên món ăn:", item.name);
+                if (newName === null) return;
+                const newPrice = prompt("Đặt giá Xu mới:", String(item.price));
+                if (newPrice === null) return;
+                FOOD_CATALOG[idx].name = newName.trim() || item.name;
+                FOOD_CATALOG[idx].price = Math.max(0, Math.floor(Number(newPrice) || item.price));
+                localStorage.setItem("khuVuon_foodCatalog", JSON.stringify(FOOD_CATALOG));
+                await ecoFetch("catalog", "PUT", FOOD_CATALOG);
+                renderShopFoods();
+                showToast("Đã lưu tên & giá món ăn lên Cloud! ✨");
+            });
+
+            card.addEventListener("click", async () => {
+                if (currentUser.isAdmin) return showToast("Admin có ∞ Vô hạn — vào phòng chat bấm 🎁 tặng thẳng luôn!");
+                const cur = getCoins();
+                if (cur < item.price) return showToast(`Cần ${item.price} Xu để mua "${item.name}" (bạn có ${cur} Xu). Qua tab 🎯 Nhiệm Vụ cày Xu nha!`);
+                await saveCoins(cur - item.price);
+                const b = getBag();
+                b[item.id] = (b[item.id] || 0) + 1;
+                await saveBag(b);
+                renderShopFoods();
+                showToast(`Đã mua 1 "${item.name}" bỏ vào Túi Quà! 🛍`);
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    function renderShopQuests() {
+        const box = document.getElementById("shopQuestsBox");
+        if (!box) return;
+        const st = getQuestState();
+        box.innerHTML = "";
+        QUEST_LIST.forEach(q => {
+            const cur = Math.min(q.target, q.getVal(st));
+            const done = cur >= q.target;
+            const claimed = Boolean(st.claimed[q.id]);
+            const row = document.createElement("div");
+            row.className = "quest-card";
+            row.innerHTML = `
+                <div class="quest-info"><strong>${q.title}</strong><small>Tiến độ: ${cur}/${q.target} • Thưởng: +${q.reward} Xu</small></div>
+                <button type="button" class="quest-claim-btn" ${(!done || claimed) ? "disabled" : ""}>${claimed ? "Đã nhận ✓" : (done ? `Nhận +${q.reward} 🪙` : `${cur}/${q.target}`)}</button>
+            `;
+            row.querySelector(".quest-claim-btn").addEventListener("click", async () => {
+                const fresh = getQuestState();
+                if (fresh.claimed[q.id] || q.getVal(fresh) < q.target) return;
+                fresh.claimed[q.id] = true;
+                saveQuestState(fresh);
+                await saveCoins(getCoins() + q.reward);
+                renderShopQuests();
+                showToast(`Nhận thành công +${q.reward} Xu! 🪙✨`);
+            });
+            box.appendChild(row);
+        });
+    }
+
+    async function renderShopAdmin() {
+        if (!currentUser.isAdmin) return;
+        const usersBox = document.getElementById("shopUsersList");
+        const codesBox = document.getElementById("shopCodesList");
+        usersBox.innerHTML = `<div style="opacity:0.75;font-size:12px;">Đang tải danh sách...</div>`;
+        codesBox.innerHTML = `<div style="opacity:0.75;font-size:12px;">Đang tải mã Xu...</div>`;
+        const [cUsers, cWallets, cCodes] = await Promise.all([ecoFetch("users"), ecoFetch("wallets"), ecoFetch("codes")]);
+        const map = {};
+        if (cUsers) Object.values(cUsers).forEach(u => { if (u?.username) map[safeEcoKey(u.username)] = { name: u.name, username: u.username, coins: 20 }; });
+        if (cWallets) Object.entries(cWallets).forEach(([k, w]) => {
+            if (!map[k]) map[k] = { name: w.name || w.username, username: w.username || k, coins: w.coins || 0 };
+            else map[k].coins = Number(w.coins || 0);
+        });
+        const uList = Object.values(map);
+        usersBox.innerHTML = uList.length ? "" : `<div style="opacity:0.75;font-size:12px;">Chưa có tài khoản người chơi nào đăng ký.</div>`;
+        uList.forEach(u => {
+            const r = document.createElement("div");
+            r.className = "admin-user-row";
+            r.style.cursor = "pointer";
+            r.innerHTML = `<span>👤 <strong>${escapeHtml(u.name || u.username)}</strong> (${escapeHtml(u.username)})</span><span>🪙 ${u.coins} Xu</span>`;
+            r.addEventListener("click", () => { document.getElementById("shopGiveUser").value = u.username; });
+            usersBox.appendChild(r);
+        });
+        const cList = cCodes ? Object.values(cCodes).filter(Boolean) : [];
+        codesBox.innerHTML = cList.length ? "" : `<div style="opacity:0.75;font-size:12px;">Chưa có mã Xu nào.</div>`;
+        cList.forEach(c => {
+            const used = c.usedBy ? Object.keys(c.usedBy).length : 0;
+            const r = document.createElement("div");
+            r.className = "admin-user-row";
+            r.innerHTML = `<span>🎟 <strong>${escapeHtml(c.code)}</strong> (+${c.amount} Xu • ${used}/${c.maxUses})</span><span style="display:flex;gap:4px;"><button type="button" class="btn sm secondary js-cp" style="padding:2px 7px;font-size:11px;">Copy</button><button type="button" class="btn sm secondary js-dl" style="padding:2px 7px;font-size:11px;">Xoá</button></span>`;
+            r.querySelector(".js-cp").addEventListener("click", () => { navigator.clipboard?.writeText(c.code); showToast(`Đã copy mã: ${c.code}`); });
+            r.querySelector(".js-dl").addEventListener("click", async () => { await ecoFetch(`codes/${safeEcoKey(c.code)}`, "DELETE"); renderShopAdmin(); });
+            codesBox.appendChild(r);
+        });
+    }
+
+    function switchShopTab(tab) {
+        activeShopTab = tab;
+        const admBtn = document.getElementById("shopAdminTabBtn");
+        if (admBtn) admBtn.style.display = currentUser.isAdmin ? "inline-block" : "none";
+        document.querySelectorAll("#shopTabRow .coin-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.stab === tab));
+        document.getElementById("shopPanelBuy").style.display = tab === "buy" ? "block" : "none";
+        document.getElementById("shopPanelQuests").style.display = tab === "quests" ? "block" : "none";
+        document.getElementById("shopPanelRedeem").style.display = tab === "redeem" ? "block" : "none";
+        document.getElementById("shopPanelAdmin").style.display = (tab === "admin" && currentUser.isAdmin) ? "block" : "none";
+        if (tab === "buy") renderShopFoods();
+        if (tab === "quests") renderShopQuests();
+        if (tab === "admin" && currentUser.isAdmin) renderShopAdmin();
+    }
+
+    async function openShopPage(fromScreen = "charHub", tab = "buy") {
+        returnScreenFromShop = fromScreen;
+        const backBtn = document.getElementById("shopBackBtn");
+        if (backBtn) backBtn.textContent = fromScreen === "playRoom" ? "← Quay lại Phòng Chat" : "← Quay lại Khu Vườn";
+        showScreen("shopScreen");
+        await syncMyWalletAndBagFromCloud();
+        updateAllCoinLabels();
+        switchShopTab(tab);
+    }
+
+    if (openShopHubBtn) openShopHubBtn.addEventListener("click", () => openShopPage("charHub", "buy"));
+    document.getElementById("shopBackBtn").addEventListener("click", () => showScreen(returnScreenFromShop));
+    document.getElementById("themeToggleShop").addEventListener("click", toggleHubTheme);
+    document.getElementById("shopRefreshBtn").addEventListener("click", async () => {
+        await syncMyWalletAndBagFromCloud();
+        if (activeShopTab === "buy") renderShopFoods();
+        if (activeShopTab === "admin" && currentUser.isAdmin) renderShopAdmin();
+        showToast("Đã cập nhật số dư mới nhất! 🪙");
+    });
+    document.querySelectorAll("#shopTabRow .coin-tab-btn").forEach(b => b.addEventListener("click", () => switchShopTab(b.dataset.stab)));
+
+    document.getElementById("shopRedeemBtn").addEventListener("click", async () => {
+        if (currentUser.username === "guest") return showToast("Hãy Đăng nhập / Đăng ký tài khoản trước để nhận Xu vào tài khoản của bạn nhé!");
+        const raw = document.getElementById("shopRedeemInput").value.trim().toUpperCase();
+        if (!raw) return showToast("Vui lòng nhập mã Xu!");
+        const cKey = safeEcoKey(raw);
+        const codeObj = await ecoFetch(`codes/${cKey}`);
+        if (!codeObj || !codeObj.amount) return showToast("Mã Xu không tồn tại hoặc đã hết hạn!");
+        const usedBy = codeObj.usedBy || {};
+        const uKey = safeEcoKey(currentUser.username);
+        if (usedBy[uKey]) return showToast("Tài khoản của bạn đã dùng mã này rồi!");
+        if (Object.keys(usedBy).length >= (Number(codeObj.maxUses) || 1)) return showToast("Mã Xu này đã hết lượt sử dụng!");
+        usedBy[uKey] = true; codeObj.usedBy = usedBy;
+        await ecoFetch(`codes/${cKey}`, "PUT", codeObj);
+        await saveCoins(getCoins() + Number(codeObj.amount));
+        document.getElementById("shopRedeemInput").value = "";
+        showToast(`🎉 Nhập mã thành công! +${codeObj.amount} Xu vào ví!`);
+    });
+
+    document.getElementById("shopGiveBtn").addEventListener("click", async () => {
+        if (!currentUser.isAdmin) return;
+        const target = document.getElementById("shopGiveUser").value.trim();
+        const delta = Math.floor(Number(document.getElementById("shopGiveAmt").value));
+        if (!target || !delta) return showToast("Nhập tên tài khoản và số Xu muốn Give!");
+        const tKey = safeEcoKey(target);
+        const w = await ecoFetch(`wallets/${tKey}`);
+        const next = Math.max(0, (w && typeof w.coins === "number" ? w.coins : 20) + delta);
+        await ecoFetch(`wallets/${tKey}`, "PUT", { username: w?.username || target, name: w?.name || target, coins: next, updatedAt: Date.now() });
+        showToast(`✅ Đã chuyển ${delta > 0 ? "+" : ""}${delta} Xu cho "${target}" (Tổng: ${next} Xu)!`);
+        renderShopAdmin();
+    });
+    document.getElementById("shopRandCodeBtn").addEventListener("click", () => {
+        const ch = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "KV-";
+        for (let i = 0; i < 6; i++) s += ch[Math.floor(Math.random() * ch.length)];
+        document.getElementById("shopCodeInput").value = s;
+    });
+    document.getElementById("shopCreateCodeBtn").addEventListener("click", async () => {
+        if (!currentUser.isAdmin) return;
+        const code = document.getElementById("shopCodeInput").value.trim().toUpperCase();
+        const amount = Math.max(1, Math.floor(Number(document.getElementById("shopCodeXu").value) || 0));
+        const maxUses = Math.max(1, Math.floor(Number(document.getElementById("shopCodeMax").value) || 1));
+        if (!code || !amount) return showToast("Nhập tên mã và số Xu!");
+        await ecoFetch(`codes/${safeEcoKey(code)}`, "PUT", { code, amount, maxUses, usedBy: {}, createdAt: Date.now() });
+        document.getElementById("shopCodeInput").value = "";
+        showToast(`Đã tạo mã ${code} (+${amount} Xu, ${maxUses} lượt)! 🎟`);
+        renderShopAdmin();
+    });
+
+    /* TÚI QUÀ TRONG PHÒNG CHAT */
+    let gBtn = document.getElementById("rpGiftBtn");
+    if (!gBtn) {
+        const rpFormEl = document.getElementById("rpForm");
+        const rpTa = document.getElementById("rpTextarea");
+        if (rpFormEl && rpTa) {
+            gBtn = document.createElement("button");
+            gBtn.type = "button"; gBtn.className = "rp-gift-btn"; gBtn.id = "rpGiftBtn"; gBtn.textContent = "🎁";
+            rpFormEl.insertBefore(gBtn, rpTa);
+        }
+    }
+    let giftModal = document.getElementById("rpGiftModal");
+    if (!giftModal) {
+        giftModal = document.createElement("div");
+        giftModal.className = "modal-backdrop";
+        giftModal.id = "rpGiftModal";
+        document.body.appendChild(giftModal);
+    }
+    giftModal.innerHTML = `
+        <div class="modal-card">
+            <h3>🎁 Túi Quà Đồ Ăn Của Bạn</h3>
+            <div class="coin-balance-bar">
+                <span id="bagCoinBal">🪙 Số dư: 0 Xu</span>
+                <button type="button" class="btn sm" id="bagGoShopBtn" style="padding:4px 11px;font-size:11.5px;">🛍 Mua quà & Cày Xu</button>
+            </div>
+            <div class="food-gift-grid" id="bagGiftGrid"></div>
+            <div class="actions"><button type="button" class="btn secondary sm" onclick="document.getElementById('rpGiftModal').classList.remove('open')">Đóng</button></div>
+        </div>
+    `;
+    giftModal.addEventListener("click", e => { if (e.target === giftModal) giftModal.classList.remove("open"); });
+    document.getElementById("bagGoShopBtn").addEventListener("click", () => {
+        giftModal.classList.remove("open");
+        openShopPage("playRoom", "buy");
+    });
+
+    function renderBagGiftModal() {
+        updateAllCoinLabels();
+        const grid = document.getElementById("bagGiftGrid");
+        if (!grid) return;
+        const bag = getBag();
+        const itemsToShow = currentUser.isAdmin ? FOOD_CATALOG : FOOD_CATALOG.filter(it => (bag[it.id] || 0) > 0);
+        if (!itemsToShow.length) {
+            grid.style.display = "block";
+            grid.innerHTML = `<div style="text-align:center;padding:24px 12px;opacity:0.86;font-size:13.5px;line-height:1.6;">Túi quà đang trống trơn nè 🧺<br>Hãy ghé <strong>Quán Quà & Nhiệm Vụ</strong> để cày Xu và mua đồ ăn tặng cho ${escapeHtml(activeRpChar ? activeRpChar.name : "nhân vật")} nhé!</div>`;
+            return;
+        }
+        grid.style.display = "grid";
+        grid.innerHTML = "";
+        itemsToShow.forEach(item => {
+            const count = currentUser.isAdmin ? "∞" : bag[item.id];
+            const card = document.createElement("div");
+            card.className = "food-card";
+            card.innerHTML = `
+                <img class="food-img ${item.isGif ? "gif-cutout" : ""}" src="${item.url}" alt="${escapeHtml(item.name)}">
+                <div class="food-name">${escapeHtml(item.name)}</div>
+                <div class="food-price">${currentUser.isAdmin ? "∞ Tặng ngay" : `Còn: x${count} • Tặng 💝`}</div>
+            `;
+            const imgEl = card.querySelector(".food-img");
+            if (!item.isGif) cutoutFoodWhite(item.url, png => { imgEl.src = png; });
+            card.addEventListener("click", async () => {
+                if (!activeRpChar || rpIsSending) return;
+                if (!currentUser.isAdmin) {
+                    const b = getBag();
+                    if (!b[item.id] || b[item.id] <= 0) return renderBagGiftModal();
+                    b[item.id] -= 1;
+                    if (b[item.id] <= 0) delete b[item.id];
+                    await saveBag(b);
+                }
+                bumpDailyQuest("gifts", 1);
+                giftModal.classList.remove("open");
+                rpTextarea.value = `*Bạn mỉm cười dịu dàng, lấy từ túi ra tặng cho ${activeRpChar.name} một phần "${item.name}".*`;
+                submitRpMessage();
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    if (gBtn) {
+        const freshBtn = gBtn.cloneNode(true);
+        gBtn.parentNode.replaceChild(freshBtn, gBtn);
+        freshBtn.addEventListener("click", async () => {
+            if (rpIsSending) return showToast("Đợi nhân vật trả lời xong đã nhé!");
+            await syncMyWalletAndBagFromCloud();
+            renderBagGiftModal();
+            giftModal.classList.add("open");
+        });
+    }
+
+    /* TỰ ĐỘNG ĐẾM NHIỆM VỤ & ĐỒNG BỘ TÀI KHOẢN */
+    if (typeof submitRpMessage === "function") {
+        const _ecoSub = submitRpMessage;
+        submitRpMessage = async function() {
+            const willSend = rpTextarea.value.trim().length > 0 && !rpIsSending;
+            await _ecoSub();
+            if (willSend) bumpDailyQuest("msgs", 1);
+        };
+    }
+    if (typeof openHistoryScreenDirect === "function") {
+        const _ecoHist = openHistoryScreenDirect;
+        openHistoryScreenDirect = function() { bumpDailyQuest("explore", 1); _ecoHist(); };
+    }
+    if (typeof openPersonaModal === "function") {
+        const _ecoPers = openPersonaModal;
+        openPersonaModal = function() { bumpDailyQuest("explore", 1); _ecoPers(); };
+    }
+    document.getElementById("submitRegisterBtn").addEventListener("click", async () => {
+        const u = getCurrentUser();
+        if (u.username !== "guest" && !u.isAdmin) {
+            const found = getUsers().find(x => x.username.toLowerCase() === u.username.toLowerCase());
+            if (found) await ecoFetch(`users/${safeEcoKey(found.username)}`, "PUT", found);
+            await saveCoins(20);
+        }
+    });
+    const _ecoAuth = updateAuthUI;
+    updateAuthUI = function() {
+        _ecoAuth();
+        updateAllCoinLabels();
+        syncMyWalletAndBagFromCloud();
+    };
+    (async function syncEcoStart() {
+        updateAllCoinLabels();
+        const [cUsers, cCatalog] = await Promise.all([ecoFetch("users"), ecoFetch("catalog")]);
+        if (cUsers && typeof cUsers === "object") {
+            const local = getUsers();
+            Object.values(cUsers).forEach(cu => {
+                if (cu?.username && !local.some(lu => lu.username.toLowerCase() === cu.username.toLowerCase())) local.push(cu);
+            });
+            saveUsers(local);
+        }
+        if (Array.isArray(cCatalog) && cCatalog.length) {
+            FOOD_CATALOG = cCatalog;
+            localStorage.setItem("khuVuon_foodCatalog", JSON.stringify(FOOD_CATALOG));
+        }
+        await syncMyWalletAndBagFromCloud();
+    })();
+})(); 
 </script>
 </body>
 </html>
