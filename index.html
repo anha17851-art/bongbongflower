@@ -483,6 +483,17 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
 .frame-pick-preview { width: 100%; height: 100%; background-image: url("https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg"); background-size: 300% 600%; background-repeat: no-repeat; }
 .frame-pick-num { position: absolute; bottom: 2px; right: 4px; font-size: 9.5px; font-weight: 700; color: #6b3d64; background: rgba(255,235,248,0.9); padding: 0 4px; border-radius: 6px; }
 @media (max-width: 640px) { .frame-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    /* ICON MOI TU TACH NEN + NUT SUA / XOA / VIET LAI */
+.nav-circle-img { object-fit: contain !important; padding: 3px; filter: url(#removeWhiteBg); }
+.nav-circle-img.png-cutout-ok { filter: drop-shadow(0 1px 4px rgba(255,180,225,0.45)); }
+.bow-icon, .btn-bow, .ribbon-side, .selected-bow, .pill-icon-img, .tag-icon-img, .inline-bow-img, .nav-pill-icon { filter: url(#removeWhiteBg) drop-shadow(0 2px 5px rgba(255,165,215,0.45)); }
+.nav-pill-icon { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; flex-shrink: 0; }
+.rp-msg-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.22); justify-content: flex-end; }
+.rp-bubble.model .rp-msg-tools { border-top-color: rgba(160,120,180,0.25); }
+.rp-tool-chip { padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.18); color: inherit; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; opacity: 0.86; }
+.rp-tool-chip:hover { opacity: 1; transform: translateY(-1px); background: rgba(255,255,255,0.32); }
+.rp-memory-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(163,247,203,0.18); border: 1px solid rgba(163,247,203,0.45); color: #bbfde0; font-size: 11.5px; font-weight: 700; margin-bottom: 8px; cursor: pointer; font-family: inherit; }
+body.hub-light .rp-memory-badge { background: rgba(110,200,155,0.18); color: #1d6e47; border-color: #6bc499; }
 </style>
 </head>
 
@@ -510,6 +521,10 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
             <path d="M88,46 Q89,51 94,52 Q89,53 88,58 Q87,53 82,52 Q87,51 88,46 Z" fill="#ffd6ee" opacity="0.92"/>
             <circle cx="52" cy="96" r="2" fill="#fff"/><circle cx="76" cy="54" r="1.6" fill="#fff"/><circle cx="24" cy="64" r="1.5" fill="#fff"/>
         </symbol>
+        <filter id="removeWhiteBg" color-interpolation-filters="sRGB">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -6 -6 -6 1 16.7" result="alphaCut"/>
+            <feComposite in="alphaCut" in2="SourceGraphic" operator="in"/>
+        </filter>
     </defs>
 </svg>
 
@@ -610,6 +625,8 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
 
             <div class="nav-actions">
                 <button type="button" class="nav-pill-btn" id="userAuthBtn">👤 Đăng nhập</button>
+                <button type="button" class="nav-pill-btn" id="rpQuickSummaryBtn" title="Tóm tắt & Chuyển sinh đỡ lag"><img class="nav-pill-icon" src="https://i.postimg.cc/RJdV07RL/IMG-5490.gif" alt=""> Ký ức</button>
+                <button type="button" class="glass-pill-btn" id="openPersonaHubBtn"><img class="pill-icon-img" src="https://i.postimg.cc/yWHmk7Pr/IMG-5486.gif" alt=""><span>Hồ sơ Người Chơi (Persona) ✨</span></button>
                 <button type="button" class="nav-pill-btn admin-glow" id="adminInboxBtn" style="display:none;">📬 Hòm thư (0)</button>
                 <button type="button" class="nav-circle-btn" id="musicBtn" title="Nghe nhạc / Đổi nhạc / Tắt nhạc">
                     <img class="nav-circle-img" src="https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg" alt="Âm nhạc">
@@ -749,6 +766,8 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
             </div>
 
             <div class="nav-actions">
+                <button type="button" class="rp-mini-btn" id="openPersonaRpBtn"><img class="nav-pill-icon" src="https://i.postimg.cc/yWHmk7Pr/IMG-5486.gif" alt=""> Hồ sơ của bạn</button>
+            <button type="button" class="rp-mini-btn" id="openSummaryRpBtn"><img class="nav-pill-icon" src="https://i.postimg.cc/RJdV07RL/IMG-5490.gif" alt=""> Tóm tắt & Chuyển sinh</button>
                 <button type="button" class="rp-mode-pill-btn" id="rpModeBoxBtn">🎛 Mode: 🐾 meomoe ▾</button>
                 <button type="button" class="nav-pill-btn" onclick="openHistoryScreenDirect()" title="Lịch sử chat">📜</button>
                 <button type="button" class="nav-circle-btn" id="musicBtnPlay" title="Mở bảng nhạc">
@@ -1006,7 +1025,56 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
         </div>
     </div>
 </div>
+<!-- MODAL HO SO NGUOI CHOI (PERSONA) -->
+<div class="modal-backdrop" id="personaModal">
+    <div class="modal-card">
+        <h3><img class="nav-pill-icon" src="https://i.postimg.cc/yWHmk7Pr/IMG-5486.gif" alt=""> Hồ Sơ Người Chơi (Persona)</h3>
+        <p class="subnote">Nhập thân phận của bạn — mọi nhân vật trong Khu Vườn sẽ nhớ và xưng hô đúng theo hồ sơ này khi nhập vai:</p>
+        <div class="field-label">Tên nhân vật của bạn:</div>
+        <input type="text" id="personaNameInput" class="modal-input" placeholder="Ví dụ: Tiểu Bạch, Lâm Hiên...">
+        <div class="field-label">Giới tính & Cách xưng hô:</div>
+        <input type="text" id="personaGenderInput" class="modal-input" placeholder="Ví dụ: Nữ (xưng em/ta - gọi chàng/ngươi)...">
+        <div class="field-label">Ngoại hình, thân phận & tính cách:</div>
+        <textarea id="personaBioInput" class="modal-textarea" rows="4" placeholder="Ví dụ: Tiểu thư phủ Thừa tướng, tính tình tinh nghịch, tóc dài cài trâm ngọc..."></textarea>
+        <div class="actions">
+            <button type="button" class="btn sm" id="savePersonaBtn">Lưu Hồ Sơ ✦</button>
+            <button type="button" class="btn secondary sm" id="closePersonaBtn">Đóng</button>
+        </div>
+    </div>
+</div>
 
+<!-- MODAL TOM TAT & CHUYEN SINH CHONG LAG -->
+<div class="modal-backdrop" id="rpSummaryModal">
+    <div class="modal-card">
+        <h3><img class="nav-pill-icon" src="https://i.postimg.cc/RJdV07RL/IMG-5490.gif" alt=""> Tóm Tắt & Chuyển Sinh Ký Ức</h3>
+        <p class="subnote" id="rpSummaryCountInfo">Khi đoạn chat quá dài gây lag, hãy tóm tắt lại các sự kiện chính rồi bấm <strong>Chuyển sinh</strong> để dọn nhẹ khung chat mà AI vẫn nhớ 100% chuyện đã qua!</p>
+        <div class="actions" style="margin:6px 0 12px;">
+            <button type="button" class="btn sm" id="aiAutoSummarizeBtn">✨ AI Tự Tóm Tắt Đoạn Chat</button>
+        </div>
+        <div class="field-label">Ký ức sự kiện đã ghi nhớ (có thể tự sửa thêm):</div>
+        <textarea id="rpMemoryTextarea" class="modal-textarea" rows="7" placeholder="Chưa có tóm tắt. Bấm 'AI Tự Tóm Tắt' hoặc tự ghi chú những sự kiện quan trọng tại đây..."></textarea>
+        <div class="actions">
+            <button type="button" class="btn sm" id="reincarnateBtn">🌱 Chuyển Sinh (Giữ ký ức & Dọn chat)</button>
+            <button type="button" class="btn sm secondary" id="saveMemoryOnlyBtn">💾 Lưu ký ức</button>
+            <button type="button" class="btn sm secondary" id="clearMemoryBtn">🗑 Xoá ký ức</button>
+            <button type="button" class="btn secondary sm" id="closeSummaryBtn">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SUA TIN NHAN -->
+<div class="modal-backdrop" id="rpEditMsgModal">
+    <div class="modal-card">
+        <h3>✎ Chỉnh Sửa Tin Nhắn</h3>
+        <p class="subnote">Sửa lại lời thoại hoặc *hành động* bạn muốn:</p>
+        <textarea id="rpEditMsgTextarea" class="modal-textarea" rows="7"></textarea>
+        <div class="actions">
+            <button type="button" class="btn sm" id="saveEditedMsgBtn">Lưu chỉnh sửa ✦</button>
+            <button type="button" class="btn sm" id="saveAndResendMsgBtn" style="display:none;">Lưu & AI trả lời lại ↻</button>
+            <button type="button" class="btn secondary sm" id="closeEditMsgBtn">Huỷ</button>
+        </div>
+    </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2332,6 +2400,392 @@ renderHistoryScreen = function() {
     };
     img.src = "https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg";
 })();
+/* === THAY 8 ICON TU TACH NEN + PERSONA + CHUYEN SINH + VIET LAI/SUA/XOA === */
+const NEW_ICONS = {
+    music:   "https://i.postimg.cc/LgKZP3Lv/IMG-5484.jpg",
+    theme:   "https://i.postimg.cc/2VYZ8Tz6/IMG-5482.jpg",
+    back:    "https://i.postimg.cc/XXbfpn8H/IMG-5489.jpg",
+    bow2:    "https://i.postimg.cc/HjgwVT2h/IMG-5485.gif",
+    bow1:    "https://i.postimg.cc/yWHmk7Pr/IMG-5486.gif",
+    random:  "https://i.postimg.cc/qgTszpLY/IMG-5487.gif",
+    whisper: "https://i.postimg.cc/c6SRrdm2/IMG-5488.gif",
+    history: "https://i.postimg.cc/RJdV07RL/IMG-5490.gif"
+};
+
+function cutoutIconWhiteToPng(srcUrl, onDone) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = function() {
+        try {
+            const W = img.width, H = img.height;
+            const cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, W, H);
+            const d = imgData.data;
+            const visited = new Uint8Array(W * H);
+            const q = new Int32Array(W * H);
+            const isWhite = (idx) => {
+                const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
+                const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                return mn > 220 && (mx - mn) < 30;
+            };
+            let head = 0, tail = 0;
+            const pushSeed = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (visited[idx]) return;
+                if (isWhite(idx)) { visited[idx] = 1; q[tail++] = idx; }
+                else {
+                    const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
+                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                    if (mn > 198 && (mx - mn) < 35) d[p+3] = Math.max(0, Math.round((222 - mn) * 7));
+                }
+            };
+            for (let x = 0; x < W; x++) { pushSeed(x, 0); pushSeed(x, H - 1); }
+            for (let y = 0; y < H; y++) { pushSeed(0, y); pushSeed(W - 1, y); }
+            while (head < tail) {
+                const cur = q[head++];
+                d[cur * 4 + 3] = 0;
+                const x = cur % W, y = (cur - x) / W;
+                if (x > 0) pushSeed(x - 1, y);
+                if (x + 1 < W) pushSeed(x + 1, y);
+                if (y > 0) pushSeed(x, y - 1);
+                if (y + 1 < H) pushSeed(x, y + 1);
+            }
+            ctx.putImageData(imgData, 0, 0);
+            onDone(cv.toDataURL("image/png"));
+        } catch {}
+    };
+    img.src = srcUrl;
+}
+
+(function applyNewGardenIcons() {
+    document.querySelectorAll('[data-icon="bow1"]').forEach(el => el.src = NEW_ICONS.bow1);
+    document.querySelectorAll('[data-icon="bow2"]').forEach(el => el.src = NEW_ICONS.bow2);
+    const tagIcon = document.querySelector(".tag-icon-img");
+    if (tagIcon) tagIcon.src = NEW_ICONS.bow2;
+    const randImg = document.querySelector("#randomCharBtn .pill-icon-img");
+    if (randImg) randImg.src = NEW_ICONS.random;
+    const whisImg = document.querySelector("#whisperBtn .pill-icon-img");
+    if (whisImg) whisImg.src = NEW_ICONS.whisper;
+    const histImg = document.querySelector("#historyHubBtn .pill-icon-img");
+    if (histImg) histImg.src = NEW_ICONS.history;
+
+    const musicImgs = document.querySelectorAll("#musicBtn img, #musicBtnPlay img");
+    const themeImgs = document.querySelectorAll("#themeToggle img, #themeTogglePlay img");
+    const backImgs = document.querySelectorAll('[onclick*="garden"] .nav-circle-img');
+    musicImgs.forEach(el => el.src = NEW_ICONS.music);
+    themeImgs.forEach(el => el.src = NEW_ICONS.theme);
+    backImgs.forEach(el => el.src = NEW_ICONS.back);
+
+    cutoutIconWhiteToPng(NEW_ICONS.music, png => musicImgs.forEach(el => { el.src = png; el.classList.add("png-cutout-ok"); }));
+    cutoutIconWhiteToPng(NEW_ICONS.theme, png => themeImgs.forEach(el => { el.src = png; el.classList.add("png-cutout-ok"); }));
+    cutoutIconWhiteToPng(NEW_ICONS.back, png => backImgs.forEach(el => { el.src = png; el.classList.add("png-cutout-ok"); }));
+})();
+
+const _origRenderCharsIcons = renderCharacters;
+renderCharacters = function() {
+    _origRenderCharsIcons();
+    const bow = document.querySelector("#charCount .inline-bow-img");
+    if (bow) bow.src = NEW_ICONS.bow2;
+};
+
+let currentRpMemory = "";
+let editingMsgIdx = -1;
+
+function getPersonaKey() { return `khuVuon_persona_${currentUser.username}`; }
+function getPersona() {
+    try { return JSON.parse(localStorage.getItem(getPersonaKey()) || "null") || { name: "", gender: "", bio: "" }; }
+    catch { return { name: "", gender: "", bio: "" }; }
+}
+function savePersona(p) { localStorage.setItem(getPersonaKey(), JSON.stringify(p)); }
+
+function getRpMemoryKey(charName) { return `khuVuon_rpMemory_${currentUser.username}_${charName}`; }
+function getRpMemory(charName) { return charName ? (localStorage.getItem(getRpMemoryKey(charName)) || "") : ""; }
+function setRpMemory(charName, txt) {
+    if (!charName) return;
+    if (txt && txt.trim()) localStorage.setItem(getRpMemoryKey(charName), txt.trim());
+    else localStorage.removeItem(getRpMemoryKey(charName));
+}
+
+const personaModal = document.getElementById("personaModal");
+function openPersonaModal() {
+    const p = getPersona();
+    document.getElementById("personaNameInput").value = p.name || "";
+    document.getElementById("personaGenderInput").value = p.gender || "";
+    document.getElementById("personaBioInput").value = p.bio || "";
+    personaModal.classList.add("open");
+}
+document.getElementById("openPersonaHubBtn").addEventListener("click", openPersonaModal);
+document.getElementById("openPersonaRpBtn").addEventListener("click", () => { rpOptionsModal.classList.remove("open"); openPersonaModal(); });
+document.getElementById("closePersonaBtn").addEventListener("click", () => personaModal.classList.remove("open"));
+personaModal.addEventListener("click", e => { if (e.target === personaModal) personaModal.classList.remove("open"); });
+document.getElementById("savePersonaBtn").addEventListener("click", () => {
+    savePersona({
+        name: document.getElementById("personaNameInput").value.trim(),
+        gender: document.getElementById("personaGenderInput").value.trim(),
+        bio: document.getElementById("personaBioInput").value.trim()
+    });
+    personaModal.classList.remove("open");
+    showToast("Đã lưu Hồ sơ Người Chơi! AI sẽ xưng hô theo hồ sơ mới ♡");
+});
+
+const rpSummaryModal = document.getElementById("rpSummaryModal");
+const rpMemoryTextarea = document.getElementById("rpMemoryTextarea");
+function openSummaryModal() {
+    if (!activeRpChar) return;
+    currentRpMemory = getRpMemory(activeRpChar.name);
+    document.getElementById("rpSummaryCountInfo").innerHTML =
+        `Đang có <strong>${rpHistory.length} tin nhắn</strong> với <strong>${escapeHtml(activeRpChar.name)}</strong>. Bấm tự tóm tắt rồi bấm <strong>Chuyển sinh</strong> để nhẹ máy mà AI vẫn nhớ sự kiện!`;
+    rpMemoryTextarea.value = currentRpMemory;
+    rpSummaryModal.classList.add("open");
+}
+document.getElementById("openSummaryRpBtn").addEventListener("click", () => { rpOptionsModal.classList.remove("open"); openSummaryModal(); });
+document.getElementById("rpQuickSummaryBtn").addEventListener("click", openSummaryModal);
+document.getElementById("closeSummaryBtn").addEventListener("click", () => rpSummaryModal.classList.remove("open"));
+rpSummaryModal.addEventListener("click", e => { if (e.target === rpSummaryModal) rpSummaryModal.classList.remove("open"); });
+
+document.getElementById("aiAutoSummarizeBtn").addEventListener("click", async () => {
+    if (!activeRpChar || rpHistory.length < 2) return showToast("Đoạn chat còn ngắn quá, chưa cần tóm tắt đâu nha!");
+    const btn = document.getElementById("aiAutoSummarizeBtn");
+    btn.disabled = true; btn.textContent = "⏳ Đang tóm tắt ký ức...";
+    try {
+        const oldMem = rpMemoryTextarea.value.trim();
+        const transcript = rpHistory.map(m => `${m.role === "user" ? "Người chơi" : activeRpChar.name}: ${m.text}`).join("\n---\n");
+        const sumPrompt = `Hãy đóng vai người ghi chép cốt truyện khách quan. Tóm tắt ngắn gọn nhưng ĐẦY ĐỦ các sự kiện quan trọng bằng gạch đầu dòng tiếng Việt để dùng làm ký ức nhập vai tiếp theo (ghi rõ: mối quan hệ hiện tại, cảm xúc của ${activeRpChar.name}, nơi đang ở, lời hứa/bí mật, sự kiện chính vừa xảy ra).\n` +
+            (oldMem ? `[KÝ ỨC TRƯỚC ĐÓ CẦN GỘP VÀO]:\n${oldMem}\n\n` : "") +
+            `[ĐOẠN CHAT MỚI]:\n${transcript}`;
+        const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${ACTIVE_API_KEY}`, "X-Title": "Khu Vuon Summary" },
+            body: JSON.stringify({ model: rpModelSelect.value, messages: [{ role: "user", content: sumPrompt }] })
+        });
+        const data = await resp.json();
+        const summary = data?.choices?.[0]?.message?.content?.trim();
+        if (!summary) throw new Error(data?.error?.message || "Không tóm tắt được.");
+        rpMemoryTextarea.value = summary;
+        showToast("Đã tóm tắt xong! Hãy kiểm tra rồi bấm 'Chuyển Sinh' 🌱");
+    } catch (err) {
+        showToast("Lỗi tóm tắt: " + err.message);
+    } finally {
+        btn.disabled = false; btn.textContent = "✨ AI Tự Tóm Tắt Đoạn Chat";
+    }
+});
+
+document.getElementById("saveMemoryOnlyBtn").addEventListener("click", () => {
+    if (!activeRpChar) return;
+    currentRpMemory = rpMemoryTextarea.value.trim();
+    setRpMemory(activeRpChar.name, currentRpMemory);
+    renderRpMessages();
+    rpSummaryModal.classList.remove("open");
+    showToast("Đã lưu ký ức sự kiện! 💾");
+});
+
+document.getElementById("clearMemoryBtn").addEventListener("click", () => {
+    if (!activeRpChar) return;
+    if (confirm("Xoá toàn bộ ký ức đã tóm tắt của nhân vật này?")) {
+        rpMemoryTextarea.value = "";
+        currentRpMemory = "";
+        setRpMemory(activeRpChar.name, "");
+        renderRpMessages();
+        showToast("Đã xoá ký ức tóm tắt!");
+    }
+});
+
+document.getElementById("reincarnateBtn").addEventListener("click", () => {
+    if (!activeRpChar) return;
+    const mem = rpMemoryTextarea.value.trim();
+    if (!mem) return showToast("Hãy bấm 'AI Tự Tóm Tắt' hoặc nhập tóm tắt trước khi Chuyển sinh nhé!");
+    currentRpMemory = mem;
+    setRpMemory(activeRpChar.name, mem);
+    const keepCount = rpHistory.length > 2 ? 2 : rpHistory.length;
+    rpHistory = rpHistory.slice(-keepCount);
+    const modeLabel = (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.roleplay).label;
+    recordSessionChat(activeRpChar.name, rpHistory, modeLabel);
+    rpSummaryModal.classList.remove("open");
+    renderRpMessages();
+    showToast("🌱 Chuyển sinh thành công! Chat đã nhẹ mượt mà vẫn giữ đủ ký ức!");
+});
+
+callAiEngine = async function(historyList) {
+    const selectedModel = rpModelSelect.value;
+    const modeObj = (typeof ROLEPLAY_MODES !== "undefined" && (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomoe || ROLEPLAY_MODES.roleplay));
+    const modePrompt = modeObj ? modeObj.prompt : "";
+    const p = getPersona();
+    const playerName = p.name || currentUser.name;
+    const personaBlock = (p.name || p.gender || p.bio)
+        ? `\n[HỒ SƠ NGƯỜI CHƠI (PERSONA) - BẮT BUỘC NHỚ & XƯNG HÔ ĐÚNG]:\n- Tên: ${playerName}\n${p.gender ? `- Giới tính/Xưng hô: ${p.gender}\n` : ""}${p.bio ? `- Thân phận/Ngoại hình/Tính cách: ${p.bio}\n` : ""}`
+        : `\n[THÔNG TIN NGƯỜI CHƠI]: Người đang nhập vai cùng bạn tên là "${playerName}".\n`;
+    const memoryBlock = currentRpMemory
+        ? `\n[KÝ ỨC CÁC SỰ KIỆN ĐÃ QUA (TÓM TẮT CHUYỂN SINH) - BẮT BUỘC GHI NHỚ NHƯ ĐÃ XẢY RA]:\n${currentRpMemory}\n`
+        : "";
+    const extraRule = (currentRpMode === "meomoe")
+        ? `[ƯU TIÊN CAO NHẤT - CHẾ ĐỘ MEOMOE]: Thực hiện ĐẦY ĐỦ 100% mọi lệnh trong System Prompt, kết hợp ghi nhớ Hồ sơ Người Chơi và Ký ức các sự kiện đã qua.`
+        : `[YÊU CẦU]: Đọc kỹ System Prompt, Hồ sơ Người Chơi và Ký ức sự kiện (nếu có). Nhập vai hoàn toàn bằng tiếng Việt tự nhiên.`;
+
+    const fullSystemInstruction =
+        `[TÊN NHÂN VẬT]: ${activeRpChar ? activeRpChar.name : "Nhân vật"}\n` +
+        `[MÔ TẢ & TAGS]: ${activeRpChar ? activeRpChar.desc : ""} | ${(activeRpChar?.tags || []).map(t => "#" + t).join(" ")}\n` +
+        `[TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT]:\n${currentSystemPrompt}\n\n` +
+        `[LỜI CHÀO MỞ ĐẦU CỦA BẠN]:\n${currentGreeting}` +
+        personaBlock + memoryBlock +
+        `\n[CHẾ ĐỘ HÀNH VĂN]: ${modePrompt}\n` + extraRule;
+
+    const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${ACTIVE_API_KEY}`, "X-Title": "Khu Vuon RP" },
+        body: JSON.stringify({
+            model: selectedModel,
+            messages: [
+                { role: "system", content: fullSystemInstruction },
+                ...historyList.map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
+            ]
+        })
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(data?.error?.message || "Lỗi kết nối AI.");
+    const reply = data?.choices?.[0]?.message?.content;
+    if (!reply) throw new Error("AI không phản hồi nội dung.");
+    return reply.trim();
+};
+
+const _prevOpenPlayRoom = openPlayRoom;
+openPlayRoom = function(char) {
+    currentRpMemory = getRpMemory(char.name);
+    _prevOpenPlayRoom(char);
+};
+const _prevOpenPlayRoomWithMessages = openPlayRoomWithMessages;
+openPlayRoomWithMessages = function(char, messages) {
+    currentRpMemory = getRpMemory(char.name);
+    _prevOpenPlayRoomWithMessages(char, messages);
+};
+
+const rpEditMsgModal = document.getElementById("rpEditMsgModal");
+const rpEditMsgTextarea = document.getElementById("rpEditMsgTextarea");
+const saveAndResendMsgBtn = document.getElementById("saveAndResendMsgBtn");
+document.getElementById("closeEditMsgBtn").addEventListener("click", () => rpEditMsgModal.classList.remove("open"));
+rpEditMsgModal.addEventListener("click", e => { if (e.target === rpEditMsgModal) rpEditMsgModal.classList.remove("open"); });
+
+function openEditMessageModal(idx) {
+    if (rpIsSending) return showToast("Đợi nhân vật trả lời xong đã nhé!");
+    editingMsgIdx = idx;
+    const msg = rpHistory[idx];
+    if (!msg) return;
+    rpEditMsgTextarea.value = msg.text;
+    saveAndResendMsgBtn.style.display = (msg.role === "user") ? "inline-flex" : "none";
+    rpEditMsgModal.classList.add("open");
+}
+document.getElementById("saveEditedMsgBtn").addEventListener("click", () => {
+    const val = rpEditMsgTextarea.value.trim();
+    if (!val || editingMsgIdx < 0 || !rpHistory[editingMsgIdx]) return;
+    rpHistory[editingMsgIdx].text = val;
+    recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.roleplay).label);
+    rpEditMsgModal.classList.remove("open");
+    renderRpMessages();
+    showToast("Đã sửa tin nhắn! ✎");
+});
+saveAndResendMsgBtn.addEventListener("click", async () => {
+    const val = rpEditMsgTextarea.value.trim();
+    if (!val || editingMsgIdx < 0 || !rpHistory[editingMsgIdx] || rpIsSending) return;
+    rpHistory[editingMsgIdx].text = val;
+    rpHistory = rpHistory.slice(0, editingMsgIdx + 1);
+    rpEditMsgModal.classList.remove("open");
+    recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.roleplay).label);
+    renderRpMessages();
+    await regenerateAiAfterIndex(rpHistory.length);
+});
+
+async function regenerateAiAfterIndex(targetIdx) {
+    if (rpIsSending || !activeRpChar) return;
+    const isReplacing = targetIdx < rpHistory.length;
+    if (isReplacing && targetIdx < rpHistory.length - 1) {
+        if (!confirm("Viết lại từ tin nhắn này sẽ xoá các tin nhắn phía sau nó. Tiếp tục?")) return;
+    }
+    const oldFrame = (isReplacing && typeof rpHistory[targetIdx]?.frameIndex === "number")
+        ? rpHistory[targetIdx].frameIndex
+        : Math.floor(Math.random() * BANNER_THEMES.length);
+    if (isReplacing) rpHistory = rpHistory.slice(0, targetIdx);
+    renderRpMessages();
+
+    rpIsSending = true; rpSendBtn.disabled = true;
+    const theme = BANNER_THEMES[oldFrame] || BANNER_THEMES[0];
+    const typingEl = document.createElement("div");
+    typingEl.className = `rp-bubble model ${theme.class}`;
+    typingEl.innerHTML = `<em>${theme.left} ${escapeHtml(activeRpChar.name)} đang viết lại... ${theme.right}</em>`;
+    rpMessagesEl.appendChild(typingEl);
+    rpMessagesEl.scrollTop = rpMessagesEl.scrollHeight;
+
+    try {
+        const inputHist = rpHistory.length ? rpHistory : [{ role: "user", text: "(Hãy viết một lời mở đầu mới thật sinh động theo đúng System Prompt và bối cảnh.)" }];
+        const reply = await callAiEngine(inputHist);
+        typingEl.remove();
+        rpHistory.push({ role: "model", text: reply, frameIndex: oldFrame });
+        recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.roleplay).label);
+        renderRpMessages();
+    } catch (err) {
+        typingEl.remove();
+        showToast("⚠ " + err.message);
+        renderRpMessages();
+    } finally {
+        rpIsSending = false; rpSendBtn.disabled = false;
+    }
+}
+
+renderRpMessages = function() {
+    rpMessagesEl.innerHTML = "";
+    if (currentRpMemory) {
+        const memBadge = document.createElement("div");
+        memBadge.style.textAlign = "center";
+        memBadge.innerHTML = `<button type="button" class="rp-memory-badge" onclick="openSummaryModal()"><img class="nav-pill-icon" src="${NEW_ICONS.history}" alt=""> Đang ghi nhớ ký ức chuyển sinh (Bấm để xem/sửa)</button>`;
+        rpMessagesEl.appendChild(memBadge);
+    }
+    const charName = activeRpChar ? activeRpChar.name : "Thiên thần";
+    const charImg = activeRpChar ? (activeRpChar.image || "") : "";
+    const charFrameIdx = typeof getCharFrameIndex === "function" ? getCharFrameIndex(charName, activeRpChar) : 0;
+
+    rpHistory.forEach((msg, idx) => {
+        const bubble = document.createElement("div");
+        if (msg.role === "model") {
+            const frameIdx = typeof msg.frameIndex === "number" ? msg.frameIndex : (idx % BANNER_THEMES.length);
+            const theme = BANNER_THEMES[frameIdx] || BANNER_THEMES[0];
+            bubble.className = `rp-bubble model ${theme.class}`;
+            const avatarPart = typeof buildFramedAvatarHtml === "function"
+                ? buildFramedAvatarHtml(charName, charImg, charFrameIdx, 44)
+                : "";
+            bubble.innerHTML =
+                `<div class="rp-frame-top"><span class="rp-frame-char-badge">${avatarPart}<span>${theme.left} ${escapeHtml(charName)}</span></span><span class="rp-frame-bow">${theme.bow}</span></div>` +
+                `<div>${formatRpText(msg.text)}</div>` +
+                `<div class="rp-msg-tools">` +
+                    `<button type="button" class="rp-tool-chip js-regen">↻ Viết lại</button>` +
+                    `<button type="button" class="rp-tool-chip js-edit">✎ Sửa</button>` +
+                    `<button type="button" class="rp-tool-chip js-del">🗑 Xoá</button>` +
+                `</div>`;
+            bubble.querySelector(".js-regen").addEventListener("click", () => regenerateAiAfterIndex(idx));
+        } else {
+            bubble.className = "rp-bubble user";
+            bubble.innerHTML =
+                `<div>${escapeHtml(msg.text)}</div>` +
+                `<div class="rp-msg-tools">` +
+                    `<button type="button" class="rp-tool-chip js-edit">✎ Sửa</button>` +
+                    `<button type="button" class="rp-tool-chip js-del">🗑 Xoá</button>` +
+                `</div>`;
+        }
+        bubble.querySelector(".js-edit").addEventListener("click", () => openEditMessageModal(idx));
+        bubble.querySelector(".js-del").addEventListener("click", () => {
+            if (rpIsSending) return showToast("Đợi nhân vật trả lời xong đã nhé!");
+            rpHistory.splice(idx, 1);
+            recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.roleplay).label);
+            renderRpMessages();
+            showToast("Đã xoá tin nhắn!");
+        });
+        rpMessagesEl.appendChild(bubble);
+    });
+    rpMessagesEl.scrollTop = rpMessagesEl.scrollHeight;
+};    
 renderTags();
 renderCharacters();
 updateAuthUI();
