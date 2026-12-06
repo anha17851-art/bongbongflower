@@ -3121,18 +3121,18 @@ pullGardenFromCloud(true);
     }
 
     const DEFAULT_FOODS = [
-        { id: "f1",  name: "Món Ngọt 1",      price: 20,  isGif: false, url: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg" },
-        { id: "f2",  name: "Món Ngon 2",      price: 25,  isGif: false, url: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg" },
-        { id: "f3",  name: "Quà Động 3",      price: 50,  isGif: true,  url: "https://i.postimg.cc/w76DkH17/IMG-5503.gif" },
-        { id: "f4",  name: "Món Ngon 4",      price: 30,  isGif: false, url: "https://i.postimg.cc/VdYXF1Jk/IMG-5504.jpg" },
-        { id: "f5",  name: "Món Ngon 5",      price: 35,  isGif: false, url: "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg" },
-        { id: "f6",  name: "Món Ngon 6",      price: 40,  isGif: false, url: "https://i.postimg.cc/HVpbtHrH/IMG-5506.jpg" },
-        { id: "f7",  name: "Món Ngon 7",      price: 45,  isGif: false, url: "https://i.postimg.cc/jLsyhKD0/IMG-5507.jpg" },
-        { id: "f8",  name: "Món Ngon 8",      price: 60,  isGif: false, url: "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg" },
-        { id: "f9",  name: "Món Ngon 9",      price: 70,  isGif: false, url: "https://i.postimg.cc/0b87CxzP/IMG-5509.jpg" },
-        { id: "f10", name: "Món Ngon 10",     price: 80,  isGif: false, url: "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg" },
-        { id: "f11", name: "Đặc Sản Động 11", price: 120, isGif: true,  url: "https://i.postimg.cc/crsfcZr5/IMG-5511.gif" },
-        { id: "f12", name: "Đặc Sản Động 12", price: 150, isGif: true,  url: "https://i.postimg.cc/5j5wvj2c/IMG-5512.gif" }
+        { id: "f1",  name: "pudding",      price: 20,  isGif: false, url: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg" },
+        { id: "f2",  name: "bánh ngọt",      price: 25,  isGif: false, url: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg" },
+        { id: "f3",  name: "kẹo",      price: 50,  isGif: true,  url: "https://i.postimg.cc/w76DkH17/IMG-5503.gif" },
+        { id: "f4",  name: "trà ",      price: 30,  isGif: false, url: "https://i.postimg.cc/VdYXF1Jk/IMG-5504.jpg" },
+        { id: "f5",  name: "kikats",      price: 35,  isGif: false, url: "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg" },
+        { id: "f6",  name: "pockys",      price: 40,  isGif: false, url: "https://i.postimg.cc/HVpbtHrH/IMG-5506.jpg" },
+        { id: "f7",  name: "mì",      price: 45,  isGif: false, url: "https://i.postimg.cc/jLsyhKD0/IMG-5507.jpg" },
+        { id: "f8",  name: "nước dâu",      price: 60,  isGif: false, url: "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg" },
+        { id: "f9",  name: "trà",      price: 70,  isGif: false, url: "https://i.postimg.cc/0b87CxzP/IMG-5509.jpg" },
+        { id: "f10", name: "trà mèo",     price: 80,  isGif: false, url: "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg" },
+        { id: "f11", name: "mochi", price: 120, isGif: true,  url: "https://i.postimg.cc/crsfcZr5/IMG-5511.gif" },
+        { id: "f12", name: "pudding", price: 150, isGif: true,  url: "https://i.postimg.cc/5j5wvj2c/IMG-5512.gif" }
     ];
     let FOOD_CATALOG = JSON.parse(localStorage.getItem("khuVuon_foodCatalog") || "null") || DEFAULT_FOODS;
     const cutoutFoodCache = {};
