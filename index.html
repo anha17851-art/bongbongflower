@@ -4416,6 +4416,158 @@ pullGardenFromCloud(true);
         });
     };
 })();
+    /* === HO TRO GROQ (1000 LUOT/NGAY) + XOAY VONG NHIEU KEY + KEY RIENG NGUOI CHOI === */
+(function initGroqAndMultiKeyPool() {
+    let adminKeyText = "";
+    function decodeStr(s) { try { return s ? atob(s).split("").reverse().join("") : ""; } catch { return ""; } }
+    function encodeStr(k) { try { return k ? btoa(k.trim().split("").reverse().join("")) : ""; } catch { return ""; } }
+    try { adminKeyText = decodeStr(localStorage.getItem("khuVuon_orKeyEnc") || ""); } catch {}
+
+    async function pullAdminKeys() {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        if (!base) return;
+        try {
+            const r = await fetch(`${base}/khuVuonConfig/orKey.json?t=${Date.now()}`);
+            if (!r.ok) return;
+            const enc = await r.json();
+            if (typeof enc === "string" && enc.trim()) {
+                localStorage.setItem("khuVuon_orKeyEnc", enc.trim());
+                adminKeyText = decodeStr(enc.trim());
+            }
+        } catch {}
+    }
+
+    function getActiveKeyPool() {
+        const pKey = (localStorage.getItem("khuVuon_playerOwnKey") || "").trim();
+        const rawList = pKey ? [pKey, ...adminKeyText.split(/[\n,]+/)] : adminKeyText.split(/[\n,]+/);
+        return rawList.map(k => k.trim()).filter(k => k.startsWith("gsk_") || k.startsWith("sk-or-"));
+    }
+
+    const sel = document.getElementById("rpModelSelect");
+    if (sel) {
+        sel.innerHTML = `
+            <option value="openai/gpt-oss-120b" selected>🚀 GPT-OSS 120B (Groq - Siêu thông minh, 1000 lượt/ngày)</option>
+            <option value="qwen/qwen3.8-27b">🌸 Qwen 3.8 27B (Văn mượt tiếng Việt)</option>
+            <option value="openai/gpt-oss-20b">⚡ GPT-OSS 20B (Groq - Nhanh tức thì)</option>
+            <option value="openrouter/free">🌐 Auto Free (Dành riêng cho Key OpenRouter)</option>
+        `;
+    }
+
+    const optModalCard = document.querySelector("#rpOptionsModal .modal-card");
+    const optActions = document.querySelector("#rpOptionsModal .actions");
+    if (optModalCard && optActions && !document.getElementById("playerOwnKeyInput")) {
+        const pBox = document.createElement("div");
+        pBox.innerHTML = `
+            <div class="field-label">🔑 Key AI riêng của bạn (tuỳ chọn - phòng lúc web chung hết lượt):</div>
+            <input type="text" id="playerOwnKeyInput" class="modal-input" placeholder="Dán key Groq (gsk_...) hoặc OpenRouter (sk-or-...) của riêng bạn..." value="${localStorage.getItem("khuVuon_playerOwnKey") || ""}">
+        `;
+        optModalCard.insertBefore(pBox, optActions);
+        document.getElementById("playerOwnKeyInput").addEventListener("input", e => {
+            localStorage.setItem("khuVuon_playerOwnKey", e.target.value.trim());
+        });
+    }
+
+    const pillBox = document.querySelector("#charHub .pill-actions");
+    let keyBtn = document.getElementById("adminApiKeyBtn");
+    if (pillBox && !keyBtn) {
+        keyBtn = document.createElement("button");
+        keyBtn.type = "button";
+        keyBtn.className = "glass-pill-btn admin-only-pill";
+        keyBtn.id = "adminApiKeyBtn";
+        keyBtn.style.background = "rgba(84,182,137,0.28)";
+        keyBtn.innerHTML = `<span>🔑 Cài / Đổi API Key AI (Admin)</span>`;
+        pillBox.appendChild(keyBtn);
+    }
+
+    let keyModal = document.getElementById("apiKeyModal");
+    if (!keyModal) {
+        keyModal = document.createElement("div");
+        keyModal.className = "modal-backdrop";
+        keyModal.id = "apiKeyModal";
+        document.body.appendChild(keyModal);
+        keyModal.addEventListener("click", e => { if (e.target === keyModal) keyModal.classList.remove("open"); });
+    }
+    keyModal.innerHTML = `
+        <div class="modal-card">
+            <h3>🔑 Cài API Key AI (Groq + OpenRouter)</h3>
+            <p class="subnote">Có thể dán <strong>1 key hoặc nhiều key (mỗi dòng 1 key)</strong> — hỗ trợ cả <strong>Groq (<code>gsk_...</code> - 1000 lượt/ngày)</strong> lẫn <strong>OpenRouter (<code>sk-or-...</code>)</strong>, hết lượt tự nhảy key khác!</p>
+            <div class="field-label">Danh sách Key (mỗi dòng 1 key):</div>
+            <textarea id="adminOrKeyInput" class="modal-textarea" rows="4" placeholder="gsk_...\nsk-or-v1-..."></textarea>
+            <div class="actions">
+                <button type="button" class="btn sm" id="saveOrKeyCloudBtn">Lưu & Kích Hoạt ☁️</button>
+                <button type="button" class="btn secondary sm" onclick="document.getElementById('apiKeyModal').classList.remove('open')">Đóng</button>
+            </div>
+        </div>
+    `;
+
+    if (keyBtn) {
+        const freshBtn = keyBtn.cloneNode(true);
+        keyBtn.parentNode.replaceChild(freshBtn, keyBtn);
+        freshBtn.addEventListener("click", () => {
+            document.getElementById("adminOrKeyInput").value = adminKeyText || "";
+            keyModal.classList.add("open");
+        });
+    }
+
+    document.getElementById("saveOrKeyCloudBtn").addEventListener("click", async () => {
+        const val = document.getElementById("adminOrKeyInput").value.trim();
+        const validKeys = val.split(/[\n,]+/).map(k => k.trim()).filter(k => k.startsWith("gsk_") || k.startsWith("sk-or-"));
+        if (!validKeys.length) return showToast("Hãy dán ít nhất 1 Key hợp lệ (bắt đầu bằng gsk_ hoặc sk-or-) nha!");
+        const joined = validKeys.join("\n");
+        const enc = encodeStr(joined);
+        adminKeyText = joined;
+        localStorage.setItem("khuVuon_orKeyEnc", enc);
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        if (base) {
+            await fetch(`${base}/khuVuonConfig/orKey.json`, {
+                method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(enc)
+            });
+        }
+        keyModal.classList.remove("open");
+        showToast(`✅ Đã lưu ${validKeys.length} API Key lên Cloud! Chat thả ga luôn ✨`);
+    });
+
+    const _groqOrigFetch = window.fetch;
+    window.fetch = async function(url, options) {
+        if (typeof url === "string" && url.includes("openrouter.ai/api/v1/chat/completions") && options && options.body) {
+            const pool = getActiveKeyPool();
+            if (pool.length) {
+                let parsed = null;
+                try { parsed = JSON.parse(options.body); } catch {}
+                if (parsed) {
+                    let lastRes = null;
+                    for (let i = 0; i < pool.length; i++) {
+                        const key = pool[i];
+                        const isGroq = key.startsWith("gsk_");
+                        const targetUrl = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
+                        const headers = isGroq
+                            ? { "Content-Type": "application/json", "Authorization": `Bearer ${key}` }
+                            : { "Content-Type": "application/json", "Authorization": `Bearer ${key}`, "X-Title": "Khu Vuon RP" };
+                        const bodyCopy = { ...parsed };
+                        if (isGroq) {
+                            if (!["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"].includes(bodyCopy.model)) bodyCopy.model = "openai/gpt-oss-120b";
+                        } else {
+                            if (bodyCopy.model === "openai/gpt-oss-120b" || bodyCopy.model === "openai/gpt-oss-20b") bodyCopy.model = "openrouter/free";
+                            else if (bodyCopy.model === "qwen/qwen3.8-27b") bodyCopy.model = "qwen/qwen3.8-27b:free";
+                        }
+                        lastRes = await _groqOrigFetch(targetUrl, { ...options, headers, body: JSON.stringify(bodyCopy) });
+                        if (lastRes.ok) return lastRes;
+                        if (isGroq && lastRes.status === 400 && bodyCopy.model !== "openai/gpt-oss-20b") {
+                            bodyCopy.model = "openai/gpt-oss-20b";
+                            lastRes = await _groqOrigFetch(targetUrl, { ...options, headers, body: JSON.stringify(bodyCopy) });
+                            if (lastRes.ok) return lastRes;
+                        }
+                        if (![401, 402, 403, 429].includes(lastRes.status)) return lastRes;
+                    }
+                    if (lastRes) return lastRes;
+                }
+            }
+        }
+        return _groqOrigFetch.apply(this, arguments);
+    };
+
+    pullAdminKeys();
+})();
 </script>
 </body>
 </html>
