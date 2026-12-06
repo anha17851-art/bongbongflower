@@ -1,3 +1,5 @@
+File index.html đầy đủ mới nhất:
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -400,6 +402,8 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
 .rp-mode-opt strong { display: block; font-size: 13px; margin-bottom: 3px; }
 .rp-mode-opt small { display: block; font-size: 11px; opacity: 0.78; line-height: 1.35; }
 .rp-mode-opt.active { border-color: #ff9fd4; background: linear-gradient(135deg, rgba(243,154,203,0.35), rgba(168,110,215,0.35)); box-shadow: 0 0 0 2px rgba(255,159,212,0.3); }
+.rp-mode-opt.meomoe-featured { grid-column: 1 / -1; border-color: rgba(255,188,232,0.58); background: linear-gradient(135deg, rgba(243,154,203,0.16), rgba(145,112,235,0.2)); }
+.rp-mode-opt.meomoe-featured.active { border-color: #ff9fd4; background: linear-gradient(135deg, rgba(243,154,203,0.42), rgba(145,112,235,0.42)); box-shadow: 0 0 0 2px rgba(255,159,212,0.4), 0 0 16px rgba(255,175,225,0.35); }
 .rp-tools-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .rp-mini-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,210,238,0.38); background: rgba(255,255,255,0.1); color: inherit; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 
@@ -732,7 +736,7 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
             </div>
 
             <div class="nav-actions">
-                <button type="button" class="rp-mode-pill-btn" id="rpModeBoxBtn">🎛 Mode: 🌸 Nhập vai ▾</button>
+                <button type="button" class="rp-mode-pill-btn" id="rpModeBoxBtn">🎛 Mode: 🐾 meomoe ▾</button>
                 <button type="button" class="nav-pill-btn" onclick="openHistoryScreenDirect()" title="Lịch sử chat">📜</button>
                 <button type="button" class="nav-circle-btn" id="musicBtnPlay" title="Mở bảng nhạc">
                     <img class="nav-circle-img" src="https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg" alt="Âm nhạc">
@@ -763,7 +767,11 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
 
         <div class="field-label">1. Chọn Mode Nhập Vai (Đọc 100% System Prompt):</div>
         <div class="rp-mode-grid" id="rpModeGrid">
-            <button type="button" class="rp-mode-opt active" data-mode="roleplay">
+            <button type="button" class="rp-mode-opt meomoe-featured active" data-mode="meomoe">
+                <strong>🐾 meomoe (Mode riêng của bạn)</strong>
+                <small>Đọc & làm theo 100% mọi lệnh trong System: từ tính cách, xưng hô, bối cảnh đến quy tắc & định dạng riêng.</small>
+            </button>
+            <button type="button" class="rp-mode-opt" data-mode="roleplay">
                 <strong>🌸 Nhập vai tự nhiên</strong>
                 <small>Cân bằng lời thoại & *hành động, cảm xúc* sinh động.</small>
             </button>
@@ -991,10 +999,10 @@ const ACTIVE_API_KEY = "sk-or-v1-5e4be9ea7cc7c7c7225391fc513f7d8735e6e569a52342f
 const ADMIN_EMAIL = "hhi293078@gmail.com";
 const ADMIN_PASS = "dth3112007!";
 
-// Dán link Firebase Realtime Database vào đây (VD: "https://khu-vuon-default-rtdb.firebaseio.com") để tự đồng bộ giữa MỌI ứng dụng & MỌI thiết bị:
+// Link Firebase Realtime Database của bạn (đã gắn sẵn):
 const CLOUD_DB_URL = "https://hhiiii-80a25-default-rtdb.firebaseio.com";
 
-/* === PHẦN DỮ LIỆU MẶC ĐỊNH (DÁN MÃ TỪ NÚT "XUẤT MÃ LƯU CỨNG VÀO CODE" VÀO ĐÂY) === */
+/* === PHẦN DỮ LIỆU MẶC ĐỊNH === */
 const DEFAULT_TAGS = [
     { id: "Cổ phong", label: "#Cổ phong", special: false }
 ];
@@ -1118,7 +1126,6 @@ function mergeWithDefaults(savedList, defaultList, keyField) {
 let MY_TAGS = mergeWithDefaults(JSON.parse(localStorage.getItem("khuVuon_tags") || "null"), DEFAULT_TAGS, "id");
 let MY_CHARACTERS = mergeWithDefaults(JSON.parse(localStorage.getItem("khuVuon_characters") || "null"), DEFAULT_CHARACTERS, "name");
 
-// Xoá triệt để Hồng Y Tuyết Ảnh + link cũ + toàn bộ lịch sử chat của nhân vật đó trong Hồi ức
 if (!localStorage.getItem("khuVuon_removed_y_tuyet_v2")) {
     MY_CHARACTERS = MY_CHARACTERS.filter(c =>
         c.name !== "Hồng Y Tuyết Ảnh" &&
@@ -1273,7 +1280,6 @@ document.getElementById("submitCharEditorBtn").addEventListener("click", () => {
         showToast(`Đã thêm bông hoa ${name} lên chỗ những bông hoa! ✨`);
     }
 
-    // Reset bộ lọc & tìm kiếm để bông hoa vừa thêm luôn hiện ngay lập tức
     activeTag = "all";
     activeFilter = "best";
     searchTerm = "";
@@ -1335,7 +1341,7 @@ adminExportBtn.addEventListener("click", () => {
 });
 document.getElementById("copyJsonBtn").addEventListener("click", () => {
     const el = document.getElementById("exportJsonText"); el.select();
-    navigator.clipboard.writeText(el.value).then(() => showToast("Đã sao chép đoạn mã! Dán đè vào code là đồng bộ mọi máy 📋"));
+    navigator.clipboard.writeText(el.value).then(() => showToast("Đã sao chép đoạn mã! 📋"));
 });
 
 /* THÌ THẦM -> GỬI ĐẾN ADMIN */
@@ -1572,7 +1578,7 @@ function recordSessionChat(charName, messages, modeName) {
     const lastMsg = messages[messages.length - 1].text || "";
     const time = new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
     const existingIdx = sessions.findIndex(s => s.charName === charName);
-    const sessionObj = { charName, charImage: char.image || "", modeName: modeName || "Nhập vai tự nhiên", lastUpdated: time, snippet: lastMsg, messages };
+    const sessionObj = { charName, charImage: char.image || "", modeName: modeName || "meomoe", lastUpdated: time, snippet: lastMsg, messages };
     if (existingIdx !== -1) sessions.splice(existingIdx, 1);
     sessions.unshift(sessionObj);
     saveUserSessions(sessions);
@@ -1621,8 +1627,13 @@ document.getElementById("clearAllHistoryBtn").addEventListener("click", () => {
     if (confirm("Xóa tất cả lịch sử chat của bạn?")) { saveUserSessions([]); renderHistoryScreen(); showToast("Đã dọn sạch tất cả lịch sử!"); }
 });
 
-/* TRANG 4: PHÒNG CHƠI (MODE GỘP 1 Ô + 8 KHUNG RANDOM + SYSTEM PROMPT) */
+/* TRANG 4: PHÒNG CHƠI (MODE RIÊNG MEOMOE + 4 MODE + 8 KHUNG RANDOM) */
 const ROLEPLAY_MODES = {
+    meomoe: {
+        short: "🐾 meomoe",
+        label: "🐾 Mode riêng: meomoe",
+        prompt: "CHẾ ĐỘ ĐẶC BIỆT [meomoe] — TUÂN THỦ TUYỆT ĐỐI 100% SYSTEM PROMPT: Đọc kỹ từng dòng, từng từ trong [TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT] và thực hiện đầy đủ tất cả mọi thứ được ghi trong đó không bỏ sót bất kỳ yếu tố nào: (1) Giữ đúng 100% tính cách, tâm lý, thói quen, thái độ và cách xưng hô của nhân vật; (2) Bám sát hoàn toàn bối cảnh, thế giới quan, thời gian, không gian, quan hệ và các sự kiện; (3) Làm theo triệt để mọi mệnh lệnh, quy tắc, điều kiện, ràng buộc, độ dài, cách hành văn hoặc định dạng riêng (nếu System Prompt có yêu cầu bảng trạng thái, ký hiệu, góc nhìn ngôi thứ, ngôn ngữ...) một cách chính xác tuyệt đối; (4) Kết hợp lời thoại, nội tâm và *hành động, ánh mắt, cảm xúc* thật tự nhiên và sống động, không bao giờ tự ý bỏ qua, làm nhẹ đi hay phá vỡ bất kỳ chỉ thị nào có trong System Prompt."
+    },
     roleplay: {
         short: "🌸 Nhập vai",
         label: "🌸 Nhập vai tự nhiên",
@@ -1656,7 +1667,7 @@ const BANNER_THEMES = [
     { class: "banner-frame-8", left: "💜⭐", bow: "🎀 Ánh Trăng Tím 🌙", right: "🌙🎐" }
 ];
 
-let currentRpMode = "roleplay";
+let currentRpMode = "meomoe";
 let activeRpChar = null, currentGreeting = "", currentSystemPrompt = "", rpHistory = [], rpIsSending = false;
 
 const rpCharAvatar = document.getElementById("rpCharAvatar");
@@ -1673,7 +1684,7 @@ const rpExternalAiLink = document.getElementById("rpExternalAiLink");
 const rpExternalAppLink = document.getElementById("rpExternalAppLink");
 
 function setActiveRpMode(modeKey) {
-    currentRpMode = ROLEPLAY_MODES[modeKey] ? modeKey : "roleplay";
+    currentRpMode = ROLEPLAY_MODES[modeKey] ? modeKey : "meomoe";
     const info = ROLEPLAY_MODES[currentRpMode];
     rpModeBoxBtn.textContent = `🎛 Mode: ${info.short} ▾`;
     document.querySelectorAll(".rp-mode-opt").forEach(b => b.classList.toggle("active", b.dataset.mode === currentRpMode));
@@ -1689,7 +1700,7 @@ document.querySelectorAll(".rp-mode-opt").forEach(btn => {
         showToast(`Đã chọn: ${ROLEPLAY_MODES[currentRpMode].label}`);
     });
 });
-setActiveRpMode("roleplay");
+setActiveRpMode("meomoe");
 
 function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function formatRpText(text) { return escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>*$1*</em>"); }
@@ -1807,7 +1818,11 @@ document.getElementById("rpResetBtn").addEventListener("click", () => {
 
 async function callAiEngine(historyList) {
     const selectedModel = rpModelSelect.value;
-    const modePrompt = (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.roleplay).prompt;
+    const modePrompt = (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomoe).prompt;
+    const extraMeomoeRule = (currentRpMode === "meomoe")
+        ? `[ƯU TIÊN CAO NHẤT - CHẾ ĐỘ MEOMOE]: Mọi chi tiết trong [TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT] là mệnh lệnh tối cao. Hãy đọc và thực hiện ĐẦY ĐỦ TẤT CẢ: tính cách, bối cảnh, quy tắc, xưng hô, định dạng, cách phản hồi, không bỏ sót hay tự ý cắt giảm bất kỳ yêu cầu nào trong System Prompt. Mặc định dùng tiếng Việt (hoặc theo ngôn ngữ được chỉ định trong System Prompt nếu có).`
+        : `[YÊU CẦU]: Đọc kỹ và giữ đúng 100% toàn bộ thông tin trong System Prompt ở trên. Không giới hạn độ dài phản hồi, nhập vai hoàn toàn bằng tiếng Việt tự nhiên.`;
+
     const fullSystemInstruction =
         `[TÊN NHÂN VẬT]: ${activeRpChar ? activeRpChar.name : "Nhân vật"}\n` +
         `[MÔ TẢ & TAGS]: ${activeRpChar ? activeRpChar.desc : ""} | ${(activeRpChar?.tags || []).map(t => "#" + t).join(" ")}\n` +
@@ -1815,7 +1830,7 @@ async function callAiEngine(historyList) {
         `[LỜI CHÀO MỞ ĐẦU CỦA BẠN]:\n${currentGreeting}\n\n` +
         `[THÔNG TIN NGƯỜI CHƠI]: Người đang nhập vai cùng bạn tên là "${currentUser.name}".\n` +
         `[CHẾ ĐỘ HÀNH VĂN]: ${modePrompt}\n` +
-        `[YÊU CẦU]: Đọc kỹ và giữ đúng 100% toàn bộ thông tin trong System Prompt ở trên. Không giới hạn độ dài phản hồi, nhập vai hoàn toàn bằng tiếng Việt tự nhiên.`;
+        extraMeomoeRule;
 
     const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -2133,6 +2148,12 @@ pullGardenFromCloud(true);
 </body>
 </html>
 
-Nếu bạn muốn mình hướng dẫn nhanh cách tạo link Firebase Realtime Database
-trong 1 phút để thêm char trực tiếp trên điện thoại mà tất cả các app/người khác
-đều thấy luôn thì nhắn mình nha!
+Cách cập nhật lên GitHub trong 10 giây:
+
+1.  Bấm nút Copy ở góc trên phải khung code trên.
+2.  Vào kho bongbongflower trên GitHub → bấm vào index.html → bấm biểu tượng bút
+    chì ✏️.
+3.  Bấm Ctrl + A (chọn hết code cũ) → bấm Xoá → bấm Ctrl + V (dán code mới này
+    vào).
+4.  Bấm Commit changes... → Commit changes → đợi 30 giây mở lại link web là thấy
+    ngay mode 🐾 meomoe nhé! 🌸
