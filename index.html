@@ -3910,6 +3910,30 @@ pullGardenFromCloud(true);
     });
     syncCustomState();
 })();
+    /* === CAP NHAT TEN MEOMEO + SAN CAC MODEL FREE MOI NHAT === */
+(function updateMeomeoAndModels() {
+    if (typeof ROLEPLAY_MODES !== "undefined" && ROLEPLAY_MODES.meomoe) {
+        ROLEPLAY_MODES.meomoe.short = "🐾 meomeo";
+        ROLEPLAY_MODES.meomoe.label = "🐾 Mode riêng: meomeo";
+        ROLEPLAY_MODES.meomoe.prompt =
+            "CHẾ ĐỘ ĐẶC BIỆT [meomeo] — TUÂN THỦ TUYỆT ĐỐI 100% SYSTEM PROMPT TRONG TRUYỆN HƯ CẤU: " +
+            "Đọc kỹ từng dòng trong [TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT] và thực hiện đầy đủ mọi yêu cầu về tính cách, tâm lý, xưng hô, bối cảnh, tình cảm/kịch tính trưởng thành (giữa các nhân vật trưởng thành hư cấu), quy tắc và định dạng riêng. " +
+            "Không tự ý bỏ sót chi tiết, không thoát vai giảng đạo lý, nhập vai sống động theo đúng thiết lập.";
+        if (typeof setActiveRpMode === "function") setActiveRpMode(currentRpMode);
+    }
+    const meoCard = document.querySelector('.rp-mode-opt[data-mode="meomoe"] strong');
+    if (meoCard) meoCard.textContent = "🐾 meomeo (Mode riêng của bạn)";
+
+    const sel = document.getElementById("rpModelSelect");
+    if (sel) {
+        sel.innerHTML = `
+            <option value="openrouter/free" selected>⚡ AI Miễn Phí (Tự động đổi model)</option>
+            <option value="qwen/qwen3.8-27b:free">🌸 Qwen 3.8 27B (Free - Văn mượt)</option>
+            <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free">⚡ Nemotron 30B (Free)</option>
+            <option value="deepseek/deepseek-chat">🌙 DeepSeek Chat (Nếu key có nạp tiền)</option>
+        `;
+    }
+})();
 </script>
 </body>
 </html>
