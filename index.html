@@ -618,6 +618,22 @@ body.hub-light .rp-gift-btn { background: #fff0f8; border-color: #e4bce0; }
 .chat-gift-info { display: flex; flex-direction: column; gap: 2px; text-align: left; }
 .chat-gift-badge { font-size: 11px; font-weight: 700; opacity: 0.94; }
 .chat-gift-title { font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(130,35,85,0.35); }
+/* NEN TRANG 6 + NEN NHAT KY + ICON MAY ANH / TUI MU */
+.history-bg-gif {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("https://i.postimg.cc/wjjBp7Y6/ef62693194287f1909bd6c0059254c53.gif");
+    background-position: center; background-size: cover; background-repeat: no-repeat;
+}
+.history-bg-tint { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: rgba(24,15,48,0.44); }
+body.hub-light .history-bg-tint { background: rgba(255,240,250,0.36); }
+#historyScreen .hub-starfall { opacity: 0.45; }
+.secret-diary-paper.has-diary-bg {
+    background-image: linear-gradient(rgba(36,22,62,0.74), rgba(48,26,74,0.8)), url("https://i.postimg.cc/kXxS4VHt/tai-xuong-(2).png");
+    background-position: center; background-size: cover; background-repeat: no-repeat;
+}
+.mini-custom-icon { width: 17px; height: 17px; object-fit: contain; vertical-align: middle; flex-shrink: 0; }
+.gacha-bag-img { width: 108px; height: 108px; object-fit: contain; display: block; filter: drop-shadow(0 6px 14px rgba(255,155,215,0.55)); }
+.card-bg-switcher { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
 </style>
 </head>
 
@@ -3933,6 +3949,284 @@ pullGardenFromCloud(true);
             <option value="deepseek/deepseek-chat">🌙 DeepSeek Chat (Nếu key có nạp tiền)</option>
         `;
     }
+})();
+    /* === GAN 9 ANH & ICON MOI + NEN TRANG 6 + NEN THIEP KY NIEM === */
+(function applyAllNewAssetsV2() {
+    const ASSETS = {
+        cardBg1: "https://i.postimg.cc/25xLxPYS/ebd217d1c3eb5d097a6e44d95eda8c12.jpg",
+        cardBg2: "https://i.postimg.cc/vmSgj51F/41e490914738314200826f0c7d320b42.jpg",
+        giftIcon: "https://i.postimg.cc/1X8gsXqs/tai-xuong-(5).png",
+        camIcon:  "https://i.postimg.cc/FHyY9271/tai-xuong-(4).png",
+        coinIcon: "https://i.postimg.cc/SN86M1nS/tai-xuong-(3).png",
+        diaryImg: "https://i.postimg.cc/kXxS4VHt/tai-xuong-(2).png",
+        fxIcon:   "https://i.postimg.cc/jScJHptx/tai-xuong-(1).png",
+        bagImg:   "https://i.postimg.cc/nhrnWgqX/U-OA-Blind-Bag-Kawaii-Characters.png"
+    };
+    const cutoutCache = {};
+
+    function smartCutoutWhite(url, cb) {
+        if (!url) return;
+        if (cutoutCache[url]) return cb(cutoutCache[url]);
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = function() {
+            try {
+                const W = im.width, H = im.height;
+                const cv = document.createElement("canvas");
+                cv.width = W; cv.height = H;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(im, 0, 0);
+                const id = ctx.getImageData(0, 0, W, H), d = id.data;
+                const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+                const isW = i => {
+                    const p = i * 4, r = d[p], g = d[p+1], b = d[p+2], a = d[p+3];
+                    if (a < 60) return false;
+                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                    return mn > 224 && (mx - mn) < 28;
+                };
+                let hd = 0, tl = 0;
+                const push = (x, y) => {
+                    if (x < 0 || x >= W || y < 0 || y >= H) return;
+                    const idx = y * W + x;
+                    if (vis[idx]) return;
+                    if (isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+                };
+                for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); }
+                for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
+                if (tl > 0) {
+                    while (hd < tl) {
+                        const c = q[hd++]; d[c * 4 + 3] = 0;
+                        const x = c % W, y = (c - x) / W;
+                        if (x > 0) push(x - 1, y); if (x + 1 < W) push(x + 1, y);
+                        if (y > 0) push(x, y - 1); if (y + 1 < H) push(x, y + 1);
+                    }
+                    ctx.putImageData(id, 0, 0);
+                    cutoutCache[url] = cv.toDataURL("image/png");
+                } else {
+                    cutoutCache[url] = url;
+                }
+                cb(cutoutCache[url]);
+            } catch { cb(url); }
+        };
+        im.src = url;
+    }
+
+    function setImgWithCutout(imgEl, url) {
+        if (!imgEl) return;
+        imgEl.src = url;
+        smartCutoutWhite(url, res => { imgEl.src = res; });
+    }
+
+    /* 1. NỀN TRANG THỨ 6 (#historyScreen) */
+    const histSec = document.getElementById("historyScreen");
+    if (histSec && !histSec.querySelector(".history-bg-gif")) {
+        const bg = document.createElement("div"); bg.className = "history-bg-gif"; bg.setAttribute("aria-hidden", "true");
+        const tint = document.createElement("div"); tint.className = "history-bg-tint"; tint.setAttribute("aria-hidden", "true");
+        histSec.insertBefore(tint, histSec.firstChild);
+        histSec.insertBefore(bg, histSec.firstChild);
+    }
+
+    /* 2. TÚI MÙ */
+    const bagBox = document.getElementById("gachaBagIcon");
+    if (bagBox) {
+        bagBox.innerHTML = `<img class="gacha-bag-img" alt="Túi mù">`;
+        setImgWithCutout(bagBox.querySelector("img"), ASSETS.bagImg);
+    }
+    const gTab = document.querySelector('#shopTabRow [data-stab="gacha"]');
+    if (gTab) {
+        gTab.innerHTML = `<img class="mini-custom-icon" alt=""> Túi Mù`;
+        setImgWithCutout(gTab.querySelector("img"), ASSETS.bagImg);
+    }
+
+    /* 3. ICON QUÀ, HIỆU ỨNG, BÍ MẬT, XU */
+    const gBtn = document.getElementById("rpGiftBtn");
+    if (gBtn) {
+        gBtn.innerHTML = `<img style="width:24px;height:24px;object-fit:contain;" alt="Quà">`;
+        setImgWithCutout(gBtn.querySelector("img"), ASSETS.giftIcon);
+    }
+    const shopHub = document.getElementById("openShopHubBtn");
+    if (shopHub) {
+        const decorateShopHub = () => {
+            if (!shopHub.querySelector(".shop-custom-ic")) {
+                const ic = document.createElement("img");
+                ic.className = "pill-icon-img shop-custom-ic";
+                setImgWithCutout(ic, ASSETS.giftIcon);
+                shopHub.insertBefore(ic, shopHub.firstChild);
+            }
+        };
+        decorateShopHub();
+        new MutationObserver(decorateShopHub).observe(shopHub, { childList: true });
+    }
+    const qTab = document.querySelector('#shopTabRow [data-stab="quests"]');
+    if (qTab) {
+        qTab.innerHTML = `<img class="mini-custom-icon" alt=""> Nhiệm Vụ`;
+        setImgWithCutout(qTab.querySelector("img"), ASSETS.coinIcon);
+    }
+    const wBtn = document.getElementById("rpWeatherBtn");
+    if (wBtn) {
+        const setWIcon = () => {
+            if (!wBtn.querySelector(".fx-custom-ic")) {
+                const ic = document.createElement("img");
+                ic.className = "mini-custom-icon fx-custom-ic";
+                setImgWithCutout(ic, ASSETS.fxIcon);
+                wBtn.prepend(ic);
+            }
+        };
+        setWIcon();
+        new MutationObserver(setWIcon).observe(wBtn, { childList: true });
+    }
+    const sBtn = document.getElementById("rpSecretBtn");
+    if (sBtn) {
+        sBtn.innerHTML = `<img class="mini-custom-icon" alt=""> Bí mật`;
+        setImgWithCutout(sBtn.querySelector("img"), ASSETS.diaryImg);
+    }
+    const sCardBody = document.getElementById("rpSecretCardBody");
+    if (sCardBody) {
+        new MutationObserver(() => {
+            const paper = sCardBody.querySelector(".secret-diary-paper");
+            if (paper && !paper.classList.contains("has-diary-bg")) paper.classList.add("has-diary-bg");
+            const h3 = sCardBody.querySelector("h3");
+            if (h3 && !h3.querySelector(".diary-ic")) {
+                const ic = document.createElement("img");
+                ic.className = "mini-custom-icon diary-ic";
+                setImgWithCutout(ic, ASSETS.diaryImg);
+                h3.prepend(" "); h3.prepend(ic);
+            }
+        }).observe(sCardBody, { childList: true });
+    }
+
+    /* 4. ICON MÁY ẢNH + 2 MẪU NỀN ĐẸP CHO THIỆP KỶ NIỆM */
+    let activeCardBgIdx = 0;
+    let lastCardData = null;
+    const cardModal = document.getElementById("rpCardModal");
+    if (cardModal) {
+        const cardH3 = cardModal.querySelector("h3");
+        if (cardH3) {
+            cardH3.innerHTML = `<img class="mini-custom-icon" alt=""> Thiệp Kỷ Niệm Khu Vườn`;
+            setImgWithCutout(cardH3.querySelector("img"), ASSETS.camIcon);
+        }
+        const previewImg = document.getElementById("rpCardPreviewImg");
+        if (previewImg && !document.getElementById("cardBgSwitcher")) {
+            const sw = document.createElement("div");
+            sw.className = "card-bg-switcher";
+            sw.id = "cardBgSwitcher";
+            sw.innerHTML = `<button type="button" class="coin-tab-btn active" data-cbg="0">🌸 Nền Thiệp 1</button><button type="button" class="coin-tab-btn" data-cbg="1">✨ Nền Thiệp 2</button>`;
+            previewImg.parentNode.insertBefore(sw, previewImg);
+            sw.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+                activeCardBgIdx = Number(b.dataset.cbg) || 0;
+                sw.querySelectorAll("button").forEach(x => x.classList.toggle("active", Number(x.dataset.cbg) === activeCardBgIdx));
+                if (lastCardData) drawStyledKeepsakeCard(lastCardData.charName, lastCardData.charImg, lastCardData.text);
+            }));
+        }
+    }
+
+    function wrapCardLines(ctx, text, maxW) {
+        const out = [];
+        String(text || "").split("\n").forEach(para => {
+            if (!para.trim()) { out.push(""); return; }
+            let line = "";
+            para.split(" ").forEach(w => {
+                const test = line ? `${line} ${w}` : w;
+                if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; }
+                else line = test;
+            });
+            if (line) out.push(line);
+        });
+        return out;
+    }
+
+    function loadCorsImg(url) {
+        return new Promise(resolve => {
+            if (!url) return resolve(null);
+            const im = new Image();
+            im.crossOrigin = "anonymous";
+            im.onload = () => resolve(im);
+            im.onerror = () => resolve(null);
+            im.src = url;
+        });
+    }
+
+    async function drawStyledKeepsakeCard(charName, charImgUrl, quoteText) {
+        lastCardData = { charName, charImg: charImgUrl, text: quoteText };
+        const bgUrl = activeCardBgIdx === 1 ? ASSETS.cardBg2 : ASSETS.cardBg1;
+        const [bgImg, avImg] = await Promise.all([loadCorsImg(bgUrl), loadCorsImg(charImgUrl)]);
+
+        const cv = document.createElement("canvas");
+        const W = 720, pad = 48, textW = W - pad * 2 - 48;
+        const tmp = cv.getContext("2d");
+        tmp.font = "600 24px Quicksand, sans-serif";
+        const cleanQuote = quoteText.length > 850 ? quoteText.slice(0, 850) + "..." : quoteText;
+        const lines = wrapCardLines(tmp, cleanQuote, textW);
+        const lineH = 36, H = Math.max(430, 225 + lines.length * lineH + 90);
+        cv.width = W; cv.height = H;
+        const ctx = cv.getContext("2d");
+
+        if (bgImg) {
+            const scale = Math.max(W / bgImg.width, H / bgImg.height);
+            const dw = bgImg.width * scale, dh = bgImg.height * scale;
+            ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+            ctx.fillStyle = "rgba(38, 22, 62, 0.36)";
+            ctx.fillRect(0, 0, W, H);
+        } else {
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, "#3a245e"); g.addColorStop(0.5, "#603275"); g.addColorStop(1, "#a64c8f");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.strokeStyle = "rgba(255,232,248,0.85)"; ctx.lineWidth = 3;
+        ctx.setLineDash([10, 8]); ctx.strokeRect(22, 22, W - 44, H - 44); ctx.setLineDash([]);
+
+        const cx = pad + 42, cy = 86, r = 40;
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        if (avImg) ctx.drawImage(avImg, cx - r, cy - r, r * 2, r * 2);
+        else { ctx.fillStyle = "#f39acb"; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); ctx.fillStyle = "#fff"; ctx.font = "36px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🌺", cx, cy); }
+        ctx.restore();
+        ctx.strokeStyle = "#ffe2f4"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 8;
+        ctx.font = "700 30px Quicksand, sans-serif"; ctx.fillText(charName, cx + r + 20, cy + 2);
+        ctx.font = "600 17px Quicksand, sans-serif"; ctx.fillStyle = "#ffe4f4"; ctx.fillText("✦ Khoảnh khắc trong Khu Vườn ✦", cx + r + 20, cy + 28);
+        ctx.shadowBlur = 0;
+
+        const boxY = 152, boxH = H - boxY - 78;
+        ctx.fillStyle = "rgba(255,250,254,0.92)";
+        ctx.beginPath(); ctx.roundRect(pad, boxY, W - pad * 2, boxH, 24); ctx.fill();
+
+        ctx.font = "600 24px Quicksand, sans-serif"; ctx.fillStyle = "#52284e";
+        let y = boxY + 46;
+        lines.forEach(ln => { ctx.fillText(ln, pad + 24, y); y += lineH; });
+
+        ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 6;
+        ctx.font = "700 17px Quicksand, sans-serif";
+        const pName = (typeof getPersona === "function" && getPersona().name) ? getPersona().name : currentUser.name;
+        ctx.fillText(`♡ Khu Vườn • Lưu niệm cùng ${pName} ♡`, W / 2, H - 36);
+
+        const dataUrl = cv.toDataURL("image/png");
+        document.getElementById("rpCardPreviewImg").src = dataUrl;
+        document.getElementById("rpCardDownloadLink").href = dataUrl;
+        cardModal.classList.add("open");
+    }
+
+    const _v2CardRender = renderRpMessages;
+    renderRpMessages = function() {
+        _v2CardRender();
+        const modelBubbles = rpMessagesEl.querySelectorAll(".rp-bubble.model");
+        const modelMsgs = rpHistory.filter(m => m.role === "model");
+        modelBubbles.forEach((bubble, i) => {
+            const msg = modelMsgs[i];
+            const oldBtn = bubble.querySelector(".js-keepsake-card");
+            if (!msg || !oldBtn) return;
+            const freshBtn = oldBtn.cloneNode(true);
+            freshBtn.innerHTML = `<img class="mini-custom-icon" style="width:14px;height:14px;" alt=""> Thiệp`;
+            setImgWithCutout(freshBtn.querySelector("img"), ASSETS.camIcon);
+            oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
+            freshBtn.addEventListener("click", () => {
+                drawStyledKeepsakeCard(activeRpChar ? activeRpChar.name : "Thiên thần", activeRpChar ? (activeRpChar.image || "") : "", msg.text);
+            });
+        });
+    };
 })();
 </script>
 </body>
