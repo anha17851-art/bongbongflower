@@ -469,6 +469,20 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
     .history-card { flex-direction: column; align-items: flex-start; }
     .history-actions { flex-direction: row; width: 100%; justify-content: flex-end; }
 }
+    /* KHUNG AVATAR 18 MAU LONG ANH CHAR */
+.rp-char-avatar { width: 46px !important; height: 46px !important; background: transparent !important; border: none !important; overflow: visible !important; }
+.framed-avatar { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; isolation: isolate; vertical-align: middle; }
+.framed-avatar-bg { position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(circle, #ffffff 60%, rgba(255,244,252,0.94) 76%, rgba(255,255,255,0) 94%); z-index: 1; }
+.framed-avatar-img { position: relative; z-index: 2; width: 62%; height: 62%; border-radius: 50%; object-fit: cover; object-position: center 20%; display: block; background: linear-gradient(135deg, #ffd8ee, #d6b6ff); }
+.framed-avatar-emoji { position: relative; z-index: 2; width: 62%; height: 62%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #a82234, #492c63); color: #fff; }
+.framed-avatar-ring { position: absolute; inset: 0; z-index: 3; background-image: url("https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg"); background-size: 300% 600%; background-repeat: no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+.rp-frame-char-badge { display: inline-flex; align-items: center; gap: 8px; }
+.frame-picker-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.frame-pick-opt { aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid rgba(255,215,240,0.28); background: #fff; padding: 4px; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: 0.2s; }
+.frame-pick-opt.active { border-color: #ff69b4; box-shadow: 0 0 0 3px rgba(255,159,212,0.6); transform: scale(1.06); }
+.frame-pick-preview { width: 100%; height: 100%; background-image: url("https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg"); background-size: 300% 600%; background-repeat: no-repeat; }
+.frame-pick-num { position: absolute; bottom: 2px; right: 4px; font-size: 9.5px; font-weight: 700; color: #6b3d64; background: rgba(255,235,248,0.9); padding: 0 4px; border-radius: 6px; }
+@media (max-width: 640px) { .frame-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 </head>
 
@@ -881,6 +895,8 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
     <div class="modal-card">
         <h3 id="charEditorTitle">✨ Thêm Bông Hoa Mới (Admin)</h3>
         <p class="subnote">Cập nhật trực tiếp lên chỗ những bông hoa ngay khi bấm Lưu:</p>
+        <div class="field-label">Chọn Khung Avatar (18 mẫu khi chat & lịch sử):</div>
+        <div class="frame-picker-grid" id="ceFramePicker"></div>
         <div class="field-label">Tên nhân vật:</div>
         <input type="text" id="ceName" class="modal-input" placeholder="Nhập tên bông hoa mới...">
         <div class="field-label">Link ảnh đại diện (postimg.cc):</div>
@@ -2138,7 +2154,123 @@ for (let i = 0; i < 4; i++) setTimeout(spawnShootingStar, i * 450);
 for (let i = 0; i < 8; i++) setTimeout(spawnMiniStar, i * 250);
 setInterval(spawnShootingStar, 950);
 setInterval(spawnMiniStar, 450);
-
+/* === HE THONG 18 KHUNG AVATAR CHAR === */
+let selectedCeFrame = 0;
+function getFrameBgPos(idx) {
+    const i = ((Number(idx) || 0) % 18 + 18) % 18;
+    return `${(i % 3) * 50}% ${Math.floor(i / 3) * 20}%`;
+}
+function getCharFrameIndex(charName, charObj) {
+    if (charObj && typeof charObj.frameIndex === "number") return charObj.frameIndex;
+    const found = MY_CHARACTERS.find(c => c.name === charName);
+    if (found && typeof found.frameIndex === "number") return found.frameIndex;
+    let h = 0;
+    for (let i = 0; i < (charName || "").length; i++) h = (h * 31 + charName.charCodeAt(i)) % 18;
+    return h;
+}
+function buildFramedAvatarHtml(charName, charImage, frameIndex, sizePx = 48) {
+    const inner = charImage
+        ? `<img class="framed-avatar-img" src="${charImage}" alt="${escapeHtml(charName)}">`
+        : `<div class="framed-avatar-emoji" style="font-size:${Math.round(sizePx * 0.34)}px;">🌺</div>`;
+    return `<span class="framed-avatar" style="width:${sizePx}px;height:${sizePx}px;"><span class="framed-avatar-bg"></span>${inner}<span class="framed-avatar-ring" style="background-position:${getFrameBgPos(frameIndex)};"></span></span>`;
+}
+function renderAdminFramePicker(activeIdx) {
+    const box = document.getElementById("ceFramePicker");
+    if (!box) return;
+    box.innerHTML = "";
+    for (let i = 0; i < 18; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "frame-pick-opt" + (i === activeIdx ? " active" : "");
+        btn.innerHTML = `<div class="frame-pick-preview" style="background-position:${getFrameBgPos(i)};"></div><span class="frame-pick-num">${i + 1}</span>`;
+        btn.addEventListener("click", () => {
+            selectedCeFrame = i;
+            renderAdminFramePicker(i);
+        });
+        box.appendChild(btn);
+    }
+}
+const _origOpenCharEditor = openCharEditor;
+openCharEditor = function(charToEdit = null) {
+    _origOpenCharEditor(charToEdit);
+    selectedCeFrame = (charToEdit && typeof charToEdit.frameIndex === "number") ? charToEdit.frameIndex : (MY_CHARACTERS.length % 18);
+    renderAdminFramePicker(selectedCeFrame);
+};
+saveCharactersToLocal = function() {
+    localStorage.setItem("khuVuon_characters", JSON.stringify(MY_CHARACTERS));
+    clearTimeout(window._cloudPushTimer);
+    window._cloudPushTimer = setTimeout(() => pushGardenToCloud(true), 120);
+};
+document.getElementById("submitCharEditorBtn").addEventListener("click", () => {
+    if (!currentUser.isAdmin) return;
+    const name = document.getElementById("ceName").value.trim();
+    if (!name) return;
+    const idx = MY_CHARACTERS.findIndex(c => c.name === name);
+    if (idx !== -1) {
+        MY_CHARACTERS[idx].frameIndex = selectedCeFrame;
+        saveCharactersToLocal();
+        renderCharacters();
+    }
+});
+const _origOpenPlayRoom = openPlayRoom;
+openPlayRoom = function(char) {
+    _origOpenPlayRoom(char);
+    rpCharAvatar.innerHTML = buildFramedAvatarHtml(char.name, char.image || "", getCharFrameIndex(char.name, char), 46);
+};
+const _origOpenPlayRoomWithMessages = openPlayRoomWithMessages;
+openPlayRoomWithMessages = function(char, messages) {
+    _origOpenPlayRoomWithMessages(char, messages);
+    rpCharAvatar.innerHTML = buildFramedAvatarHtml(char.name, char.image || "", getCharFrameIndex(char.name, char), 46);
+};
+renderRpMessages = function() {
+    rpMessagesEl.innerHTML = "";
+    const charName = activeRpChar ? activeRpChar.name : "Thiên thần";
+    const charImg = activeRpChar ? (activeRpChar.image || "") : "";
+    const charFrameIdx = getCharFrameIndex(charName, activeRpChar);
+    rpHistory.forEach((msg, idx) => {
+        const bubble = document.createElement("div");
+        if (msg.role === "model") {
+            const frameIdx = typeof msg.frameIndex === "number" ? msg.frameIndex : (idx % BANNER_THEMES.length);
+            const theme = BANNER_THEMES[frameIdx] || BANNER_THEMES[0];
+            bubble.className = `rp-bubble model ${theme.class}`;
+            bubble.innerHTML = `<div class="rp-frame-top"><span class="rp-frame-char-badge">${buildFramedAvatarHtml(charName, charImg, charFrameIdx, 44)}<span>${theme.left} ${escapeHtml(charName)}</span></span><span class="rp-frame-bow">${theme.bow}</span></div><div>${formatRpText(msg.text)}</div>`;
+        } else {
+            bubble.className = "rp-bubble user";
+            bubble.textContent = msg.text;
+        }
+        rpMessagesEl.appendChild(bubble);
+    });
+    rpMessagesEl.scrollTop = rpMessagesEl.scrollHeight;
+};
+renderHistoryScreen = function() {
+    currentUser = getCurrentUser();
+    historyUserLabel.textContent = `Hồi ức của: ${currentUser.name} (@${currentUser.username})`;
+    const sessions = getUserSessions();
+    if (!sessions.length) {
+        historyListContainer.innerHTML = `<div style="text-align:center;padding:42px 18px;border-radius:22px;background:rgba(255,255,255,0.06);border:1px dashed rgba(255,255,255,0.2);">Chưa có đoạn chat nào được lưu lại ♡<br>Hãy vào chọn một bông hoa và bắt đầu trò chuyện nhé!</div>`;
+        return;
+    }
+    historyListContainer.innerHTML = "";
+    sessions.forEach(sess => {
+        const foundChar = MY_CHARACTERS.find(c => c.name === sess.charName);
+        const imgUrl = (foundChar && foundChar.image) ? foundChar.image : (sess.charImage || "");
+        const fIdx = getCharFrameIndex(sess.charName, foundChar);
+        const card = document.createElement("div");
+        card.className = "history-card";
+        card.innerHTML = `${buildFramedAvatarHtml(sess.charName, imgUrl, fIdx, 66)}<div class="history-info"><div class="history-char-name">${escapeHtml(sess.charName)}</div><div class="history-meta">🌸 ${escapeHtml(sess.modeName)} • 💬 ${sess.messages.length} tin nhắn • 🕒 ${sess.lastUpdated}</div><div class="history-snippet">"${escapeHtml(sess.snippet)}"</div></div><div class="history-actions"><button type="button" class="btn sm js-resume-chat">Tiếp tục trò chuyện ✨</button><button type="button" class="btn sm secondary js-del-history">Xóa</button></div>`;
+        card.querySelector(".js-resume-chat").addEventListener("click", () => {
+            const char = foundChar || { name: sess.charName, image: imgUrl, systemPrompt: `Bạn là ${sess.charName}.`, greeting: sess.messages[0]?.text || "" };
+            openPlayRoomWithMessages(char, sess.messages);
+        });
+        card.querySelector(".js-del-history").addEventListener("click", () => {
+            if (confirm(`Xóa đoạn chat với ${sess.charName}?`)) {
+                saveUserSessions(getUserSessions().filter(s => s.charName !== sess.charName));
+                renderHistoryScreen(); showToast("Đã xóa đoạn hồi ức này!");
+            }
+        });
+        historyListContainer.appendChild(card);
+    });
+};
 renderTags();
 renderCharacters();
 updateAuthUI();
