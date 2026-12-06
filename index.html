@@ -469,16 +469,16 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; }
     .history-card { flex-direction: column; align-items: flex-start; }
     .history-actions { flex-direction: row; width: 100%; justify-content: flex-end; }
 }
-    /* KHUNG AVATAR 18 MAU LONG ANH CHAR */
-.rp-char-avatar { width: 46px !important; height: 46px !important; background: transparent !important; border: none !important; overflow: visible !important; }
-.framed-avatar { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; isolation: isolate; vertical-align: middle; }
-.framed-avatar-bg { position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(circle, #ffffff 60%, rgba(255,244,252,0.94) 76%, rgba(255,255,255,0) 94%); z-index: 1; }
-.framed-avatar-img { position: relative; z-index: 2; width: 62%; height: 62%; border-radius: 50%; object-fit: cover; object-position: center 20%; display: block; background: linear-gradient(135deg, #ffd8ee, #d6b6ff); }
-.framed-avatar-emoji { position: relative; z-index: 2; width: 62%; height: 62%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #a82234, #492c63); color: #fff; }
-.framed-avatar-ring { position: absolute; inset: 0; z-index: 3; background-image: url("https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg"); background-size: 300% 600%; background-repeat: no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+/* KHUNG AVATAR 18 MAU LONG ANH CHAR (DA FIX SACH NEN TRANG) */
+.rp-char-avatar { width: 48px !important; height: 48px !important; background: transparent !important; border: none !important; overflow: visible !important; }
+.framed-avatar { position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+.framed-avatar-bg { display: none !important; }
+.framed-avatar-img { position: relative; z-index: 1; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; object-position: center 20%; display: block; background: linear-gradient(135deg, #ffd8ee, #d6b6ff); }
+.framed-avatar-emoji { position: relative; z-index: 1; width: 66%; height: 66%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #a82234, #492c63); color: #fff; }
+.framed-avatar-ring { position: absolute; inset: 0; z-index: 2; background-image: url("https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg"); background-size: 300% 600%; background-repeat: no-repeat; mix-blend-mode: multiply; filter: brightness(1.06) contrast(1.06); pointer-events: none; }
 .rp-frame-char-badge { display: inline-flex; align-items: center; gap: 8px; }
 .frame-picker-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
-.frame-pick-opt { aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid rgba(255,215,240,0.28); background: #fff; padding: 4px; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: 0.2s; }
+.frame-pick-opt { aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid rgba(255,215,240,0.28); background: rgba(255,255,255,0.14); padding: 4px; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: 0.2s; }
 .frame-pick-opt.active { border-color: #ff69b4; box-shadow: 0 0 0 3px rgba(255,159,212,0.6); transform: scale(1.06); }
 .frame-pick-preview { width: 100%; height: 100%; background-image: url("https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg"); background-size: 300% 600%; background-repeat: no-repeat; }
 .frame-pick-num { position: absolute; bottom: 2px; right: 4px; font-size: 9.5px; font-weight: 700; color: #6b3d64; background: rgba(255,235,248,0.9); padding: 0 4px; border-radius: 6px; }
@@ -2271,6 +2271,67 @@ renderHistoryScreen = function() {
         historyListContainer.appendChild(card);
     });
 };
+    (function autoCutoutFrameSheet() {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = function() {
+        try {
+            const W = img.width, H = img.height;
+            const cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, W, H);
+            const d = imgData.data;
+            const visited = new Uint8Array(W * H);
+            const q = new Int32Array(W * H);
+            const isWhite = (idx) => {
+                const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
+                const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                return mn > 222 && (mx - mn) < 28;
+            };
+            for (let row = 0; row < 6; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const x0 = Math.floor(col * W / 3), x1 = Math.floor((col + 1) * W / 3);
+                    const y0 = Math.floor(row * H / 6), y1 = Math.floor((row + 1) * H / 6);
+                    let head = 0, tail = 0;
+                    const pushSeed = (x, y) => {
+                        if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
+                        const idx = y * W + x;
+                        if (visited[idx]) return;
+                        if (isWhite(idx)) { visited[idx] = 1; q[tail++] = idx; }
+                        else {
+                            const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
+                            const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                            const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                            if (mn > 202 && (mx - mn) < 34) d[p+3] = Math.max(0, Math.round((224 - mn) * 7));
+                        }
+                    };
+                    for (let x = x0; x < x1; x++) { pushSeed(x, y0); pushSeed(x, y1 - 1); }
+                    for (let y = y0; y < y1; y++) { pushSeed(x0, y); pushSeed(x1 - 1, y); }
+                    const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+                    for (let dy = -6; dy <= 6; dy += 3) for (let dx = -6; dx <= 6; dx += 3) pushSeed(cx + dx, cy + dy);
+                    while (head < tail) {
+                        const cur = q[head++];
+                        d[cur * 4 + 3] = 0;
+                        const x = cur % W, y = (cur - x) / W;
+                        if (x > x0) pushSeed(x - 1, y);
+                        if (x + 1 < x1) pushSeed(x + 1, y);
+                        if (y > y0) pushSeed(x, y - 1);
+                        if (y + 1 < y1) pushSeed(x, y + 1);
+                    }
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            const pngUrl = cv.toDataURL("image/png");
+            const st = document.createElement("style");
+            st.textContent = `.framed-avatar-ring, .frame-pick-preview { background-image: url("${pngUrl}") !important; mix-blend-mode: normal !important; filter: drop-shadow(0 2px 5px rgba(255,150,210,0.4)) !important; }`;
+            document.head.appendChild(st);
+        } catch {}
+    };
+    img.src = "https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg";
+})();
 renderTags();
 renderCharacters();
 updateAuthUI();
