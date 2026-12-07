@@ -5314,8 +5314,8 @@ pullGardenFromCloud(true);
 })();
 </script>  
    <script>
-/* === LỆNH TÁCH NỀN ĐỘC LẬP CHO 35 KHUNG & ICON === */
-(function standaloneCutoutBg() {
+/* === LỆNH TÁCH NỀN ĐỘC LẬP V4 (CHUẨN CẢ NỀN SÁNG & NỀN TỐI + SẠCH CARO) === */
+(function standaloneCutoutBgV4() {
     const SHEETS = {
         s1: { url: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg", mode: "white",   cols: 1, rows: 1 },
         s2: { url: "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg", mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
@@ -5343,29 +5343,74 @@ pullGardenFromCloud(true);
 
     const cache = {}, waiters = {};
 
-    async function loadViaFetch(url, maxSide) {
-        const list = [
-            url,
-            `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
-            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-            `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${maxSide}&output=png`
-        ];
-        for (const src of list) {
-            try {
-                const r = await fetch(src, { mode: "cors", cache: "no-store" });
-                if (!r.ok) continue;
-                const b = await r.blob();
-                if (!b || b.size < 100) continue;
-                const u = URL.createObjectURL(b);
-                return await new Promise((res, rej) => {
-                    const im = new Image();
-                    im.onload = () => { URL.revokeObjectURL(u); res(im); };
-                    im.onerror = () => { URL.revokeObjectURL(u); rej(); };
-                    im.src = u;
-                });
-            } catch {}
+    function imgFromUrl(src) {
+        return new Promise((res, rej) => {
+            const im = new Image();
+            im.crossOrigin = "anonymous";
+            im.onload = () => res(im);
+            im.onerror = rej;
+            im.src = src;
+        });
+    }
+
+    async function imgFromFetch(src) {
+        const r = await fetch(src, { mode: "cors" });
+        if (!r.ok) throw new Error();
+        const b = await r.blob();
+        if (!b || b.size < 100) throw new Error();
+        const u = URL.createObjectURL(b);
+        return await new Promise((res, rej) => {
+            const im = new Image();
+            im.onload = () => { URL.revokeObjectURL(u); res(im); };
+            im.onerror = () => { URL.revokeObjectURL(u); rej(); };
+            im.src = u;
+        });
+    }
+
+    function processImage(img, opts) {
+        const rawW = img.width, rawH = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
+        const sc = Math.min(1, (opts.maxSide || 900) / Math.max(rawW, rawH));
+        const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
+        const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, rawW, rawH, 0, 0, W, H);
+        const id = ctx.getImageData(0, 0, W, H), d = id.data;
+        const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+
+        const isBg = i => {
+            const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
+            if (d[p+3] < 20) return true;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
+            if (opts.mode === "white")   return mn > 222 && df < 22;
+            if (opts.mode === "black")   return mx < 48  && df < 28;
+            if (opts.mode === "checker") return mn > 115 && df < 38;
+            return false;
+        };
+
+        const cols = opts.cols || 1, rows = opts.rows || 1;
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+            const x0 = Math.floor(col * W / cols), x1 = Math.floor((col + 1) * W / cols);
+            const y0 = Math.floor(row * H / rows), y1 = Math.floor((row + 1) * H / rows);
+            let hd = 0, tl = 0;
+            const ps = (x, y) => { if (x < x0 || x >= x1 || y < y0 || y >= y1) return; const idx = y * W + x; if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; } };
+            for (let x = x0; x < x1; x++) { ps(x, y0); ps(x, y0 + 4); ps(x, y1 - 1); ps(x, y1 - 5); }
+            for (let y = y0; y < y1; y++) { ps(x0, y); ps(x0 + 4, y); ps(x1 - 1, y); ps(x1 - 5, y); }
+            const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+            for (let dy = -20; dy <= 20; dy += 4) for (let dx = -20; dx <= 20; dx += 4) ps(cx + dx, cy + dy);
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > x0) ps(x - 1, y); if (x + 1 < x1) ps(x + 1, y);
+                if (y > y0) ps(x, y - 1); if (y + 1 < y1) ps(x, y + 1);
+            }
+            if (opts.mode === "checker") {
+                const rad = Math.min(x1 - x0, y1 - y0) * 0.45;
+                for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+                    if (Math.hypot(x - cx, y - cy) > rad && isBg(y * W + x)) d[(y * W + x) * 4 + 3] = 0;
+                }
+            }
         }
-        return null;
+        ctx.putImageData(id, 0, 0);
+        return cv.toDataURL("image/png");
     }
 
     async function cutImage(url, opts, cb) {
@@ -5374,54 +5419,50 @@ pullGardenFromCloud(true);
         if (waiters[key]) return waiters[key].push(cb);
         waiters[key] = [cb];
 
-        const img = await loadViaFetch(url, opts.maxSide || 900);
-        if (!img) { delete waiters[key]; return; }
+        const loaders = [
+            () => imgFromUrl(url),
+            () => imgFromFetch(url),
+            () => imgFromFetch(url + (url.includes("?") ? "&" : "?") + "v=1"),
+            () => imgFromFetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`),
+            () => imgFromFetch(`https://api.cors.lol/?url=${encodeURIComponent(url)}`),
+            () => imgFromFetch(`https://proxy.corsfix.com/?${url}`),
+            () => imgFromFetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`),
+            () => imgFromFetch(`https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${opts.maxSide || 900}&output=png`)
+        ];
 
-        try {
-            const rawW = img.width, rawH = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
-            const sc = Math.min(1, (opts.maxSide || 900) / Math.max(rawW, rawH));
-            const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
-            const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-            const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, rawW, rawH, 0, 0, W, H);
-            const id = ctx.getImageData(0, 0, W, H), d = id.data;
-            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+        for (const fn of loaders) {
+            try {
+                const im = await fn();
+                const png = processImage(im, opts);
+                cache[key] = png;
+                waiters[key].forEach(w => w(png));
+                delete waiters[key];
+                return;
+            } catch {}
+        }
+        delete waiters[key];
+    }
 
-            const isBg = i => {
-                const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
-                if (d[p+3] < 20) return true;
-                const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
-                if (opts.mode === "white")   return mn > 224 && df < 20;
-                if (opts.mode === "black")   return mx < 46  && df < 26;
-                if (opts.mode === "checker") return mn > 120 && df < 18;
-                return false;
-            };
-
-            const cols = opts.cols || 1, rows = opts.rows || 1;
-            for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-                const x0 = Math.floor(col * W / cols), x1 = Math.floor((col + 1) * W / cols);
-                const y0 = Math.floor(row * H / rows), y1 = Math.floor((row + 1) * H / rows);
-                let hd = 0, tl = 0;
-                const ps = (x, y) => { if (x < x0 || x >= x1 || y < y0 || y >= y1) return; const idx = y * W + x; if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; } };
-                for (let x = x0; x < x1; x++) { ps(x, y0); ps(x, y1 - 1); }
-                for (let y = y0; y < y1; y++) { ps(x0, y); ps(x1 - 1, y); }
-                const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
-                for (let dy = -10; dy <= 10; dy += 5) for (let dx = -10; dx <= 10; dx += 5) ps(cx + dx, cy + dy);
-                while (hd < tl) { const c = q[hd++]; d[c * 4 + 3] = 0; const x = c % W, y = (c - x) / W; if (x > x0) ps(x - 1, y); if (x + 1 < x1) ps(x + 1, y); if (y > y0) ps(x, y - 1); if (y + 1 < y1) ps(x, y + 1); }
-            }
-            ctx.putImageData(id, 0, 0);
-            const png = cv.toDataURL("image/png");
-            cache[key] = png;
-            waiters[key].forEach(fn => fn(png));
-            delete waiters[key];
-        } catch { delete waiters[key]; }
+    function smartFallbackBlend(mode) {
+        const isLight = document.body.classList.contains("hub-light");
+        if (mode === "black") return isLight ? "normal" : "screen";
+        if (mode === "white") return isLight ? "multiply" : "normal";
+        return "normal";
     }
 
     function applyToRing(ring, f) {
         const sh = SHEETS[f.sheet];
-        if (!ring || !sh || ring.dataset.cutOk === f.id) return;
-        ring.dataset.cutOk = f.id;
-        ring.style.mixBlendMode = sh.mode === "black" ? "screen" : (sh.mode === "white" ? "multiply" : "normal");
+        if (!ring || !sh) return;
+        if (ring.dataset.cutPngOk === f.id) {
+            ring.style.mixBlendMode = "normal";
+            return;
+        }
+        ring.style.mixBlendMode = smartFallbackBlend(sh.mode);
+        if (ring.dataset.cutLoading === f.id) return;
+        ring.dataset.cutLoading = f.id;
+
         cutImage(sh.url, sh, png => {
+            ring.dataset.cutPngOk = f.id;
             ring.style.mixBlendMode = "normal";
             ring.style.backgroundImage = `url("${png}")`;
         });
@@ -5447,8 +5488,8 @@ pullGardenFromCloud(true);
             document.querySelectorAll("#rpMessages .rp-user-head .uframe-ring").forEach(r => applyToRing(r, eq));
         }
         document.querySelectorAll(".js-gacha-ico, .js-ssr-ico, .js-rare-ico").forEach(img => {
-            if (img.dataset.cutDone || !img.src.startsWith("http")) return;
-            img.dataset.cutDone = "1";
+            if (img.dataset.cutV4 || !img.src.startsWith("http")) return;
+            img.dataset.cutV4 = "1";
             cutImage(img.src, { mode: "white", maxSide: 400 }, png => { img.src = png; });
         });
     }
@@ -5458,8 +5499,9 @@ pullGardenFromCloud(true);
         const el = document.getElementById(id);
         if (el) obs.observe(el, { childList: true, subtree: true });
     });
+    new MutationObserver(runCutAll).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     runCutAll();
 })();
-</script> 
+</script>
 </body>
 </html>
