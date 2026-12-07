@@ -5032,16 +5032,196 @@ pullGardenFromCloud(true);
     });
 })();
 </script>
-    <script>
-/* === THAY ICON GACHA === */
-(function replaceGachaIcon() {
-    let gachaSrc = "https://i.postimg.cc/TwhHgZyV/U-OA-Blind-Bag-Kawaii-Characters.png";
+ <script>
+/* === SỬA HIỆN 35 KHUNG + TÁCH NỀN KHÔNG BỊ CHẶN CORS + ICON GACHA/SSR/HIẾM + NÚT QUAY x1 === */
+(function fixAllFramesAndGacha() {
+    const ICONS = {
+        gacha: "https://i.postimg.cc/TwhHgZyV/U-OA-Blind-Bag-Kawaii-Characters.png",
+        ssr:   "https://i.postimg.cc/nrHnGVJ0/IMG-5581.jpg",
+        rare:  "https://i.postimg.cc/R0XdZX0K/IMG-5582.jpg"
+    };
+
+    const SHEETS = {
+        s1: { url: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg", mode: "white",   cols: 1, rows: 1 },
+        s2: { url: "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg", mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
+        s3: { url: "https://i.postimg.cc/cJNJ9F9N/232a29b32d997ce9d210a321e39fec8e.jpg", mode: "black",   cols: 1, rows: 1 },
+        s4: { url: "https://i.postimg.cc/ZqF5162H/5e2c7976af10e5635302219853004ed3.jpg", mode: "black",   cols: 1, rows: 1 },
+        s5: { url: "https://i.postimg.cc/G2LmrH1r/d3e5a2452d5cf245c6decac9087cdd8a.jpg", mode: "checker", cols: 1, rows: 1 },
+        s6: { url: "https://i.postimg.cc/MT9KGqWD/0e16937c1d52248bf576ef5a8f6d829d.jpg", mode: "white",   cols: 3, rows: 6 },
+        s7: { url: "https://i.postimg.cc/BbySxpPQ/e19c17f5f1ab52915ce544c405734b79.jpg", mode: "black",   cols: 3, rows: 4 }
+    };
+
+    const ALL_FRAMES = [
+        { id: "uf_s1", name: "Trăng Hoa Anh Đào",   sheet: "s1", cell: 0 },
+        { id: "uf_s2", name: "Nơ Ren Trái Tim",     sheet: "s2", cell: 0 },
+        { id: "uf_s3", name: "Hoàng Gia Ngọc Bướm", sheet: "s3", cell: 0 },
+        { id: "uf_s4", name: "Vũ Trụ Phi Hành",     sheet: "s4", cell: 0 },
+        { id: "uf_s5", name: "Rồng Tím Ánh Trăng",  sheet: "s5", cell: 0 }
+    ];
+    for (let i = 0; i < 18; i++) ALL_FRAMES.push({ id: `uf_p${i + 1}`, name: `Hồng Pastel #${i + 1}`, sheet: "s6", cell: i });
+    const ZODIAC = ["Tý (Chuột)", "Sửu (Bò)", "Dần (Hổ)", "Mão (Thỏ)", "Thìn (Rồng)", "Tỵ (Rắn)", "Ngọ (Ngựa)", "Mùi (Cừu)", "Thân (Khỉ)", "Dậu (Gà)", "Tuất (Chó)", "Hợi (Heo)"];
+    for (let i = 0; i < 12; i++) ALL_FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC[i]}`, sheet: "s7", cell: i });
 
     const st = document.createElement("style");
-    st.textContent = `#shopTabRow .coin-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }`;
+    st.textContent = `
+        #shopTabRow .coin-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .uframe-ring { width: 100%; height: 100%; top: 0; left: 0; }
+        .gacha-x1-pill {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; padding: 10px; border-radius: 999px; border: 1.5px solid #fff;
+            background: linear-gradient(135deg, #f472b6, #fb7185, #f59e0b);
+            color: #fff; font-family: inherit; font-size: 13px; font-weight: 700;
+            cursor: pointer; margin-bottom: 8px;
+            box-shadow: 0 5px 14px rgba(244,114,182,0.4);
+        }
+        .gacha-x1-pill:disabled { opacity: 0.6; cursor: wait; }
+    `;
     document.head.appendChild(st);
 
-    function putIconIntoBtn(btn, sizePx) {
+    /* Tải ảnh có tự chuyển sang proxy CORS wsrv.nl nếu iPhone/Safari chặn postimg.cc */
+    function cutWithCorsFallback(url, opts, onDone) {
+        let triedProxy = false;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+
+        function runCanvas() {
+            const maxSide = opts.maxSide || 900;
+            const rawW = img.width;
+            const rawH = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
+            const scale = Math.min(1, maxSide / Math.max(rawW, rawH));
+            const W = Math.max(1, Math.round(rawW * scale));
+            const H = Math.max(1, Math.round(rawH * scale));
+
+            const cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(img, 0, 0, rawW, rawH, 0, 0, W, H);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+
+            const isBg = i => {
+                const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                if (d[p + 3] < 20) return true;
+                const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                const df = mx - mn;
+                if (opts.mode === "white") return mn > 215 && df < 32;
+                if (opts.mode === "black") return mx < 45 && df < 28;
+                if (opts.mode === "checker") return mn > 172 && df < 20;
+                return false;
+            };
+
+            const cols = opts.cols || 1, rows = opts.rows || 1;
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const x0 = Math.floor(col * W / cols), x1 = Math.floor((col + 1) * W / cols);
+                    const y0 = Math.floor(row * H / rows), y1 = Math.floor((row + 1) * H / rows);
+                    let hd = 0, tl = 0;
+                    const ps = (x, y) => {
+                        if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
+                        const idx = y * W + x;
+                        if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; }
+                    };
+                    for (let x = x0; x < x1; x++) { ps(x, y0); ps(x, y1 - 1); }
+                    for (let y = y0; y < y1; y++) { ps(x0, y); ps(x1 - 1, y); }
+                    const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+                    for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) ps(cx + dx, cy + dy);
+                    while (hd < tl) {
+                        const c = q[hd++]; d[c * 4 + 3] = 0;
+                        const x = c % W, y = (c - x) / W;
+                        if (x > x0) ps(x - 1, y); if (x + 1 < x1) ps(x + 1, y);
+                        if (y > y0) ps(x, y - 1); if (y + 1 < y1) ps(x, y + 1);
+                    }
+                }
+            }
+            ctx.putImageData(id, 0, 0);
+            onDone(cv.toDataURL("image/png"));
+        }
+
+        function retryWithProxy() {
+            if (triedProxy) return;
+            triedProxy = true;
+            img.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${opts.maxSide || 900}&output=png`;
+        }
+
+        img.onload = () => { try { runCanvas(); } catch { retryWithProxy(); } };
+        img.onerror = retryWithProxy;
+        img.src = url + (url.includes("?") ? "&" : "?") + "cors=1";
+    }
+
+    const sheetPngCache = {}, sheetWaiters = {};
+    function getSheetCutout(sheetKey, cb) {
+        if (sheetPngCache[sheetKey]) return cb(sheetPngCache[sheetKey]);
+        if (sheetWaiters[sheetKey]) { sheetWaiters[sheetKey].push(cb); return; }
+        sheetWaiters[sheetKey] = [cb];
+        const sh = SHEETS[sheetKey];
+        cutWithCorsFallback(sh.url, sh, png => {
+            sheetPngCache[sheetKey] = png;
+            sheetWaiters[sheetKey].forEach(fn => fn(png));
+            delete sheetWaiters[sheetKey];
+        });
+    }
+
+    function applyFrameToBox(box, frameObj) {
+        if (!box || !frameObj) return;
+        const sh = SHEETS[frameObj.sheet];
+        if (!sh) return;
+        box.classList.remove("no-frame");
+        let ring = box.querySelector(".uframe-ring");
+        if (!ring) {
+            ring = document.createElement("div");
+            ring.className = "uframe-ring";
+            box.appendChild(ring);
+        }
+        if (ring.dataset.patchedFrame === frameObj.id && ring.style.backgroundImage) return;
+        ring.dataset.patchedFrame = frameObj.id;
+
+        const cols = sh.cols || 1, rows = sh.rows || 1;
+        ring.style.border = "none";
+        ring.style.borderRadius = "0";
+        ring.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+        const col = frameObj.cell % cols, row = Math.floor(frameObj.cell / cols);
+        const px = cols > 1 ? (col * 100 / (cols - 1)) : 0;
+        const py = rows > 1 ? (row * 100 / (rows - 1)) : 0;
+        ring.style.backgroundPosition = `${px}% ${py}%`;
+
+        /* Hiện ảnh gốc dự phòng ngay lập tức để không bao giờ bị trống */
+        if (!ring.style.backgroundImage) {
+            ring.style.backgroundImage = `url("${sh.url}")`;
+            ring.style.mixBlendMode = sh.mode === "black" ? "screen" : (sh.mode === "white" ? "multiply" : "normal");
+        }
+
+        /* Thay bằng PNG đã tách nền trong suốt hoàn toàn */
+        getSheetCutout(frameObj.sheet, png => {
+            ring.style.mixBlendMode = "normal";
+            ring.style.backgroundImage = `url("${png}")`;
+        });
+    }
+
+    function findFrameFromText(txt) {
+        const pMatch = txt.match(/Hồng Pastel #(\d+)/);
+        if (pMatch) return ALL_FRAMES.find(f => f.id === `uf_p${pMatch[1]}`) || null;
+        return ALL_FRAMES.find(f => txt.includes(f.name)) || null;
+    }
+
+    function repairAllFrames() {
+        document.querySelectorAll(".uframe-card").forEach(card => {
+            const box = card.querySelector(".uframe-box");
+            const f = findFrameFromText(card.textContent || "");
+            if (box && f) applyFrameToBox(box, f);
+        });
+        const uname = typeof currentUser !== "undefined" ? currentUser.username : "guest";
+        const eqId = localStorage.getItem(`khuVuon_equippedUFrame_${uname}`) || "";
+        const eqFrame = ALL_FRAMES.find(f => f.id === eqId);
+        if (eqFrame) {
+            const heroBox = document.querySelector("#psHeroAvatarSlot .uframe-box");
+            if (heroBox) applyFrameToBox(heroBox, eqFrame);
+            document.querySelectorAll("#rpMessages .rp-user-head .uframe-box").forEach(b => applyFrameToBox(b, eqFrame));
+        }
+    }
+
+    /* === ICON GACHA, KHUNG SSR, KHUNG HIẾM & NÚT QUAY x1 === */
+    function putGachaIcon(btn, sizePx) {
         if (!btn) return;
         Array.from(btn.childNodes).forEach(n => {
             if (n.nodeType === 3 && n.textContent.includes("🎰")) {
@@ -5056,72 +5236,82 @@ pullGardenFromCloud(true);
             img.alt = "";
             btn.insertBefore(img, btn.firstChild);
         }
-        img.src = gachaSrc;
+        img.src = ICONS.gacha;
     }
 
-    function applyGachaIcons() {
-        putIconIntoBtn(document.querySelector('#shopTabRow .coin-tab-btn[data-stab="gacha"]'), 22);
-        putIconIntoBtn(document.getElementById("psGoGachaBtn"), 20);
+    function ensureSpin1Pill() {
+        const spin5 = document.getElementById("gachaSpin5Btn");
+        const spinCenter = document.getElementById("gachaSpinBtn");
+        if (!spin5 || !spinCenter) return;
+        let pill = document.getElementById("gachaSpin1PillBtn");
+        if (!pill) {
+            pill = document.createElement("button");
+            pill.type = "button";
+            pill.id = "gachaSpin1PillBtn";
+            pill.className = "gacha-x1-pill";
+            pill.innerHTML = `<img class="js-gacha-ico" style="width:22px;height:22px;object-fit:contain;border-radius:4px;" alt=""><span>QUAY x1 LẦN (40 Xu) ✨</span>`;
+            spin5.parentNode.insertBefore(pill, spin5);
+            pill.addEventListener("click", () => spinCenter.click());
+            new MutationObserver(() => { pill.disabled = spinCenter.disabled; }).observe(spinCenter, { attributes: true, attributeFilter: ["disabled"] });
+        }
+        const pImg = pill.querySelector(".js-gacha-ico");
+        if (pImg) pImg.src = ICONS.gacha;
+    }
+
+    function applyGachaUI() {
+        putGachaIcon(document.querySelector('#shopTabRow .coin-tab-btn[data-stab="gacha"]'), 22);
+        putGachaIcon(document.getElementById("psGoGachaBtn"), 20);
+        ensureSpin1Pill();
 
         const spinBtn = document.getElementById("gachaSpinBtn");
         if (spinBtn) {
-            const firstSpan = spinBtn.querySelector("span");
-            if (firstSpan && (firstSpan.textContent.includes("🎰") || firstSpan.querySelector(".js-gacha-ico"))) {
-                let img = firstSpan.querySelector(".js-gacha-ico");
+            const spans = spinBtn.querySelectorAll("span");
+            if (spans[0]) {
+                let img = spans[0].querySelector(".js-gacha-ico");
                 if (!img) {
-                    firstSpan.textContent = "";
+                    spans[0].textContent = "";
                     img = document.createElement("img");
                     img.className = "js-gacha-ico";
-                    img.style.cssText = "width:28px;height:28px;object-fit:contain;display:block;";
+                    img.style.cssText = "width:30px;height:30px;object-fit:contain;display:block;";
                     img.alt = "";
-                    firstSpan.appendChild(img);
+                    spans[0].appendChild(img);
                 }
-                img.src = gachaSrc;
+                img.src = ICONS.gacha;
             }
+            if (spans[1]) spans[1].textContent = "👆 BẤM QUAY x1";
         }
+
+        document.querySelectorAll("#gachaGrid .gacha-cell").forEach(cell => {
+            const txt = cell.textContent || "";
+            const icoBox = cell.querySelector(".gacha-cell-ico");
+            if (!icoBox) return;
+            if (txt.includes("Khung SSR")) {
+                icoBox.innerHTML = `<img class="js-ssr-ico" src="${ICONS.ssr}" style="width:38px;height:38px;object-fit:contain;display:block;border-radius:6px;" alt="">`;
+            } else if (txt.includes("Khung Hiếm")) {
+                icoBox.innerHTML = `<img class="js-rare-ico" src="${ICONS.rare}" style="width:38px;height:38px;object-fit:contain;display:block;border-radius:6px;" alt="">`;
+            }
+        });
     }
 
-    applyGachaIcons();
+    let obsBusy = false;
+    const obs = new MutationObserver(() => {
+        if (obsBusy) return;
+        obsBusy = true;
+        try { repairAllFrames(); } finally { obsBusy = false; }
+    });
+    ["uframeCollection", "psFramesGrid", "shopBuyFramesGrid", "psHeroAvatarSlot", "rpMessages"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { childList: true, subtree: true });
+    });
 
-    const probe = new Image();
-    probe.crossOrigin = "anonymous";
-    probe.onload = function() {
-        try {
-            const W = probe.width, H = probe.height;
-            const cv = document.createElement("canvas");
-            cv.width = W; cv.height = H;
-            const ctx = cv.getContext("2d");
-            ctx.drawImage(probe, 0, 0);
-            const id = ctx.getImageData(0, 0, W, H), d = id.data;
-            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
-            const isBg = i => {
-                const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
-                if (d[p + 3] < 20) return true;
-                return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
-            };
-            let hd = 0, tl = 0;
-            const ps = (x, y) => {
-                if (x < 0 || x >= W || y < 0 || y >= H) return;
-                const idx = y * W + x;
-                if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; }
-            };
-            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
-            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
-            while (hd < tl) {
-                const c = q[hd++]; d[c * 4 + 3] = 0;
-                const x = c % W, y = (c - x) / W;
-                if (x > 0) ps(x - 1, y);
-                if (x + 1 < W) ps(x + 1, y);
-                if (y > 0) ps(x, y - 1);
-                if (y + 1 < H) ps(x, y + 1);
-            }
-            ctx.putImageData(id, 0, 0);
-            gachaSrc = cv.toDataURL("image/png");
-            applyGachaIcons();
-        } catch {}
-    };
-    probe.src = gachaSrc;
+    applyGachaUI();
+    repairAllFrames();
+    setTimeout(repairAllFrames, 600);
+
+    cutWithCorsFallback(ICONS.gacha, { mode: "white", maxSide: 400 }, png => { ICONS.gacha = png; applyGachaUI(); });
+    cutWithCorsFallback(ICONS.ssr,   { mode: "white", maxSide: 400 }, png => { ICONS.ssr   = png; applyGachaUI(); });
+    cutWithCorsFallback(ICONS.rare,  { mode: "white", maxSide: 400 }, png => { ICONS.rare  = png; applyGachaUI(); });
 })();
-</script>
+</script>   
 </body>
 </html>
