@@ -5503,5 +5503,54 @@ pullGardenFromCloud(true);
     runCutAll();
 })();
 </script>
+ <script>
+/* === TỰ ĐỒNG BỘ LỜI CHÀO & SYSTEM MỚI NHẤT TỪ CLOUD KHI VÀO PHÒNG CHAT === */
+(function syncLatestCharGreetingFromCloud() {
+    function applyLatestFromCloudToActiveRoom() {
+        if (!activeRpChar || typeof MY_CHARACTERS === "undefined") return;
+        const fresh = MY_CHARACTERS.find(c => c.name === activeRpChar.name);
+        if (!fresh) return;
+        activeRpChar = fresh;
+        const newGreet = fresh.greeting || `*${fresh.name} khẽ nhìn bạn.* "Ngươi đã tới rồi."`;
+        const newSys = fresh.systemPrompt || `Bạn là ${fresh.name}. Hãy nhập vai bằng tiếng Việt.`;
+        currentGreeting = newGreet;
+        currentSystemPrompt = newSys;
+
+        if (Array.isArray(rpHistory) && rpHistory.length === 1 && rpHistory[0].role === "model" && rpHistory[0].text !== newGreet) {
+            rpHistory[0].text = newGreet;
+            if (typeof recordSessionChat === "function") {
+                recordSessionChat(fresh.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomeo).label);
+            }
+            if (typeof renderRpMessages === "function") renderRpMessages();
+        }
+    }
+
+    const _origOpen = openPlayRoom;
+    openPlayRoom = function(char) {
+        const fresh = (typeof MY_CHARACTERS !== "undefined" && MY_CHARACTERS.find(c => c.name === char.name)) || char;
+        _origOpen(fresh);
+        applyLatestFromCloudToActiveRoom();
+        if (typeof pullGardenFromCloud === "function") {
+            pullGardenFromCloud(true).then(() => applyLatestFromCloudToActiveRoom());
+        }
+    };
+
+    const _origOpenMsgs = openPlayRoomWithMessages;
+    openPlayRoomWithMessages = function(char, messages) {
+        const fresh = (typeof MY_CHARACTERS !== "undefined" && MY_CHARACTERS.find(c => c.name === char.name)) || char;
+        _origOpenMsgs(fresh, messages);
+        applyLatestFromCloudToActiveRoom();
+        if (typeof pullGardenFromCloud === "function") {
+            pullGardenFromCloud(true).then(() => applyLatestFromCloudToActiveRoom());
+        }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && typeof pullGardenFromCloud === "function") {
+            pullGardenFromCloud(true).then(() => applyLatestFromCloudToActiveRoom());
+        }
+    });
+})();
+</script>   
 </body>
 </html>
