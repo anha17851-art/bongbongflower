@@ -4770,5 +4770,267 @@ pullGardenFromCloud(true);
     cleanAvatarInputDisplay();
 })();
 </script>
+    <script>
+/* === THAY ICON CHO 3 NÚT: ĐĂNG NHẬP, NHẬP KEY, CHỐNG LAG === */
+(function replaceNavbarPillIcons() {
+    const ICONS = {
+        auth: "https://i.postimg.cc/vTvdHd5B/IMG-5573.gif",
+        key:  "https://i.postimg.cc/g2ZNvHBh/IMG-5574.jpg",
+        lag:  "https://i.postimg.cc/JhQ3q63X/IMG-5575.jpg"
+    };
+
+    const JOBS = [
+        { id: "userAuthBtn",   key: "auth", regex: /👤\s*/g },
+        { id: "hubKeyBtn",     key: "key",  regex: /🔑\s*/g },
+        { id: "antiLagNavBtn", key: "lag",  regex: /🚀\s*/g }
+    ];
+
+    function syncButton(job) {
+        const btn = document.getElementById(job.id);
+        if (!btn) return;
+        if (btn._obs) btn._obs.disconnect();
+
+        Array.from(btn.childNodes).forEach(node => {
+            if (node.nodeType === 3) {
+                const cleaned = node.textContent.replace(job.regex, "").replace(/^\s+/, "");
+                if (cleaned !== node.textContent) node.textContent = cleaned;
+            }
+        });
+
+        let img = btn.querySelector(".js-nav-pill-custom-ico");
+        if (!img) {
+            img = document.createElement("img");
+            img.className = "nav-pill-icon js-nav-pill-custom-ico";
+            img.style.width = "20px";
+            img.style.height = "20px";
+            img.style.objectFit = "contain";
+            img.alt = "";
+            btn.insertBefore(img, btn.firstChild);
+        }
+        if (img.src !== ICONS[job.key]) img.src = ICONS[job.key];
+
+        if (!btn._obs) {
+            btn._obs = new MutationObserver(() => syncButton(job));
+        }
+        btn._obs.observe(btn, { childList: true, characterData: true, subtree: true });
+    }
+
+    function syncMenuTiles() {
+        const map = [
+            { sel: "#menuKeyTile .rp-menu-ico", key: "key" },
+            { sel: "#menuAntiLagTile .rp-menu-ico", key: "lag" }
+        ];
+        map.forEach(m => {
+            const el = document.querySelector(m.sel);
+            if (!el) return;
+            let img = el.querySelector("img");
+            if (!img) {
+                el.textContent = "";
+                img = document.createElement("img");
+                img.className = "nav-pill-icon";
+                img.style.width = "22px";
+                img.style.height = "22px";
+                img.alt = "";
+                el.appendChild(img);
+            }
+            img.src = ICONS[m.key];
+        });
+    }
+
+    function applyAll() {
+        JOBS.forEach(syncButton);
+        syncMenuTiles();
+    }
+
+    function cutWhiteBg(url, onDone) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const W = img.width, H = img.height;
+                const cv = document.createElement("canvas");
+                cv.width = W; cv.height = H;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+                const id = ctx.getImageData(0, 0, W, H), d = id.data;
+                const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+                const isW = i => {
+                    const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                    return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
+                };
+                let hd = 0, tl = 0;
+                const ps = (x, y) => {
+                    if (x < 0 || x >= W || y < 0 || y >= H) return;
+                    const idx = y * W + x;
+                    if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+                };
+                for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+                for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+                while (hd < tl) {
+                    const c = q[hd++]; d[c * 4 + 3] = 0;
+                    const x = c % W, y = (c - x) / W;
+                    if (x > 0) ps(x - 1, y);
+                    if (x + 1 < W) ps(x + 1, y);
+                    if (y > 0) ps(x, y - 1);
+                    if (y + 1 < H) ps(x, y + 1);
+                }
+                ctx.putImageData(id, 0, 0);
+                onDone(cv.toDataURL("image/png"));
+            } catch {}
+        };
+        img.src = url;
+    }
+
+    applyAll();
+    cutWhiteBg(ICONS.key, png => { ICONS.key = png; applyAll(); });
+    cutWhiteBg(ICONS.lag, png => { ICONS.lag = png; applyAll(); });
+})();
+</script>
+    <script>
+/* === THAY ICON: XU, MUA QUÀ, NHIỆM VỤ, MUA KHUNG, NHẬP MÃ === */
+(function replaceShopAndCoinIcons() {
+    const SHOP_ICONS = {
+        xu:     "https://i.postimg.cc/bYRBVggP/IMG-5578.jpg",
+        buy:    "https://i.postimg.cc/VsVXLtkG/IMG-5468.gif",
+        quests: "https://i.postimg.cc/Wpys4GqB/IMG-5473.gif",
+        frames: "https://i.postimg.cc/T3T7VDgP/IMG-5579.jpg",
+        redeem: "https://i.postimg.cc/900Xn1RX/IMG-5472.gif"
+    };
+
+    const style = document.createElement("style");
+    style.textContent = `
+        #shopTabRow .coin-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .js-shop-tab-ico { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; border-radius: 4px; }
+        .js-shop-xu-ico { width: 17px; height: 17px; object-fit: contain; vertical-align: -3px; flex-shrink: 0; border-radius: 50%; margin: 0 2px; }
+    `;
+    document.head.appendChild(style);
+
+    const TAB_DEFS = [
+        { stab: "buy",    key: "buy",    regex: /🍓\s*/g },
+        { stab: "quests", key: "quests", regex: /🎯\s*/g },
+        { stab: "redeem", key: "redeem", regex: /🎟\s*/g },
+        { stab: "frames", key: "frames", regex: /(?:\uD83D\uDDBC\uFE0F?)\s*/g }
+    ];
+
+    let isBusy = false;
+
+    function syncTabIcons() {
+        TAB_DEFS.forEach(def => {
+            const btn = document.querySelector(`#shopTabRow .coin-tab-btn[data-stab="${def.stab}"]`);
+            if (!btn) return;
+            Array.from(btn.childNodes).forEach(n => {
+                if (n.nodeType === 3) {
+                    const cleaned = n.textContent.replace(def.regex, "").replace(/^\s+/, "");
+                    if (cleaned !== n.textContent) n.textContent = cleaned;
+                }
+            });
+            let img = btn.querySelector(".js-shop-tab-ico");
+            if (!img) {
+                img = document.createElement("img");
+                img.className = "js-shop-tab-ico";
+                img.dataset.iconKey = def.key;
+                img.alt = "";
+                btn.insertBefore(img, btn.firstChild);
+            }
+            if (img.src !== SHOP_ICONS[def.key]) img.src = SHOP_ICONS[def.key];
+        });
+    }
+
+    function replaceCoinInRoot(root) {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        let cur;
+        while ((cur = walker.nextNode())) {
+            const tag = cur.parentElement?.tagName;
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "INPUT" || tag === "TEXTAREA") continue;
+            if (cur.nodeValue && cur.nodeValue.includes("🪙")) nodes.push(cur);
+        }
+        nodes.forEach(node => {
+            const parts = node.nodeValue.split("🪙");
+            const frag = document.createDocumentFragment();
+            parts.forEach((part, idx) => {
+                if (part) frag.appendChild(document.createTextNode(part));
+                if (idx < parts.length - 1) {
+                    const img = document.createElement("img");
+                    img.className = "js-shop-xu-ico";
+                    img.src = SHOP_ICONS.xu;
+                    img.alt = "Xu";
+                    frag.appendChild(img);
+                }
+            });
+            node.parentNode.replaceChild(frag, node);
+        });
+    }
+
+    function applyAll() {
+        if (isBusy) return;
+        isBusy = true;
+        try {
+            syncTabIcons();
+            replaceCoinInRoot(document.getElementById("shopScreen"));
+            replaceCoinInRoot(document.getElementById("rpGiftModal"));
+        } finally {
+            isBusy = false;
+        }
+    }
+
+    function cutWhiteBg(url, onDone) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const W = img.width, H = img.height;
+                const cv = document.createElement("canvas");
+                cv.width = W; cv.height = H;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+                const id = ctx.getImageData(0, 0, W, H), d = id.data;
+                const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+                const isW = i => {
+                    const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                    return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
+                };
+                let hd = 0, tl = 0;
+                const ps = (x, y) => {
+                    if (x < 0 || x >= W || y < 0 || y >= H) return;
+                    const idx = y * W + x;
+                    if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+                };
+                for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+                for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+                while (hd < tl) {
+                    const c = q[hd++]; d[c * 4 + 3] = 0;
+                    const x = c % W, y = (c - x) / W;
+                    if (x > 0) ps(x - 1, y);
+                    if (x + 1 < W) ps(x + 1, y);
+                    if (y > 0) ps(x, y - 1);
+                    if (y + 1 < H) ps(x, y + 1);
+                }
+                ctx.putImageData(id, 0, 0);
+                onDone(cv.toDataURL("image/png"));
+            } catch {}
+        };
+        img.src = url;
+    }
+
+    const obs = new MutationObserver(() => { if (!isBusy) applyAll(); });
+    ["shopScreen", "rpGiftModal"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+
+    applyAll();
+
+    cutWhiteBg(SHOP_ICONS.xu, png => {
+        SHOP_ICONS.xu = png;
+        document.querySelectorAll(".js-shop-xu-ico").forEach(img => { img.src = png; });
+    });
+    cutWhiteBg(SHOP_ICONS.frames, png => {
+        SHOP_ICONS.frames = png;
+        document.querySelectorAll('.js-shop-tab-ico[data-icon-key="frames"]').forEach(img => { img.src = png; });
+    });
+})();
+</script>
 </body>
 </html>
