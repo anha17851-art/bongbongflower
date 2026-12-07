@@ -2559,5 +2559,106 @@ pullGardenFromCloud(true);
     }, 300);
 })();
 </script>
+    <script>
+/* === FIX ĐỒNG BỘ CHAR QUA CLOUD (BẮT LỖI FIREBASE 401 + HỖ TRỢ OBJECT/ARRAY) === */
+(function fixCloudCharacterSync() {
+    const toList = v => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : null);
+
+    pushGardenToCloud = async function(silent = true) {
+        const base = getCloudUrl();
+        if (!base) {
+            if (!silent) showToast("⚠️ Chưa có link Firebase Cloud!");
+            return false;
+        }
+        try {
+            const res = await fetch(`${base}/khuVuonData.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    tags: MY_TAGS,
+                    characters: MY_CHARACTERS,
+                    whispers: getWhispers(),
+                    updatedAt: Date.now()
+                })
+            });
+            if (!res.ok) {
+                if (res.status === 401 || res.status === 403) {
+                    showToast("⚠️ Firebase hết hạn quyền (Lỗi 401)! Vào Firebase Console → Realtime Database → Rules sửa .read và .write thành true!");
+                } else if (!silent) {
+                    showToast(`⚠️ Lỗi đẩy Cloud (Mã ${res.status})!`);
+                }
+                return false;
+            }
+            if (!silent) showToast(`✅ Đã đồng bộ ${MY_CHARACTERS.length} Bông Hoa lên Cloud! ☁️✨`);
+            return true;
+        } catch {
+            if (!silent) showToast("⚠️ Không kết nối được Firebase Cloud!");
+            return false;
+        }
+    };
+
+    pullGardenFromCloud = async function(silent = true) {
+        const base = getCloudUrl();
+        if (!base) return false;
+        try {
+            const res = await fetch(`${base}/khuVuonData.json?t=${Date.now()}`);
+            if (!res.ok) {
+                if ((res.status === 401 || res.status === 403) && !silent) {
+                    showToast("⚠️ Firebase bị khóa quyền đọc (Lỗi 401)! Hãy mở Rules .read: true trên Firebase Console.");
+                } else if (!silent) {
+                    showToast(`⚠️ Không tải được từ Cloud (Mã ${res.status})!`);
+                }
+                return false;
+            }
+            const data = await res.json();
+            if (!data) {
+                if (!silent) showToast("☁️ Cloud đang trống (chưa có dữ liệu đẩy lên).");
+                return false;
+            }
+            const cloudTags = toList(data.tags);
+            const cloudChars = toList(data.characters);
+            const cloudWhispers = toList(data.whispers);
+
+            if (cloudTags && cloudTags.length) {
+                MY_TAGS = cloudTags;
+                localStorage.setItem("khuVuon_tags", JSON.stringify(MY_TAGS));
+            }
+            if (cloudChars) {
+                MY_CHARACTERS = cloudChars;
+                localStorage.setItem("khuVuon_characters", JSON.stringify(MY_CHARACTERS));
+            }
+            if (cloudWhispers) {
+                localStorage.setItem("khuVuon_whispers", JSON.stringify(cloudWhispers));
+                updateWhisperBadge();
+            }
+            renderTags();
+            renderCharacters();
+            if (!silent) showToast(`✅ Đã tải ${MY_CHARACTERS.length} Bông Hoa từ Cloud! ☁️`);
+            return true;
+        } catch {
+            if (!silent) showToast("⚠️ Chưa tải được từ Cloud!");
+            return false;
+        }
+    };
+
+    saveCharactersToLocal = function() {
+        localStorage.setItem("khuVuon_characters", JSON.stringify(MY_CHARACTERS));
+        clearTimeout(window._cloudPushTimer);
+        pushGardenToCloud(false);
+    };
+
+    let lastPullTime = 0;
+    const _origShow = showScreen;
+    showScreen = function(id) {
+        _origShow(id);
+        if (id === "charHub" && Date.now() - lastPullTime > 5000) {
+            lastPullTime = Date.now();
+            pullGardenFromCloud(true);
+        }
+    };
+
+    pullGardenFromCloud(true);
+})();
+</script>
 </body>
 </html>
