@@ -5552,5 +5552,56 @@ pullGardenFromCloud(true);
     });
 })();
 </script>   
+   <script>
+/* === HỖ TRỢ KEY GOOGLE AI MỚI (AQ. & AIza) + CẬP NHẬT HƯỚNG DẪN === */
+(function enableAqKeysAndUpdateGuide() {
+    const _origStartsWith = String.prototype.startsWith;
+    String.prototype.startsWith = function(search, pos) {
+        if (search === "AIza" && pos === undefined && this.length > 20 && _origStartsWith.call(this, "AQ.")) {
+            return true;
+        }
+        return _origStartsWith.call(this, search, pos);
+    };
+
+    const guideFree = document.getElementById("pkGuideFree");
+    if (guideFree) {
+        guideFree.innerHTML = `
+            <b>Dùng được ngay 4H & Flash (không cần thẻ ngân hàng):</b>
+            <ol>
+                <li>Bấm nút mở <b>Google AI Studio</b> bên dưới rồi đăng nhập Gmail của bạn.</li>
+                <li>Tick đồng ý điều khoản (<i>Terms of Service</i>) nếu là lần đầu vào.</li>
+                <li>Bấm <b>Create API key</b> &rarr; ở mục <i>Choose an imported project</i> bấm chọn <b>Default Gemini Project</b> (hoặc <i>+ Create project</i>) rồi bấm nút <b>Create key</b> ở góc dưới.</li>
+                <li>Khi hiện bảng <i>API key details</i>, bấm biểu tượng <b>Copy (2 ô vuông)</b> ngay bên phải dòng mã Key (dạng <code>AQ....</code> hoặc <code>AIza...</code>) rồi quay lại dán vào ô bên dưới.</li>
+            </ol>
+            <div style="margin-top:6px;opacity:0.85;font-size:11.8px;">⚠️ Gói Free giới hạn lượt gọi mỗi phút. Nếu gặp lỗi 429 hãy đợi ~1 phút rồi bấm gửi lại nhé.</div>
+        `;
+    }
+
+    document.querySelectorAll("#playerKeyModal code").forEach(el => {
+        if (el.textContent.trim() === "AIza...") el.textContent = "AQ.... / AIza...";
+    });
+
+    const keyInput = document.getElementById("playerDedicatedKeyInput");
+    if (keyInput) keyInput.placeholder = "Dán mã AQ.... hoặc AIza... vào đây";
+
+    const saveBtn = document.getElementById("savePlayerDedicatedKeyBtn");
+    if (saveBtn) {
+        const freshSave = saveBtn.cloneNode(true);
+        saveBtn.parentNode.replaceChild(freshSave, saveBtn);
+        freshSave.addEventListener("click", () => {
+            const val = document.getElementById("playerDedicatedKeyInput").value.trim();
+            if (!val) return showToast("Bạn chưa dán API Key!");
+            if (!val.startsWith("AIza") && !val.startsWith("AQ.")) {
+                return showToast("Key Google AI Studio phải bắt đầu bằng 'AQ.' hoặc 'AIza...' nha!");
+            }
+            setGoogleAiKey(val);
+            document.getElementById("playerKeyModal").classList.remove("open");
+            showToast("✅ Đã lưu Key Google AI! Giờ bấm Gửi để trò chuyện nha ✨");
+        });
+    }
+
+    if (typeof syncKeyButtonsUI === "function") syncKeyButtonsUI();
+})();
+</script> 
 </body>
 </html>
