@@ -3642,5 +3642,97 @@ pullGardenFromCloud(true);
     })();
 })();
 </script>  
+   <script>
+/* === ĐỔI ICON QUÁN QUÀ & NHIỆM VỤ + TỰ TÁCH NỀN TRẮNG === */
+(function replaceShopAndQuestIcon() {
+    let iconSrc = "https://i.postimg.cc/gJWGsr0x/5f4de5ef4d574fc1aa8c9afc10b6f95e.jpg";
+    const openBtn = document.getElementById("openShopHubBtn");
+    const obs = new MutationObserver(() => applyShopIcon());
+
+    function applyShopIcon() {
+        obs.disconnect();
+        if (openBtn) {
+            if (openBtn.innerHTML.includes("🛍")) {
+                openBtn.innerHTML = openBtn.innerHTML.replace(/🛍\s*/g, "");
+            }
+            let img = openBtn.querySelector(".js-shop-custom-ico");
+            if (!img) {
+                img = document.createElement("img");
+                img.className = "pill-icon-img js-shop-custom-ico";
+                img.alt = "";
+                openBtn.insertBefore(img, openBtn.firstChild);
+            }
+            img.src = iconSrc;
+            obs.observe(openBtn, { childList: true, subtree: true });
+        }
+
+        const shopTitle = document.querySelector("#shopScreen .hub-brand-title");
+        if (shopTitle) {
+            let img2 = shopTitle.querySelector(".js-shop-custom-ico");
+            if (!img2) {
+                shopTitle.textContent = shopTitle.textContent.replace(/🎁/g, "").trim() + " ";
+                img2 = document.createElement("img");
+                img2.className = "nav-pill-icon js-shop-custom-ico";
+                img2.alt = "";
+                shopTitle.appendChild(img2);
+            }
+            img2.src = iconSrc;
+        }
+
+        const bagBtn = document.getElementById("bagGoShopBtn");
+        if (bagBtn) {
+            if (bagBtn.innerHTML.includes("🛍")) {
+                bagBtn.innerHTML = bagBtn.innerHTML.replace(/🛍\s*/g, "");
+            }
+            let img3 = bagBtn.querySelector(".js-shop-custom-ico");
+            if (!img3) {
+                img3 = document.createElement("img");
+                img3.className = "nav-pill-icon js-shop-custom-ico";
+                img3.style.marginRight = "4px";
+                img3.alt = "";
+                bagBtn.insertBefore(img3, bagBtn.firstChild);
+            }
+            img3.src = iconSrc;
+        }
+    }
+
+    applyShopIcon();
+
+    /* Tự tách nền trắng của ảnh icon */
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = function() {
+        try {
+            const W = probe.width, H = probe.height, cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d"); ctx.drawImage(probe, 0, 0);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isW = i => {
+                const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
+                return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
+                if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
+            }
+            ctx.putImageData(id, 0, 0);
+            iconSrc = cv.toDataURL("image/png");
+            applyShopIcon();
+        } catch {}
+    };
+    probe.src = iconSrc;
+})();
+</script> 
 </body>
 </html>
