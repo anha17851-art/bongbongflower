@@ -5552,9 +5552,9 @@ pullGardenFromCloud(true);
     });
 })();
 </script>   
-   <script>
-/* === HỖ TRỢ KEY GOOGLE AI MỚI (AQ. & AIza) + CẬP NHẬT HƯỚNG DẪN === */
-(function enableAqKeysAndUpdateGuide() {
+  <script>
+/* === HỖ TRỢ KEY AQ. & AIza + HƯỚNG DẪN RESET/ĐỔI GMAIL + TEST KEY + TỰ FALLBACK MODEL === */
+(function enableAqKeysAndUpdateGuideV2() {
     const _origStartsWith = String.prototype.startsWith;
     String.prototype.startsWith = function(search, pos) {
         if (search === "AIza" && pos === undefined && this.length > 20 && _origStartsWith.call(this, "AQ.")) {
@@ -5573,7 +5573,10 @@ pullGardenFromCloud(true);
                 <li>Bấm <b>Create API key</b> &rarr; ở mục <i>Choose an imported project</i> bấm chọn <b>Default Gemini Project</b> (hoặc <i>+ Create project</i>) rồi bấm nút <b>Create key</b> ở góc dưới.</li>
                 <li>Khi hiện bảng <i>API key details</i>, bấm biểu tượng <b>Copy (2 ô vuông)</b> ngay bên phải dòng mã Key (dạng <code>AQ....</code> hoặc <code>AIza...</code>) rồi quay lại dán vào ô bên dưới.</li>
             </ol>
-            <div style="margin-top:6px;opacity:0.85;font-size:11.8px;">⚠️ Gói Free giới hạn lượt gọi mỗi phút. Nếu gặp lỗi 429 hãy đợi ~1 phút rồi bấm gửi lại nhé.</div>
+            <div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,215,240,0.28);font-size:11.8px;line-height:1.5;opacity:0.92;">
+                🔄 <b>Reset lượt mỗi ngày:</b> Key miễn phí sẽ tự làm mới lượt vào ngày hôm sau (khoảng 14h–15h chiều giờ VN).<br>
+                💡 <b>Hết lượt chat tiếp không mất truyện:</b> Nếu lỗi 429 hết lượt trong ngày, bạn cứ đăng nhập <b>Gmail khác</b> lấy Key mới dán đè vào đây — toàn bộ lịch sử chat, ký ức & hồ sơ vẫn giữ nguyên 100%!
+            </div>
         `;
     }
 
@@ -5598,10 +5601,105 @@ pullGardenFromCloud(true);
             document.getElementById("playerKeyModal").classList.remove("open");
             showToast("✅ Đã lưu Key Google AI! Giờ bấm Gửi để trò chuyện nha ✨");
         });
+
+        if (!document.getElementById("testPlayerKeyBtn")) {
+            const testBtn = document.createElement("button");
+            testBtn.type = "button";
+            testBtn.id = "testPlayerKeyBtn";
+            testBtn.className = "btn sm secondary";
+            testBtn.textContent = "🧪 Kiểm tra Key";
+            freshSave.parentNode.insertBefore(testBtn, freshSave.nextSibling);
+            testBtn.addEventListener("click", async () => {
+                const val = (document.getElementById("playerDedicatedKeyInput").value || getGoogleAiKey() || "").trim();
+                if (!val) return showToast("Hãy dán Key vào ô trước nhé!");
+                testBtn.disabled = true;
+                testBtn.textContent = "⏳ Đang kiểm tra...";
+                try {
+                    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(val)}`);
+                    const d = await r.json().catch(() => ({}));
+                    if (r.ok) showToast("✅ Key hợp lệ & hoạt động tốt! ✨");
+                    else showToast(`❌ Key lỗi (${r.status}): ${d?.error?.message || "Không hợp lệ"}`);
+                } catch {
+                    showToast("❌ Lỗi kết nối mạng khi kiểm tra Key!");
+                } finally {
+                    testBtn.disabled = false;
+                    testBtn.textContent = "🧪 Kiểm tra Key";
+                }
+            });
+        }
     }
+
+    /* Nâng cấp gọi Google AI: dùng ?key= ổn định + tự thử model Free dự phòng nếu 404/429 */
+    callGeminiDirect = async function(model, payload) {
+        const apiKey = getGoogleAiKey();
+        if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) throw new Error("NO_GOOGLE_KEY");
+
+        const safePayload = {
+            ...payload,
+            safetySettings: payload.safetySettings || [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+            ]
+        };
+
+        const isPaid = ["gemini-4-neon", "gemini-4-carbon"].includes(model);
+        const tryList = isPaid
+            ? [model]
+            : [model, ...["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"].filter(m => m !== model)];
+
+        let lastErr = "Lỗi kết nối Google AI Studio.";
+        for (let i = 0; i < tryList.length; i++) {
+            const m = tryList[i];
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(safePayload)
+            });
+            const data = await resp.json().catch(() => ({}));
+
+            if (resp.ok && !data.error) {
+                if (safePayload.systemInstruction && data?.usageMetadata && activeRpChar) {
+                    const u = data.usageMetadata;
+                    const total = Number(u.totalTokenCount || ((u.promptTokenCount || 0) + (u.candidatesTokenCount || 0)));
+                    const subEl = document.getElementById("rpCharSub");
+                    if (total > 0 && subEl) {
+                        const icon = total >= 45000 ? "🔴" : (total >= 20000 ? "🟡" : "🟢");
+                        subEl.innerHTML = `${icon} <b>${total.toLocaleString("en-US")} tokens</b> • ${escapeHtml(currentUser.name)}`;
+                    }
+                }
+                const rawParts = data?.candidates?.[0]?.content?.parts || [];
+                const reply = rawParts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+                if (!reply) throw new Error("Google AI trả về câu trả lời rỗng (có thể do bị bộ lọc nội dung).");
+                return { reply, rawParts };
+            }
+
+            const gMsg = data?.error?.message || "";
+            if ((resp.status === 404 || resp.status === 429) && i < tryList.length - 1) {
+                lastErr = `${m}: ${gMsg || resp.status}`;
+                continue;
+            }
+            if (resp.status === 429) throw new Error(isPaid ? "Model Neon/Carbon cần Key trả phí (Paid Tier), hoặc đã quá lượt. Hãy đổi sang 4H / Flash!" : `Hết lượt miễn phí (${gMsg || "429"}). Đợi ~1 phút hoặc đổi sang Gmail khác lấy Key mới dán vào nhé!`);
+            if (resp.status === 400 || resp.status === 401 || resp.status === 403) throw new Error(`Key bị từ chối (${resp.status}): ${gMsg || "Kiểm tra lại Key Google AI!"}`);
+            throw new Error(gMsg || `Lỗi Google AI (${resp.status})`);
+        }
+        throw new Error(lastErr);
+    };
+
+    /* Nếu ô nhập trống nhưng tin cuối là của bạn chưa có AI trả lời -> bấm Gửi sẽ tự gửi tiếp luôn */
+    const _origSubmit = submitRpMessage;
+    submitRpMessage = async function(giftObj = null) {
+        if (!rpIsSending && activeRpChar && !giftObj && !rpTextarea.value.trim()) {
+            if (Array.isArray(rpHistory) && rpHistory.length > 0 && rpHistory[rpHistory.length - 1].role === "user") {
+                return await regenerateAiAfterIndex(rpHistory.length);
+            }
+        }
+        return await _origSubmit(giftObj);
+    };
 
     if (typeof syncKeyButtonsUI === "function") syncKeyButtonsUI();
 })();
-</script> 
+</script>
 </body>
 </html>
