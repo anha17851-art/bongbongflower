@@ -2766,5 +2766,32 @@ pullGardenFromCloud(true);
     if (activeRpChar) updateTokenUI();
 })();
 </script>
+   <script>
+/* === LỌC BỎ TIN LỖI ⚠ KHÔNG GỬI LÊN AI + MỞ BỘ LỌC TRUYỆN HƯ CẤU === */
+(function polishAiSafetyAndErrors() {
+    const _prevEngine = callAiEngine;
+    callAiEngine = async function(historyList) {
+        const cleanHist = (historyList || []).filter(
+            m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠"))
+        );
+        return await _prevEngine(cleanHist.length ? cleanHist : historyList);
+    };
+
+    const _prevDirect = callGeminiDirect;
+    callGeminiDirect = async function(model, payload) {
+        const safePayload = {
+            ...payload,
+            safetySettings: payload.safetySettings || [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+            ]
+        };
+        return await _prevDirect(model, safePayload);
+    };
+})();
+</script> 
+    
 </body>
 </html>
