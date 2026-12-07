@@ -2792,65 +2792,6 @@ pullGardenFromCloud(true);
     };
 })();
 </script> 
-    <script>
-/* === TRANG HỒ SƠ RIÊNG + TỰ TÁCH NỀN 35 KHUNG (TRẮNG/ĐEN/CARO) + GACHA 90/10 === */
-(function initPersonaPageAndFramesGacha() {
-    /* 🔴 BƯỚC QUAN TRỌNG: DÁN 7 LINK POSTIMG CỦA BẠN VÀO ĐÂY (theo đúng thứ tự 7 ảnh vừa gửi) */
-    const FRAME_URLS = {
-        anh1_trang_anh_dao: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg" // Trăng hoa anh đào hồng (nền trắng)
-        anh2_no_hong_ren:  "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg"// Nơ hồng ren trái tim (tự cắt dòng chữ đáy)
-        anh3_hoang_gia:     "https://i.postimg.cc/cJNJ9F9N/232a29b32d997ce9d210a321e39fec8e.jpg", // Hoàng gia ngọc trai bướm (nền đen)
-        anh4_vu_tru:        "https://i.postimg.cc/ZqF5162H/5e2c7976af10e5635302219853004ed3.jpg", // Vũ trụ phi hành gia (nền đen)
-        anh5_rong_tim:      "https://i.postimg.cc/G2LmrH1r/d3e5a2452d5cf245c6decac9087cdd8a.jpg", // Rồng tím ánh trăng (nền caro)
-        anh6_to_18_hong:    "https://i.postimg.cc/MT9KGqWD/0e16937c1d52248bf576ef5a8f6d829d.jpg", // Tờ 18 khung hồng pastel (3x6 nền trắng)
-        anh7_to_12_giap:    "https://i.postimg.cc/BbySxpPQ/e19c17f5f1ab52915ce544c405734b79.jpg"  // Tờ 12 khung con giáp (3x4 nền đen)
-    };
-
-    const COST_1 = 40, COST_5 = 180;
-
-    const css = document.createElement("style");
-    css.textContent = `
-        /* TRANG HỒ SƠ NGƯỜI CHƠI RIÊNG */
-        #personaScreen {
-            display:none; position:relative; overflow-x:hidden; flex-direction:column; align-items:center;
-            justify-content:flex-start; padding:0 0 92px; color:#f6eeff;
-            background:radial-gradient(circle at 20% 20%, #3d2a66 0%, #261b44 45%, #1d1536 100%);
-        }
-        #personaScreen.active { display:flex; }
-        body.hub-light #personaScreen {
-            background:linear-gradient(135deg, #bfe9ff 0%, #ead6ff 48%, #ffc8e4 100%) !important;
-            color:#6b3d64 !important;
-        }
-        .persona-shell { position:relative; z-index:2; width:min(780px, 94vw); margin-top:clamp(14px, 2.5vw, 24px); display:flex; flex-direction:column; gap:14px; }
-        .persona-card-box {
-            padding:20px 18px; border-radius:24px; background:rgba(46,36,78,0.84);
-            border:1.5px solid rgba(255,215,240,0.3); box-shadow:0 10px 28px rgba(10,4,24,0.32);
-        }
-        body.hub-light .persona-card-box { background:rgba(255,250,254,0.92); border-color:rgba(225,175,220,0.65); }
-        body.hub-light .persona-card-box .field-label { color:#8f3c74; }
-        body.hub-light .persona-card-box .modal-input,
-        body.hub-light .persona-card-box .modal-textarea {
-            background:#fff; color:#5e3257; border-color:#dfb2d8;
-        }
-        .persona-hero {
-            display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:center;
-            padding:14px; border-radius:20px; background:rgba(255,255,255,0.08);
-            border:1px solid rgba(255,215,240,0.24); margin-bottom:14px;
-        }
-        body.hub-light .persona-hero { background:rgba(255,235,248,0.65); border-color:#eac7e6; }
-
-        /* KHUNG HỒ SƠ USER TÁCH NỀN TRONG SUỐT */
-        .uframe-box {
-            position:relative; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;
-        }
-        .uframe-avt {
-            position:relative; z-index:1; width:64%; height:64%; border-radius:50%;
-            object-fit:cover; background:linear-gradient(135deg,#ffd8ee,#d6b6ff); display:block;
-        }
-        .uframe-ring {
-            position:absolute; inset:0; z-index:2; pointer-events:none;
-            background-repeat:no-repeat; filter:drop-shadow(0 2px 6px rgba(255,165,220,0.45));
-        }
 
         /* BỘ SƯU TẬP 35 KHUNG */
         .uframe-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(126px, 1fr)); gap:9px; margin-top:10px; }
@@ -3718,6 +3659,981 @@ pullGardenFromCloud(true);
                 const idx = y * W + x;
                 if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
             };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }   
+    })();
+})();
+</script>
+<script>
+/* === TRANG HỒ SƠ RIÊNG + TỰ TÁCH NỀN 35 KHUNG (TRẮNG/ĐEN/CARO) + GACHA 90/10 === */
+(function initPersonaPageAndFramesGacha() {
+    const FRAME_URLS = {
+        anh1_trang_anh_dao: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg", // Trăng hoa anh đào hồng (nền trắng)
+        anh2_no_hong_ren:   "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg", // Nơ hồng ren trái tim (tự cắt dòng chữ đáy)
+        anh3_hoang_gia:     "https://i.postimg.cc/cJNJ9F9N/232a29b32d997ce9d210a321e39fec8e.jpg", // Hoàng gia ngọc trai bướm (nền đen)
+        anh4_vu_tru:        "https://i.postimg.cc/ZqF5162H/5e2c7976af10e5635302219853004ed3.jpg", // Vũ trụ phi hành gia (nền đen)
+        anh5_rong_tim:      "https://i.postimg.cc/G2LmrH1r/d3e5a2452d5cf245c6decac9087cdd8a.jpg", // Rồng tím ánh trăng (nền caro)
+        anh6_to_18_hong:    "https://i.postimg.cc/MT9KGqWD/0e16937c1d52248bf576ef5a8f6d829d.jpg", // Tờ 18 khung hồng pastel (3x6 nền trắng)
+        anh7_to_12_giap:    "https://i.postimg.cc/BbySxpPQ/e19c17f5f1ab52915ce544c405734b79.jpg"  // Tờ 12 khung con giáp (3x4 nền đen)
+    };
+
+    const COST_1 = 40, COST_5 = 180;
+
+    const css = document.createElement("style");
+    css.textContent = `
+        /* TRANG HỒ SƠ NGƯỜI CHƠI RIÊNG */
+        #personaScreen {
+            display:none; position:relative; overflow-x:hidden; flex-direction:column; align-items:center;
+            justify-content:flex-start; padding:0 0 92px; color:#f6eeff;
+            background:radial-gradient(circle at 20% 20%, #3d2a66 0%, #261b44 45%, #1d1536 100%);
+        }
+        #personaScreen.active { display:flex; }
+        body.hub-light #personaScreen {
+            background:linear-gradient(135deg, #bfe9ff 0%, #ead6ff 48%, #ffc8e4 100%) !important;
+            color:#6b3d64 !important;
+        }
+        .persona-shell { position:relative; z-index:2; width:min(780px, 94vw); margin-top:clamp(14px, 2.5vw, 24px); display:flex; flex-direction:column; gap:14px; }
+        .persona-card-box {
+            padding:20px 18px; border-radius:24px; background:rgba(46,36,78,0.84);
+            border:1.5px solid rgba(255,215,240,0.3); box-shadow:0 10px 28px rgba(10,4,24,0.32);
+        }
+        body.hub-light .persona-card-box { background:rgba(255,250,254,0.92); border-color:rgba(225,175,220,0.65); }
+        body.hub-light .persona-card-box .field-label { color:#8f3c74; }
+        body.hub-light .persona-card-box .modal-input,
+        body.hub-light .persona-card-box .modal-textarea {
+            background:#fff; color:#5e3257; border-color:#dfb2d8;
+        }
+        .persona-hero {
+            display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:center;
+            padding:14px; border-radius:20px; background:rgba(255,255,255,0.08);
+            border:1px solid rgba(255,215,240,0.24); margin-bottom:14px;
+        }
+        body.hub-light .persona-hero { background:rgba(255,235,248,0.65); border-color:#eac7e6; }
+
+        /* KHUNG HỒ SƠ USER TÁCH NỀN TRONG SUỐT */
+        .uframe-box {
+            position:relative; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;
+        }
+        .uframe-avt {
+            position:relative; z-index:1; width:64%; height:64%; border-radius:50%;
+            object-fit:cover; background:linear-gradient(135deg,#ffd8ee,#d6b6ff); display:block;
+        }
+        .uframe-box.no-frame .uframe-avt {
+            width:88%; height:88%; border:2px solid rgba(255,224,242,0.85);
+        }
+        .uframe-ring {
+            position:absolute; inset:0; z-index:2; pointer-events:none;
+            background-repeat:no-repeat; filter:drop-shadow(0 2px 6px rgba(255,165,220,0.45));
+        }
+
+        /* BỘ SƯU TẬP 35 KHUNG */
+        .uframe-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(126px, 1fr)); gap:9px; margin-top:10px; }
+        .uframe-card {
+            padding:10px 8px; border-radius:16px; border:1.5px solid rgba(255,215,240,0.28);
+            background:rgba(255,255,255,0.07); text-align:center; cursor:pointer; font-family:inherit; color:inherit;
+            display:flex; flex-direction:column; align-items:center; gap:5px;
+        }
+        body.hub-light .uframe-card { background:rgba(255,255,255,0.85); border-color:#eac7e6; }
+        .uframe-card.locked { opacity:0.5; cursor:default; }
+        .uframe-card.equipped { border-color:#fde047; box-shadow:0 0 0 2px rgba(253,224,71,0.5); background:rgba(253,224,71,0.16); }
+        .uframe-rarity { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.14); }
+        body.hub-light .uframe-rarity { background:#fce7f3; color:#831843; }
+
+        /* BONG BÓNG USER TRONG PHÒNG CHAT KÈM KHUNG AVATAR */
+        .rp-user-head { display:flex; align-items:center; gap:7px; margin-bottom:5px; font-size:11.5px; font-weight:700; }
+
+        /* GACHA UI */
+        .gacha-rate-bar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; font-size:11.5px; font-weight:700; }
+        .gacha-rate-pill { padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,215,240,0.32); }
+        .gacha-rate-pill.rare { border-color:#fde047; color:#fef08a; background:rgba(253,224,71,0.14); }
+        body.hub-light .gacha-rate-pill.rare { color:#9a5b00; background:#fef3c7; border-color:#f59e0b; }
+        .gacha-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
+        .gacha-cell {
+            border-radius:16px; padding:9px 6px; min-height:80px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+            background:rgba(255,255,255,0.09); border:2px solid rgba(255,215,240,0.26); text-align:center; font-size:11px; font-weight:700;
+        }
+        .gacha-cell.is-rare-slot { border-color:rgba(253,224,71,0.55); background:rgba(253,224,71,0.1); }
+        body.hub-light .gacha-cell { background:rgba(255,255,255,0.88); border-color:#eac7e6; color:#6b3d64; }
+        body.hub-light .gacha-cell.is-rare-slot { background:#fffbeb; border-color:#fbbf24; }
+        .gacha-cell.active { border-color:#fde047 !important; background:linear-gradient(135deg, rgba(253,224,71,0.38), rgba(244,114,182,0.38)) !important; transform:scale(1.05); box-shadow:0 0 16px rgba(253,224,71,0.6); }
+        .gacha-cell-ico { font-size:23px; line-height:1.1; }
+        .gacha-cell-ico img { width:34px; height:34px; object-fit:contain; border-radius:8px; display:block; }
+        .gacha-spin-btn { border-radius:18px; border:2px solid #fff; cursor:pointer; font-family:inherit; background:linear-gradient(135deg, #ffd475, #f472b6, #a855f7); color:#fff; font-weight:700; font-size:13px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; box-shadow:0 6px 18px rgba(244,114,182,0.45); }
+        .gacha-spin-btn:disabled, .gacha-x5-btn:disabled { opacity:0.6; cursor:wait; }
+        .gacha-x5-btn { display:block; width:100%; padding:10px; border-radius:999px; border:1.5px solid #fde047; background:linear-gradient(135deg, rgba(168,85,247,0.75), rgba(236,72,153,0.75)); color:#fff; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; margin-bottom:10px; }
+        .gacha-result-box { padding:10px 12px; border-radius:14px; margin-bottom:10px; text-align:center; background:rgba(255,220,145,0.16); border:1px dashed rgba(255,220,145,0.55); font-size:12.8px; line-height:1.55; display:none; }
+    `;
+    document.head.appendChild(css);
+
+    /* === TỰ ĐỘNG TÁCH NỀN THÔNG MINH (TRẮNG / ĐEN / CARO + LƯỚI 3x6 & 3x4) === */
+    const cutCache = {};
+    const pendingJobs = {};
+    function isValidUrl(u) { return u && u.startsWith("http"); }
+
+    function processCutout(url, opts, cb) {
+        if (!isValidUrl(url)) return;
+        const cKey = url + "|" + opts.mode + "|" + (opts.cols || 1) + "x" + (opts.rows || 1);
+        if (cutCache[cKey]) return cb(cutCache[cKey]);
+        if (pendingJobs[cKey]) { pendingJobs[cKey].push(cb); return; }
+        pendingJobs[cKey] = [cb];
+
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const W = img.width;
+                const H = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
+                const cv = document.createElement("canvas");
+                cv.width = W; cv.height = H;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(img, 0, 0, W, H, 0, 0, W, H);
+                const imgData = ctx.getImageData(0, 0, W, H), d = imgData.data;
+                const visited = new Uint8Array(W * H), q = new Int32Array(W * H);
+
+                const isBg = (idx) => {
+                    const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2], a = d[p+3];
+                    if (a < 20) return true;
+                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                    const diff = mx - mn;
+                    if (opts.mode === "white") return mn > 220 && diff < 28;
+                    if (opts.mode === "black") return mx < 42 && diff < 26;
+                    if (opts.mode === "checker") return mn > 175 && diff < 18;
+                    return false;
+                };
+                const feather = (idx) => {
+                    const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
+                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+                    const diff = mx - mn;
+                    if (opts.mode === "white" && mn > 200 && diff < 34) d[p+3] = Math.max(0, Math.round((222 - mn) * 8));
+                    if (opts.mode === "black" && mx < 68 && diff < 32) d[p+3] = Math.max(0, Math.round((mx - 36) * 7));
+                };
+
+                const cols = opts.cols || 1, rows = opts.rows || 1;
+                for (let row = 0; row < rows; row++) {
+                    for (let col = 0; col < cols; col++) {
+                        const x0 = Math.floor(col * W / cols), x1 = Math.floor((col + 1) * W / cols);
+                        const y0 = Math.floor(row * H / rows), y1 = Math.floor((row + 1) * H / rows);
+                        let hd = 0, tl = 0;
+                        const push = (x, y) => {
+                            if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
+                            const idx = y * W + x; if (visited[idx]) return;
+                            if (isBg(idx)) { visited[idx] = 1; q[tl++] = idx; } else feather(idx);
+                        };
+                        for (let x = x0; x < x1; x++) { push(x, y0); push(x, y1 - 1); }
+                        for (let y = y0; y < y1; y++) { push(x0, y); push(x1 - 1, y); }
+                        const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+                        for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) push(cx + dx, cy + dy);
+                        while (hd < tl) {
+                            const c = q[hd++]; d[c * 4 + 3] = 0;
+                            const x = c % W, y = (c - x) / W;
+                            if (x > x0) push(x - 1, y); if (x + 1 < x1) push(x + 1, y);
+                            if (y > y0) push(x, y - 1); if (y + 1 < y1) push(x, y + 1);
+                        }
+                    }
+                }
+                ctx.putImageData(imgData, 0, 0);
+                const png = cv.toDataURL("image/png");
+                cutCache[cKey] = png;
+                pendingJobs[cKey].forEach(fn => fn(png));
+                delete pendingJobs[cKey];
+            } catch {
+                delete pendingJobs[cKey];
+            }
+        };
+        img.onerror = () => { delete pendingJobs[cKey]; };
+        img.src = url;
+    }
+
+    /* === XÂY DỰNG DANH SÁCH 35 KHUNG HỒ SƠ USER (TỔNG TỶ LỆ 10%) === */
+    const SHEETS = {
+        s1: { url: FRAME_URLS.anh1_trang_anh_dao, mode: "white",   cols: 1, rows: 1 },
+        s2: { url: FRAME_URLS.anh2_no_hong_ren,   mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
+        s3: { url: FRAME_URLS.anh3_hoang_gia,     mode: "black",   cols: 1, rows: 1 },
+        s4: { url: FRAME_URLS.anh4_vu_tru,        mode: "black",   cols: 1, rows: 1 },
+        s5: { url: FRAME_URLS.anh5_rong_tim,      mode: "checker", cols: 1, rows: 1 },
+        s6: { url: FRAME_URLS.anh6_to_18_hong,    mode: "white",   cols: 3, rows: 6 },
+        s7: { url: FRAME_URLS.anh7_to_12_giap,    mode: "black",   cols: 3, rows: 4 }
+    };
+
+    const USER_FRAMES = [
+        { id: "uf_s1", name: "Trăng Hoa Anh Đào",   rarity: "SIÊU HIẾM • 0.5%", ico: "🌸", sheet: "s1", cell: 0, weight: 0.5, slot: 7 },
+        { id: "uf_s2", name: "Nơ Ren Trái Tim",     rarity: "SIÊU HIẾM • 0.5%", ico: "🎀", sheet: "s2", cell: 0, weight: 0.5, slot: 7 },
+        { id: "uf_s3", name: "Hoàng Gia Ngọc Bướm", rarity: "SIÊU HIẾM • 0.4%", ico: "👑", sheet: "s3", cell: 0, weight: 0.4, slot: 7 },
+        { id: "uf_s4", name: "Vũ Trụ Phi Hành",     rarity: "SIÊU HIẾM • 0.3%", ico: "🪐", sheet: "s4", cell: 0, weight: 0.3, slot: 7 },
+        { id: "uf_s5", name: "Rồng Tím Ánh Trăng",  rarity: "SIÊU HIẾM • 0.3%", ico: "🐉", sheet: "s5", cell: 0, weight: 0.3, slot: 7 }
+    ];
+    for (let i = 0; i < 18; i++) {
+        USER_FRAMES.push({ id: `uf_p${i + 1}`, name: `Hồng Pastel #${i + 1}`, rarity: "Hiếm • 0.25%", ico: "🩷", sheet: "s6", cell: i, weight: 0.25, slot: 3 });
+    }
+    const ZODIAC_NAMES = ["Tý (Chuột)", "Sửu (Bò)", "Dần (Hổ)", "Mão (Thỏ)", "Thìn (Rồng)", "Tỵ (Rắn)", "Ngọ (Ngựa)", "Mùi (Cừu)", "Thân (Khỉ)", "Dậu (Gà)", "Tuất (Chó)", "Hợi (Heo)"];
+    for (let i = 0; i < 12; i++) {
+        USER_FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC_NAMES[i]}`, rarity: "Sử Thi • 0.29%", ico: "🐾", sheet: "s7", cell: i, weight: 3.5 / 12, slot: 3 });
+    }
+
+    /* 11 MÓN QUÀ TẶNG CHAR (TỔNG ĐÚNG 90%) */
+    const FOOD_PRIZES = [
+        { id: "f1",  name: "Pudding",      ico: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg", weight: 15, slot: 0 },
+        { id: "f2",  name: "Bánh ngọt",    ico: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg", weight: 13, slot: 1 },
+        { id: "f4",  name: "Trà",          ico: "https://i.postimg.cc/VdYXF1Jk/IMG-5504.jpg", weight: 12, slot: 1 },
+        { id: "f5",  name: "Kikats",       ico: "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg", weight: 12, slot: 2 },
+        { id: "f6",  name: "Pockys",       ico: "https://i.postimg.cc/HVpbtHrH/IMG-5506.jpg", weight: 10, slot: 2 },
+        { id: "f7",  name: "Mì",           ico: "https://i.postimg.cc/jLsyhKD0/IMG-5507.jpg", weight: 9,  slot: 4 },
+        { id: "f8",  name: "Nước dâu",     ico: "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg", weight: 7,  slot: 4 },
+        { id: "f10", name: "Trà mèo",      ico: "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg", weight: 5,  slot: 5 },
+        { id: "f3",  name: "Kẹo động",     ico: "https://i.postimg.cc/w76DkH17/IMG-5503.gif", weight: 3,  slot: 5 },
+        { id: "f11", name: "Mochi động",   ico: "https://i.postimg.cc/crsfcZr5/IMG-5511.gif", weight: 2,  slot: 6 },
+        { id: "f12", name: "Pudding động", ico: "https://i.postimg.cc/5j5wvj2c/IMG-5512.gif", weight: 2,  slot: 6 }
+    ];
+
+    const uFrameKey = () => `khuVuon_userFrames_${currentUser.username}`;
+    const uEquipKey = () => `khuVuon_equippedUFrame_${currentUser.username}`;
+    const uAvtKey = () => `khuVuon_userAvatar_${currentUser.username}`;
+    const getOwnedFrames = () => { try { return JSON.parse(localStorage.getItem(uFrameKey()) || "[]") || []; } catch { return []; } };
+    const getEquippedFrame = () => USER_FRAMES.find(f => f.id === (localStorage.getItem(uEquipKey()) || "")) || null;
+    const getUserAvt = () => (localStorage.getItem(uAvtKey()) || "").trim() || "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
+
+    function applyFrameToRingEl(ringEl, frameObj) {
+        if (!ringEl || !frameObj) return;
+        const sh = SHEETS[frameObj.sheet];
+        if (!sh || !isValidUrl(sh.url)) {
+            ringEl.style.backgroundImage = "none";
+            ringEl.style.border = "2.5px solid #f9a8d4";
+            ringEl.style.borderRadius = "50%";
+            return;
+        }
+        ringEl.style.border = "none";
+        ringEl.style.borderRadius = "0";
+        const cols = sh.cols || 1, rows = sh.rows || 1;
+        ringEl.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+        const col = frameObj.cell % cols, row = Math.floor(frameObj.cell / cols);
+        const px = cols > 1 ? (col * 100 / (cols - 1)) : 0;
+        const py = rows > 1 ? (row * 100 / (rows - 1)) : 0;
+        ringEl.style.backgroundPosition = `${px}% ${py}%`;
+        processCutout(sh.url, sh, png => { ringEl.style.backgroundImage = `url("${png}")`; });
+    }
+
+    function buildUserFramedAvatar(frameObj, sizePx = 76) {
+        const box = document.createElement("div");
+        box.className = "uframe-box" + (frameObj ? "" : " no-frame");
+        box.style.width = sizePx + "px";
+        box.style.height = sizePx + "px";
+        const avt = document.createElement("img");
+        avt.className = "uframe-avt"; avt.src = getUserAvt(); avt.alt = "";
+        box.appendChild(avt);
+        if (frameObj) {
+            const ring = document.createElement("div");
+            ring.className = "uframe-ring";
+            box.appendChild(ring);
+            applyFrameToRingEl(ring, frameObj);
+        }
+        return box;
+    }
+
+    /* === TẠO TRANG WEB RIÊNG CHO HỒ SƠ NGƯỜI CHƠI (#personaScreen) === */
+    let pScreen = document.getElementById("personaScreen");
+    if (!pScreen) {
+        pScreen = document.createElement("section");
+        pScreen.className = "screen";
+        pScreen.id = "personaScreen";
+        pScreen.innerHTML = `
+            <div class="hub-starfall" aria-hidden="true"></div>
+            <header class="hub-navbar">
+                <div class="hub-navbar-inner">
+                    <div class="hub-brand">
+                        <button type="button" class="rp-back-btn" id="psBackBtn">← Quay lại</button>
+                        <span class="hub-brand-title">Hồ Sơ Người Chơi ✨</span>
+                    </div>
+                    <div class="nav-actions">
+                        <button type="button" class="nav-pill-btn" id="psGoGachaBtn">🎰 Săn Khung Gacha</button>
+                        <button type="button" class="nav-circle-btn" id="psThemeBtn" title="Đổi Sáng / Tối">
+                            <img class="nav-circle-img" src="https://i.postimg.cc/2VYZ8Tz6/IMG-5482.jpg" alt="Sáng/Tối">
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <div class="persona-shell">
+                <div class="persona-card-box">
+                    <div class="persona-hero">
+                        <div id="psHeroAvatarSlot"></div>
+                        <div style="min-width:180px;flex:1;text-align:left;">
+                            <div style="font-size:18px;font-weight:700;" id="psHeroName">Khách</div>
+                            <div style="font-size:12.5px;opacity:0.86;margin-top:3px;" id="psHeroFrameInfo">Chưa trang bị khung</div>
+                            <div style="font-size:11.5px;opacity:0.75;margin-top:4px;" id="psHeroAccount"></div>
+                        </div>
+                    </div>
+                    <div class="field-label">Ảnh đại diện của bạn:</div>
+                    <input type="url" id="psAvatarInput" class="modal-input" placeholder="Dán link ảnh https://... (để trống dùng ảnh mặc định)">
+                    <div class="field-label">Tên nhân vật của bạn:</div>
+                    <input type="text" id="psNameInput" class="modal-input" placeholder="Ví dụ: Tiểu Bạch, Lâm Hiên...">
+                    <div class="field-label">Giới tính & Cách xưng hô:</div>
+                    <input type="text" id="psGenderInput" class="modal-input" placeholder="Ví dụ: Nữ (xưng em/ta - gọi chàng/ngươi)...">
+                    <div class="field-label">Ngoại hình, thân phận & tính cách:</div>
+                    <textarea id="psBioInput" class="modal-textarea" rows="4" placeholder="Ví dụ: Tiểu thư phủ Thừa tướng, tính tình tinh nghịch..."></textarea>
+                    <div class="actions"><button type="button" class="btn sm" id="psSaveBtn">Lưu Hồ Sơ ✦</button></div>
+                </div>
+
+                <div class="persona-card-box">
+                    <h3 style="text-align:center;font-size:17px;margin-bottom:4px;">🖼️ Bộ Sưu Tập Khung Hồ Sơ (35 Khung)</h3>
+                    <p class="subnote" style="text-align:center;font-size:12.5px;opacity:0.85;">Mua hoặc quay Gacha (tỷ lệ 10%) để mở khóa — bấm vào khung đã có để trang bị ngay!</p>
+                    <div class="uframe-grid" id="psFramesGrid"></div>
+                </div>
+            </div>
+        `;
+        const shopEl = document.getElementById("shopScreen");
+        if (shopEl && shopEl.parentNode) shopEl.parentNode.insertBefore(pScreen, shopEl.nextSibling);
+        else document.body.appendChild(pScreen);
+    }
+
+    let returnFromPersona = "charHub";
+    function renderPersonaHero() {
+        const eq = getEquippedFrame();
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const slot = document.getElementById("psHeroAvatarSlot");
+        if (!slot) return;
+        slot.innerHTML = "";
+        slot.appendChild(buildUserFramedAvatar(eq, 96));
+        document.getElementById("psHeroName").textContent = p.name || currentUser.name;
+        document.getElementById("psHeroFrameInfo").textContent = eq ? `${eq.ico} Đang đeo: ${eq.name} (${eq.rarity})` : "Chưa đeo khung — Mua hoặc quay 🎰 Gacha để săn nhé!";
+        document.getElementById("psHeroAccount").textContent = `Tài khoản: @${currentUser.username}`;
+    }
+    window._refreshPersonaHero = renderPersonaHero;
+
+    function renderFramesGrid(containerId) {
+        const box = document.getElementById(containerId); if (!box) return;
+        const owned = getOwnedFrames(), eq = getEquippedFrame();
+        box.innerHTML = "";
+        USER_FRAMES.forEach(f => {
+            const has = owned.includes(f.id) || currentUser.isAdmin;
+            const isEq = eq && eq.id === f.id;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = `uframe-card ${has ? "" : "locked"} ${isEq ? "equipped" : ""}`;
+            card.appendChild(buildUserFramedAvatar(f, 58));
+            const title = document.createElement("div");
+            title.style.fontSize = "11.5px"; title.style.fontWeight = "700";
+            title.textContent = `${f.ico} ${f.name}`;
+            const badge = document.createElement("span");
+            badge.className = "uframe-rarity";
+            badge.textContent = isEq ? "✅ Đang đeo" : (has ? f.rarity : "🔒 " + f.rarity);
+            card.appendChild(title); card.appendChild(badge);
+            card.addEventListener("click", () => {
+                if (!has) return showToast(`Khung "${f.name}" (${f.rarity}) chưa mở khóa — vào Quán Quà để mua hoặc quay Gacha nhé!`);
+                if (isEq) { localStorage.removeItem(uEquipKey()); showToast("Đã tháo khung hồ sơ!"); }
+                else { localStorage.setItem(uEquipKey(), f.id); showToast(`${f.ico} Đã trang bị: ${f.name}!`); }
+                window._syncAllFrameViews();
+            });
+            box.appendChild(card);
+        });
+    }
+
+    function openPersonaPage(fromScreen) {
+        if (typeof window._bumpExploreQuest === "function") window._bumpExploreQuest();
+        if (fromScreen) returnFromPersona = fromScreen;
+        else returnFromPersona = document.getElementById("playRoom")?.classList.contains("active") ? "playRoom" : "charHub";
+
+        document.getElementById("psBackBtn").textContent = returnFromPersona === "playRoom" ? "← Quay lại Phòng Chat" : "← Quay lại Khu Vườn";
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const savedAvt = (localStorage.getItem(uAvtKey()) || "").trim();
+        const psAvtInput = document.getElementById("psAvatarInput");
+        if (savedAvt.startsWith("data:image")) {
+            psAvtInput.value = "";
+            psAvtInput.placeholder = "✅ Đang dùng ảnh từ máy (hoặc dán link mới vào đây)";
+        } else {
+            psAvtInput.value = savedAvt;
+        }
+        document.getElementById("psNameInput").value = p.name || "";
+        document.getElementById("psGenderInput").value = p.gender || "";
+        document.getElementById("psBioInput").value = p.bio || "";
+        renderPersonaHero();
+        renderFramesGrid("psFramesGrid");
+        showScreen("personaScreen");
+        try { history.replaceState(null, "", "#persona"); } catch {}
+    }
+
+    document.getElementById("psBackBtn").addEventListener("click", () => {
+        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+        showScreen(returnFromPersona);
+    });
+    document.getElementById("psThemeBtn").addEventListener("click", toggleHubTheme);
+
+    document.getElementById("psGoGachaBtn").addEventListener("click", () => {
+        const buyPanel = document.getElementById("shopPanelBuy");
+        const gachaBtn = document.querySelector('#shopTabRow .coin-tab-btn[data-stab="gacha"]');
+        document.getElementById("openShopHubBtn")?.click();
+        gachaBtn?.click();
+        if (buyPanel && gachaBtn) {
+            const mo = new MutationObserver(() => {
+                if (buyPanel.style.display !== "none") {
+                    mo.disconnect();
+                    gachaBtn.click();
+                }
+            });
+            mo.observe(buyPanel, { attributes: true, attributeFilter: ["style"] });
+            setTimeout(() => mo.disconnect(), 3000);
+        }
+    });
+
+    document.getElementById("psSaveBtn").addEventListener("click", () => {
+        const avt = document.getElementById("psAvatarInput").value.trim();
+        const curSaved = (localStorage.getItem(uAvtKey()) || "").trim();
+        if (avt) localStorage.setItem(uAvtKey(), avt);
+        else if (!curSaved.startsWith("data:image")) localStorage.removeItem(uAvtKey());
+        if (typeof savePersona === "function") {
+            savePersona({
+                name: document.getElementById("psNameInput").value.trim(),
+                gender: document.getElementById("psGenderInput").value.trim(),
+                bio: document.getElementById("psBioInput").value.trim()
+            });
+        }
+        window._syncAllFrameViews();
+        showToast("Đã lưu Hồ Sơ Người Chơi! ♡");
+    });
+
+    /* GHI ĐÈ NÚT HỒ SƠ Ở TRANG CHỦ & MENU PHÒNG CHAT */
+    openPersonaModal = () => openPersonaPage();
+    const hubPBtn = document.getElementById("openPersonaHubBtn");
+    if (hubPBtn) {
+        const cl = hubPBtn.cloneNode(true);
+        hubPBtn.parentNode.replaceChild(cl, hubPBtn);
+        cl.addEventListener("click", () => openPersonaPage("charHub"));
+    }
+    const menuPBtn = document.getElementById("menuPersonaTile");
+    if (menuPBtn) {
+        const clMenu = menuPBtn.cloneNode(true);
+        menuPBtn.parentNode.replaceChild(clMenu, menuPBtn);
+        clMenu.addEventListener("click", () => {
+            document.getElementById("rpControlModal")?.classList.remove("open");
+            openPersonaPage("playRoom");
+        });
+    }
+
+    /* HIỂN THỊ KHUNG USER Ở BONG BÓNG CHAT USER & TÊN TRÊN MENU */
+    function syncUserFrameBadges() {
+        const eq = getEquippedFrame();
+        const authBtn = document.getElementById("userAuthBtn");
+        if (authBtn && currentUser.username !== "guest") {
+            const base = `👤 ${currentUser.name} (${currentUser.isAdmin ? "Admin" : "Thành viên"})`;
+            authBtn.textContent = eq ? `${eq.ico} ${base}` : base;
+        }
+        if (typeof renderRpMessages === "function" && activeRpChar) renderRpMessages();
+    }
+
+    window._syncAllFrameViews = function() {
+        renderPersonaHero();
+        renderFramesGrid("psFramesGrid");
+        renderFramesGrid("uframeCollection");
+        if (typeof window._renderBuyFrames === "function") window._renderBuyFrames();
+        syncUserFrameBadges();
+    };
+
+    const _ufRender = renderRpMessages;
+    renderRpMessages = function() {
+        _ufRender();
+        const eq = getEquippedFrame();
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const uName = p.name || currentUser.name;
+        rpMessagesEl.querySelectorAll(".rp-bubble.user").forEach(b => {
+            if (!b.querySelector(".rp-user-head")) {
+                const head = document.createElement("div");
+                head.className = "rp-user-head";
+                if (eq) head.appendChild(buildUserFramedAvatar(eq, 34));
+                const lb = document.createElement("span");
+                lb.textContent = eq ? `${uName} • ${eq.name}` : uName;
+                head.appendChild(lb);
+                b.insertBefore(head, b.firstChild);
+            }
+        });
+    };
+
+    /* === GACHA TAB TRONG QUÁN QUÀ (90% QUÀ CHAR / 10% KHUNG USER) === */
+    const VISUAL_SLOTS = [
+        { label: "Pudding",         ico: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg", rare: false },
+        { label: "Bánh & Trà",      ico: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg", rare: false },
+        { label: "Bánh Kẹo",        ico: "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg", rare: false },
+        { label: "Khung Hiếm (8%)",  ico: "🐾", rare: true },
+        { label: "Mì & Nước Dâu",   ico: "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg", rare: false },
+        { label: "Trà Mèo & Kẹo",   ico: "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg", rare: false },
+        { label: "Quà Động Hiếm",   ico: "https://i.postimg.cc/crsfcZr5/IMG-5511.gif", rare: false },
+        { label: "Khung SSR (2%)",  ico: "👑", rare: true }
+    ];
+    const RING_TO_GRID = [0, 1, 2, 5, 8, 7, 6, 3];
+
+    const tabRow = document.getElementById("shopTabRow");
+    const glassCard = document.querySelector("#shopScreen .shop-glass-card");
+    if (tabRow && glassCard && !document.getElementById("shopPanelGacha")) {
+        const gBtn = document.createElement("button");
+        gBtn.type = "button"; gBtn.className = "coin-tab-btn"; gBtn.dataset.stab = "gacha";
+        gBtn.textContent = `🎰 Gacha (${COST_1} Xu)`;
+        const adm = document.getElementById("shopAdminTabBtn");
+        if (adm) tabRow.insertBefore(gBtn, adm); else tabRow.appendChild(gBtn);
+
+        const panel = document.createElement("div");
+        panel.id = "shopPanelGacha"; panel.style.display = "none";
+        panel.innerHTML = `
+            <div class="gacha-rate-bar">
+                <span class="gacha-rate-pill">🎁 Quà tặng Char: <b>90%</b></span>
+                <span class="gacha-rate-pill rare">👑 Khung Hồ Sơ User: <b>10% (Siêu hiếm)</b></span>
+            </div>
+            <div class="gacha-result-box" id="gachaResultBox"></div>
+            <div class="gacha-grid" id="gachaGrid"></div>
+            <button type="button" class="gacha-x5-btn" id="gachaSpin5Btn">✨ QUAY x5 LẦN (${COST_5} Xu — Tiết kiệm 20 Xu) ✨</button>
+            <div style="margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);text-align:center;">
+                <div style="font-size:13px;font-weight:700;">🖼️ Bộ sưu tập Khung (bấm khung đã mở để trang bị):</div>
+                <div class="uframe-grid" id="uframeCollection"></div>
+            </div>
+        `;
+        glassCard.appendChild(panel);
+
+        const gridEl = document.getElementById("gachaGrid");
+        const cellEls = new Array(9);
+        for (let g = 0; g < 9; g++) {
+            if (g === 4) {
+                const b = document.createElement("button");
+                b.type = "button"; b.className = "gacha-spin-btn"; b.id = "gachaSpinBtn";
+                b.innerHTML = `<span style="font-size:20px;">🎰</span><span>QUAY x1</span><small style="font-size:10.5px;">${COST_1} Xu</small>`;
+                gridEl.appendChild(b); cellEls[4] = b;
+            } else {
+                const vs = VISUAL_SLOTS[RING_TO_GRID.indexOf(g)];
+                const c = document.createElement("div");
+                c.className = "gacha-cell" + (vs.rare ? " is-rare-slot" : "");
+                c.innerHTML = `<div class="gacha-cell-ico">${vs.ico.startsWith("http") ? `<img src="${vs.ico}" alt="">` : vs.ico}</div><div>${escapeHtml(vs.label)}</div>`;
+                gridEl.appendChild(c); cellEls[g] = c;
+            }
+        }
+
+        const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+        async function ecoWrite(path, obj) {
+            const base = typeof getCloudUrl === "function" ? getCloudUrl() : ""; if (!base) return;
+            try { await fetch(`${base}/khuVuonEconomy/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); } catch {}
+        }
+        function refreshCoins(val) {
+            const txt = currentUser.isAdmin ? "∞ Vô hạn Xu (Admin)" : `${val} Xu`;
+            const b = document.getElementById("openShopHubBtn"); if (b) b.innerHTML = `<span>🛍 Quán Quà & Nhiệm Vụ (<strong>${txt}</strong>) ✨</span>`;
+            const sb = document.getElementById("shopScreenBal"); if (sb) sb.textContent = `🪙 Số dư: ${txt}`;
+            const bb = document.getElementById("bagCoinBal"); if (bb) bb.textContent = `🪙 Số dư: ${txt}`;
+        }
+        function rollOne() {
+            if (Math.random() * 100 < 90) {
+                let x = Math.random() * 90;
+                for (const f of FOOD_PRIZES) { x -= f.weight; if (x <= 0) return { kind: "food", item: f }; }
+                return { kind: "food", item: FOOD_PRIZES[0] };
+            } else {
+                let x = Math.random() * 10;
+                for (const uf of USER_FRAMES) { x -= uf.weight; if (x <= 0) return { kind: "frame", item: uf }; }
+                return { kind: "frame", item: USER_FRAMES[0] };
+            }
+        }
+
+        let spinning = false;
+        function runGacha(times) {
+            if (spinning) return;
+            const cost = times === 5 ? COST_5 : COST_1;
+            const cKey = `khuVuon_coins_${currentUser.username}`, bKey = `khuVuon_bag_${currentUser.username}`;
+            let cur = currentUser.isAdmin ? Infinity : Math.max(0, Number(localStorage.getItem(cKey) ?? 20) || 0);
+            if (!currentUser.isAdmin && cur < cost) return showToast(`Cần ${cost} Xu (bạn có ${cur} Xu). Qua tab 🎯 Nhiệm Vụ nhận Xu nhé!`);
+            if (!currentUser.isAdmin) { cur -= cost; localStorage.setItem(cKey, String(cur)); refreshCoins(cur); }
+
+            const res = []; for (let i = 0; i < times; i++) res.push(rollOne());
+            const targetSlot = res[res.length - 1].item.slot;
+            document.getElementById("gachaResultBox").style.display = "none";
+            spinning = true;
+            document.getElementById("gachaSpinBtn").disabled = true;
+            document.getElementById("gachaSpin5Btn").disabled = true;
+
+            const total = (times === 5 ? 16 : 24) + targetSlot;
+            let step = 0;
+            function tick() {
+                RING_TO_GRID.forEach(g => cellEls[g].classList.remove("active"));
+                cellEls[RING_TO_GRID[step % 8]].classList.add("active");
+                if (step < total) { step++; const p = step / total; setTimeout(tick, 45 + Math.round(p * p * 180)); }
+                else finishGacha(res, cKey, bKey, cur);
+            }
+            tick();
+        }
+
+        async function finishGacha(res, cKey, bKey, cur) {
+            let bag = {}; try { bag = JSON.parse(localStorage.getItem(bKey) || "{}") || {}; } catch {}
+            let owned = getOwnedFrames(), finalCoins = cur;
+            const lines = [];
+            res.forEach(r => {
+                if (r.kind === "food") {
+                    bag[r.item.id] = (bag[r.item.id] || 0) + 1;
+                    lines.push(`🎁 Quà: <b>${r.item.name}</b>`);
+                } else {
+                    const f = r.item;
+                    if (!owned.includes(f.id)) { owned.push(f.id); lines.push(`${f.ico} <b>TRÚNG KHUNG SIÊU HIẾM: ${f.name}</b>!`); }
+                    else { if (!currentUser.isAdmin) finalCoins += 25; lines.push(`${f.ico} Trùng ${f.name} → Hoàn <b>+25 Xu</b>`); }
+                }
+            });
+            localStorage.setItem(bKey, JSON.stringify(bag));
+            localStorage.setItem(uFrameKey(), JSON.stringify(owned));
+            if (!currentUser.isAdmin) localStorage.setItem(cKey, String(finalCoins));
+            if (!currentUser.isAdmin && currentUser.username !== "guest") {
+                await Promise.all([
+                    ecoWrite(`bags/${safeKey(currentUser.username)}`, bag),
+                    ecoWrite(`userFrames/${safeKey(currentUser.username)}`, owned),
+                    ecoWrite(`wallets/${safeKey(currentUser.username)}`, { username: currentUser.username, name: currentUser.name, coins: finalCoins, updatedAt: Date.now() })
+                ]);
+            }
+            refreshCoins(finalCoins);
+            window._syncAllFrameViews();
+            const rb = document.getElementById("gachaResultBox");
+            rb.innerHTML = lines.join("<br>"); rb.style.display = "block";
+            showToast(res.some(r => r.kind === "frame") ? "👑 CHÚC MỪNG! Trúng Khung Hồ Sơ hiếm!" : "🎁 Đã nhận quà vào Túi Quà!");
+            spinning = false;
+            document.getElementById("gachaSpinBtn").disabled = false;
+            document.getElementById("gachaSpin5Btn").disabled = false;
+        }
+
+        document.getElementById("gachaSpinBtn").addEventListener("click", () => runGacha(1));
+        document.getElementById("gachaSpin5Btn").addEventListener("click", () => runGacha(5));
+        tabRow.addEventListener("click", e => {
+            const btn = e.target.closest(".coin-tab-btn"); if (!btn) return;
+            if (btn.dataset.stab === "gacha") {
+                ["shopPanelBuy", "shopPanelQuests", "shopPanelRedeem", "shopPanelAdmin", "shopPanelFrames"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+                tabRow.querySelectorAll(".coin-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+                panel.style.display = "block"; renderFramesGrid("uframeCollection");
+            } else { panel.style.display = "none"; gBtn.classList.remove("active"); }
+        });
+        document.getElementById("openShopHubBtn")?.addEventListener("click", () => { panel.style.display = "none"; gBtn.classList.remove("active"); });
+        document.getElementById("bagGoShopBtn")?.addEventListener("click", () => { panel.style.display = "none"; gBtn.classList.remove("active"); });
+    }
+
+    const _ufAuth = updateAuthUI;
+    updateAuthUI = function() { _ufAuth(); syncUserFrameBadges(); };
+    syncUserFrameBadges();
+    if (location.hash === "#persona") openPersonaPage("charHub");
+})();
+</script>
+<script>
+/* === CHỈ THÊM TAB MUA KHUNG (ADMIN TỰ SET GIÁ XU + ĐỒNG BỘ CLOUD) === */
+(function initBuyFramesAddon() {
+    const tabRow = document.getElementById("shopTabRow");
+    const glassCard = document.querySelector("#shopScreen .shop-glass-card");
+    if (!tabRow || !glassCard || document.getElementById("shopPanelFrames")) return;
+
+    const css = document.createElement("style");
+    css.textContent = `
+        .uframe-price-tag { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(255,215,120,0.22); color:#ffe79e; border:1px solid rgba(255,215,120,0.42); }
+        body.hub-light .uframe-price-tag { background:#fff0c7; color:#8c5412; border-color:#e4be6d; }
+        .uframe-edit-btn {
+            position:absolute; top:5px; right:5px; width:24px; height:24px; border-radius:50%;
+            border:1px solid #96cbff; background:rgba(45,65,115,0.92); color:#d6ecff; font-size:11px;
+            cursor:pointer; display:none; align-items:center; justify-content:center; z-index:4;
+        }
+        body.is-admin .uframe-edit-btn { display:inline-flex; }
+        .admin-batch-bar {
+            display:none; flex-wrap:wrap; gap:6px; justify-content:center; padding:10px; margin-bottom:10px;
+            border-radius:14px; background:rgba(84,182,137,0.18); border:1px dashed rgba(163,247,203,0.5);
+        }
+        body.is-admin .admin-batch-bar { display:flex; }
+        .uframe-card { position:relative; }
+    `;
+    document.head.appendChild(css);
+
+    function extractFrameUrl(key) {
+        const allCode = Array.from(document.scripts).map(s => s.textContent || "").join("\n");
+        const m = allCode.match(new RegExp(key + '\\s*:\\s*["\'](https?:[^"\']+)["\']'));
+        return m ? m[1] : "";
+    }
+
+    const SHEETS = {
+        s1: { url: extractFrameUrl("anh1_trang_anh_dao"), mode: "white",   cols: 1, rows: 1 },
+        s2: { url: extractFrameUrl("anh2_no_hong_ren"),   mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
+        s3: { url: extractFrameUrl("anh3_hoang_gia"),     mode: "black",   cols: 1, rows: 1 },
+        s4: { url: extractFrameUrl("anh4_vu_tru"),        mode: "black",   cols: 1, rows: 1 },
+        s5: { url: extractFrameUrl("anh5_rong_tim"),      mode: "checker", cols: 1, rows: 1 },
+        s6: { url: extractFrameUrl("anh6_to_18_hong"),    mode: "white",   cols: 3, rows: 6 },
+        s7: { url: extractFrameUrl("anh7_to_12_giap"),    mode: "black",   cols: 3, rows: 4 }
+    };
+
+    const FRAMES = [
+        { id: "uf_s1", name: "Trăng Hoa Anh Đào",   ico: "🌸", group: "ssr", sheet: "s1", cell: 0, defPrice: 600 },
+        { id: "uf_s2", name: "Nơ Ren Trái Tim",     ico: "🎀", group: "ssr", sheet: "s2", cell: 0, defPrice: 600 },
+        { id: "uf_s3", name: "Hoàng Gia Ngọc Bướm", ico: "👑", group: "ssr", sheet: "s3", cell: 0, defPrice: 800 },
+        { id: "uf_s4", name: "Vũ Trụ Phi Hành",     ico: "🪐", group: "ssr", sheet: "s4", cell: 0, defPrice: 900 },
+        { id: "uf_s5", name: "Rồng Tím Ánh Trăng",  ico: "🐉", group: "ssr", sheet: "s5", cell: 0, defPrice: 900 }
+    ];
+    for (let i = 0; i < 18; i++) FRAMES.push({ id: `uf_p${i + 1}`, name: `Hồng Pastel #${i + 1}`, ico: "🩷", group: "pink", sheet: "s6", cell: i, defPrice: 200 });
+    const ZODIAC = ["Tý (Chuột)", "Sửu (Bò)", "Dần (Hổ)", "Mão (Thỏ)", "Thìn (Rồng)", "Tỵ (Rắn)", "Ngọ (Ngựa)", "Mùi (Cừu)", "Thân (Khỉ)", "Dậu (Gà)", "Tuất (Chó)", "Hợi (Heo)"];
+    for (let i = 0; i < 12; i++) FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC[i]}`, ico: "🐾", group: "zodiac", sheet: "s7", cell: i, defPrice: 300 });
+
+    const cutCache = {}, pending = {};
+    function cutSheet(url, opts, cb) {
+        if (!url || !url.startsWith("http")) return;
+        const k = url + "|" + opts.mode + "|" + opts.cols + "x" + opts.rows;
+        if (cutCache[k]) return cb(cutCache[k]);
+        if (pending[k]) { pending[k].push(cb); return; }
+        pending[k] = [cb];
+        const img = new Image(); img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const W = img.width, H = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
+                const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+                const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, W, H, 0, 0, W, H);
+                const id = ctx.getImageData(0, 0, W, H), d = id.data, vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+                const isBg = i => {
+                    const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
+                    if (d[p+3] < 20) return true;
+                    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
+                    if (opts.mode === "white") return mn > 220 && df < 28;
+                    if (opts.mode === "black") return mx < 42 && df < 26;
+                    if (opts.mode === "checker") return mn > 175 && df < 18;
+                    return false;
+                };
+                for (let row = 0; row < opts.rows; row++) for (let col = 0; col < opts.cols; col++) {
+                    const x0 = Math.floor(col * W / opts.cols), x1 = Math.floor((col + 1) * W / opts.cols);
+                    const y0 = Math.floor(row * H / opts.rows), y1 = Math.floor((row + 1) * H / opts.rows);
+                    let hd = 0, tl = 0;
+                    const ps = (x, y) => { if (x < x0 || x >= x1 || y < y0 || y >= y1) return; const idx = y * W + x; if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; } };
+                    for (let x = x0; x < x1; x++) { ps(x, y0); ps(x, y1 - 1); }
+                    for (let y = y0; y < y1; y++) { ps(x0, y); ps(x1 - 1, y); }
+                    const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+                    for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) ps(cx + dx, cy + dy);
+                    while (hd < tl) { const c = q[hd++]; d[c * 4 + 3] = 0; const x = c % W, y = (c - x) / W; if (x > x0) ps(x - 1, y); if (x + 1 < x1) ps(x + 1, y); if (y > y0) ps(x, y - 1); if (y + 1 < y1) ps(x, y + 1); }
+                }
+                ctx.putImageData(id, 0, 0);
+                const png = cv.toDataURL("image/png"); cutCache[k] = png;
+                pending[k].forEach(fn => fn(png)); delete pending[k];
+            } catch { delete pending[k]; }
+        };
+        img.onerror = () => { delete pending[k]; };
+        img.src = url;
+    }
+
+    const PRICE_KEY = "khuVuon_framePrices";
+    const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+    const uFrameKey = () => `khuVuon_userFrames_${currentUser.username}`;
+    const uEquipKey = () => `khuVuon_equippedUFrame_${currentUser.username}`;
+    const getAvt = () => (localStorage.getItem(`khuVuon_userAvatar_${currentUser.username}`) || "").trim() || "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
+    const getPrices = () => { try { return JSON.parse(localStorage.getItem(PRICE_KEY) || "{}") || {}; } catch { return {}; } };
+    const getPrice = f => { const m = getPrices(); return (typeof m[f.id] === "number" && m[f.id] >= 0) ? Math.floor(m[f.id]) : f.defPrice; };
+    const getOwned = () => { try { return JSON.parse(localStorage.getItem(uFrameKey()) || "[]") || []; } catch { return []; } };
+
+    async function ecoRead(path) {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : ""; if (!base) return null;
+        try { const r = await fetch(`${base}/khuVuonEconomy/${path}.json?t=${Date.now()}`); return r.ok ? await r.json() : null; } catch { return null; }
+    }
+    async function ecoWrite(path, obj) {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : ""; if (!base) return;
+        try { await fetch(`${base}/khuVuonEconomy/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); } catch {}
+    }
+    function refreshCoins(val) {
+        const txt = currentUser.isAdmin ? "∞ Vô hạn Xu (Admin)" : `${val} Xu`;
+        const b = document.getElementById("openShopHubBtn"); if (b) b.innerHTML = `<span>🛍 Quán Quà & Nhiệm Vụ (<strong>${txt}</strong>) ✨</span>`;
+        const sb = document.getElementById("shopScreenBal"); if (sb) sb.textContent = `🪙 Số dư: ${txt}`;
+        const bb = document.getElementById("bagCoinBal"); if (bb) bb.textContent = `🪙 Số dư: ${txt}`;
+    }
+
+    const framesTabBtn = document.createElement("button");
+    framesTabBtn.type = "button"; framesTabBtn.className = "coin-tab-btn"; framesTabBtn.dataset.stab = "frames";
+    framesTabBtn.textContent = "🖼️ Mua Khung";
+    const gachaBtn = tabRow.querySelector('[data-stab="gacha"]') || document.getElementById("shopAdminTabBtn");
+    if (gachaBtn) tabRow.insertBefore(framesTabBtn, gachaBtn); else tabRow.appendChild(framesTabBtn);
+
+    const panel = document.createElement("div");
+    panel.id = "shopPanelFrames"; panel.style.display = "none";
+    panel.innerHTML = `
+        <div class="admin-batch-bar">
+            <span style="width:100%;text-align:center;font-size:12px;font-weight:700;color:#bbfde0;">👑 Admin Set Giá Nhanh Theo Nhóm (Nhập 0 = Chỉ quay Gacha):</span>
+            <button type="button" class="btn sm js-batch" data-grp="ssr" style="padding:4px 10px;font-size:11.5px;">✏ Giá 5 Khung SSR</button>
+            <button type="button" class="btn sm js-batch" data-grp="pink" style="padding:4px 10px;font-size:11.5px;">✏ Giá 18 Khung Hồng</button>
+            <button type="button" class="btn sm js-batch" data-grp="zodiac" style="padding:4px 10px;font-size:11.5px;">✏ Giá 12 Con Giáp</button>
+        </div>
+        <p class="subnote" style="text-align:center;font-size:12.5px;opacity:0.86;margin-bottom:8px;">Mua trực tiếp Khung Hồ Sơ bằng Xu (Admin bấm ✏ để tự đặt giá từng khung):</p>
+        <div class="uframe-grid" id="shopBuyFramesGrid"></div>
+    `;
+    glassCard.appendChild(panel);
+
+    function renderBuyFrames() {
+        const grid = document.getElementById("shopBuyFramesGrid"); if (!grid) return;
+        const owned = getOwned(), eqId = localStorage.getItem(uEquipKey()) || "";
+        grid.innerHTML = "";
+        FRAMES.forEach(f => {
+            const has = owned.includes(f.id) || currentUser.isAdmin, isEq = eqId === f.id, price = getPrice(f);
+            const card = document.createElement("div");
+            card.className = `uframe-card ${has ? "" : "locked"} ${isEq ? "equipped" : ""}`;
+
+            const edit = document.createElement("button");
+            edit.type = "button"; edit.className = "uframe-edit-btn"; edit.textContent = "✏"; edit.title = "Admin set giá Xu";
+            edit.addEventListener("click", async e => {
+                e.stopPropagation(); if (!currentUser.isAdmin) return;
+                const ans = prompt(`Set giá Xu cho "${f.name}"\n(Nhập 0 nếu chỉ cho quay Gacha, không bán bằng Xu):`, String(price));
+                if (ans === null) return;
+                const np = Math.max(0, Math.floor(Number(ans) || 0)), map = getPrices(); map[f.id] = np;
+                localStorage.setItem(PRICE_KEY, JSON.stringify(map)); await ecoWrite("framePrices", map); renderBuyFrames();
+                showToast(np > 0 ? `✅ Đã đặt giá "${f.name}": ${np} Xu!` : `✅ Đã đặt "${f.name}": Chỉ quay Gacha!`);
+            });
+            card.appendChild(edit);
+
+            const box = document.createElement("div"); box.className = "uframe-box"; box.style.cssText = "width:58px;height:58px;";
+            const avt = document.createElement("img"); avt.className = "uframe-avt"; avt.src = getAvt(); avt.alt = "";
+            const ring = document.createElement("div"); ring.className = "uframe-ring";
+            const sh = SHEETS[f.sheet];
+            if (sh && sh.url) {
+                ring.style.backgroundSize = `${sh.cols * 100}% ${sh.rows * 100}%`;
+                const c = f.cell % sh.cols, r = Math.floor(f.cell / sh.cols);
+                ring.style.backgroundPosition = `${sh.cols > 1 ? c * 100 / (sh.cols - 1) : 0}% ${sh.rows > 1 ? r * 100 / (sh.rows - 1) : 0}%`;
+                cutSheet(sh.url, sh, png => { ring.style.backgroundImage = `url("${png}")`; });
+            } else { ring.style.border = "2.5px solid #f9a8d4"; ring.style.borderRadius = "50%"; }
+            box.appendChild(avt); box.appendChild(ring); card.appendChild(box);
+
+            const title = document.createElement("div"); title.style.cssText = "font-size:11.5px;font-weight:700;"; title.textContent = `${f.ico} ${f.name}`;
+            card.appendChild(title);
+
+            const tag = document.createElement("span");
+            tag.className = has ? "uframe-rarity" : "uframe-price-tag";
+            tag.textContent = isEq ? "✅ Đang đeo" : (has ? "✅ Đã có (Bấm đeo)" : (price <= 0 ? "🎰 Chỉ quay Gacha" : `🪙 Mua: ${price} Xu`));
+            card.appendChild(tag);
+
+            card.addEventListener("click", async () => {
+                if (has) {
+                    if (isEq) { localStorage.removeItem(uEquipKey()); showToast("Đã tháo khung!"); }
+                    else { localStorage.setItem(uEquipKey(), f.id); showToast(`${f.ico} Đã trang bị: ${f.name}!`); }
+                    window._syncAllFrameViews?.();
+                    return;
+                }
+                if (price <= 0) return showToast(`"${f.name}" không bán bằng Xu — hãy quay 🎰 Gacha nhé!`);
+                const cKey = `khuVuon_coins_${currentUser.username}`, cur = Math.max(0, Number(localStorage.getItem(cKey) ?? 20) || 0);
+                if (cur < price) return showToast(`Cần ${price} Xu để mua "${f.name}" (bạn có ${cur} Xu).`);
+                if (!confirm(`Mua khung "${f.name}" với giá ${price} Xu?`)) return;
+
+                const nextCoins = cur - price, nextOwned = [...getOwned(), f.id];
+                localStorage.setItem(cKey, String(nextCoins));
+                localStorage.setItem(uFrameKey(), JSON.stringify(nextOwned));
+                localStorage.setItem(uEquipKey(), f.id);
+                refreshCoins(nextCoins);
+                if (currentUser.username !== "guest") {
+                    await Promise.all([
+                        ecoWrite(`wallets/${safeKey(currentUser.username)}`, { username: currentUser.username, name: currentUser.name, coins: nextCoins, updatedAt: Date.now() }),
+                        ecoWrite(`userFrames/${safeKey(currentUser.username)}`, nextOwned)
+                    ]);
+                }
+                window._syncAllFrameViews?.();
+                showToast(`🎉 Đã mua & trang bị "${f.name}"! 👑`);
+            });
+            grid.appendChild(card);
+        });
+    }
+    window._renderBuyFrames = renderBuyFrames;
+
+    panel.querySelectorAll(".js-batch").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            if (!currentUser.isAdmin) return;
+            const grp = btn.dataset.grp, lb = grp === "ssr" ? "5 Khung Siêu Hiếm" : (grp === "pink" ? "18 Khung Hồng Pastel" : "12 Khung Con Giáp");
+            const ans = prompt(`Nhập giá Xu cho cả nhóm "${lb}"\n(Nhập 0 = Chỉ quay Gacha):`, grp === "ssr" ? "600" : (grp === "pink" ? "200" : "300"));
+            if (ans === null) return;
+            const p = Math.max(0, Math.floor(Number(ans) || 0)), map = getPrices();
+            FRAMES.filter(f => f.group === grp).forEach(f => { map[f.id] = p; });
+            localStorage.setItem(PRICE_KEY, JSON.stringify(map)); await ecoWrite("framePrices", map); renderBuyFrames();
+            showToast(`✅ Đã set giá ${lb}: ${p > 0 ? p + " Xu" : "Chỉ quay Gacha"}!`);
+        });
+    });
+
+    tabRow.addEventListener("click", async e => {
+        const btn = e.target.closest(".coin-tab-btn"); if (!btn) return;
+        if (btn.dataset.stab === "frames") {
+            ["shopPanelBuy", "shopPanelQuests", "shopPanelRedeem", "shopPanelAdmin", "shopPanelGacha"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+            tabRow.querySelectorAll(".coin-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+            panel.style.display = "block";
+            const pCloud = await ecoRead("framePrices"); if (pCloud && typeof pCloud === "object") localStorage.setItem(PRICE_KEY, JSON.stringify(pCloud));
+            renderBuyFrames();
+        } else { panel.style.display = "none"; framesTabBtn.classList.remove("active"); }
+    });
+
+    document.getElementById("openShopHubBtn")?.addEventListener("click", () => { panel.style.display = "none"; framesTabBtn.classList.remove("active"); });
+    document.getElementById("bagGoShopBtn")?.addEventListener("click", () => { panel.style.display = "none"; framesTabBtn.classList.remove("active"); });
+
+    async function syncUserFramesFromCloud() {
+        const pCloud = await ecoRead("framePrices");
+        if (pCloud && typeof pCloud === "object") localStorage.setItem(PRICE_KEY, JSON.stringify(pCloud));
+        if (currentUser.username !== "guest" && !currentUser.isAdmin) {
+            const uf = await ecoRead(`userFrames/${safeKey(currentUser.username)}`);
+            if (Array.isArray(uf)) localStorage.setItem(uFrameKey(), JSON.stringify(Array.from(new Set([...getOwned(), ...uf]))));
+        }
+        window._syncAllFrameViews?.();
+    }
+    const _prevEcoAuth = window._onEcoAuthChange;
+    window._onEcoAuthChange = () => { _prevEcoAuth?.(); syncUserFramesFromCloud(); };
+    syncUserFramesFromCloud();
+})();
+</script>
+<script>
+/* === ĐỔI ICON QUÁN QUÀ & NHIỆM VỤ + TỰ TÁCH NỀN TRẮNG === */
+(function replaceShopAndQuestIcon() {
+    let iconSrc = "https://i.postimg.cc/gJWGsr0x/5f4de5ef4d574fc1aa8c9afc10b6f95e.jpg";
+    const openBtn = document.getElementById("openShopHubBtn");
+    const obs = new MutationObserver(() => applyShopIcon());
+
+    function applyShopIcon() {
+        obs.disconnect();
+        if (openBtn) {
+            if (openBtn.innerHTML.includes("🛍")) {
+                openBtn.innerHTML = openBtn.innerHTML.replace(/🛍\s*/g, "");
+            }
+            let img = openBtn.querySelector(".js-shop-custom-ico");
+            if (!img) {
+                img = document.createElement("img");
+                img.className = "pill-icon-img js-shop-custom-ico";
+                img.alt = "";
+                openBtn.insertBefore(img, openBtn.firstChild);
+            }
+            img.src = iconSrc;
+            obs.observe(openBtn, { childList: true, subtree: true });
+        }
+
+        const shopTitle = document.querySelector("#shopScreen .hub-brand-title");
+        if (shopTitle) {
+            let img2 = shopTitle.querySelector(".js-shop-custom-ico");
+            if (!img2) {
+                shopTitle.textContent = shopTitle.textContent.replace(/🎁/g, "").trim() + " ";
+                img2 = document.createElement("img");
+                img2.className = "nav-pill-icon js-shop-custom-ico";
+                img2.alt = "";
+                shopTitle.appendChild(img2);
+            }
+            img2.src = iconSrc;
+        }
+
+        const bagBtn = document.getElementById("bagGoShopBtn");
+        if (bagBtn) {
+            if (bagBtn.innerHTML.includes("🛍")) {
+                bagBtn.innerHTML = bagBtn.innerHTML.replace(/🛍\s*/g, "");
+            }
+            let img3 = bagBtn.querySelector(".js-shop-custom-ico");
+            if (!img3) {
+                img3 = document.createElement("img");
+                img3.className = "nav-pill-icon js-shop-custom-ico";
+                img3.style.marginRight = "4px";
+                img3.alt = "";
+                bagBtn.insertBefore(img3, bagBtn.firstChild);
+            }
+            img3.src = iconSrc;
+        }
+    }
+
+    applyShopIcon();
+
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = function() {
+        try {
+            const W = probe.width, H = probe.height, cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d"); ctx.drawImage(probe, 0, 0);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isW = i => {
+                const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
+                return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
             for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
             for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
             while (hd < tl) {
@@ -3733,8 +4649,8 @@ pullGardenFromCloud(true);
     };
     probe.src = iconSrc;
 })();
-</script> 
-  <script>
+</script>
+<script>
 /* === CHO NGƯỜI DÙNG CHỌN ẢNH ĐẠI DIỆN THẲNG TỪ MÁY (TỰ NÉN NHẸ, KHÔNG CẦN LINK) === */
 (function initLocalPhotoUploadForPersona() {
     const psInput = document.getElementById("psAvatarInput");
@@ -3745,7 +4661,6 @@ pullGardenFromCloud(true);
     const uAvtKey = () => `khuVuon_userAvatar_${currentUser.username}`;
     const DEFAULT_AVT = "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
 
-    /* Chèn 2 nút: Chọn ảnh từ máy & Về ảnh mặc định ngay phía trên ô dán link */
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;";
     row.innerHTML = `
@@ -3778,7 +4693,6 @@ pullGardenFromCloud(true);
         }
     }
 
-    /* Tự cắt vuông + thu nhỏ về 240x240px (~15KB) để không bị tràn bộ nhớ iPhone */
     function compressAndSavePhoto(file) {
         const reader = new FileReader();
         reader.onload = function() {
@@ -3824,7 +4738,6 @@ pullGardenFromCloud(true);
         showToast("Đã quay về ảnh đại diện mặc định!");
     });
 
-    /* Thay nút Lưu Hồ Sơ để khi bấm Lưu không bị xóa mất ảnh đã chọn từ máy */
     const freshSave = psSaveBtn.cloneNode(true);
     psSaveBtn.parentNode.replaceChild(freshSave, psSaveBtn);
     freshSave.addEventListener("click", () => {
@@ -3846,17 +4759,16 @@ pullGardenFromCloud(true);
                 bio: document.getElementById("psBioInput").value.trim()
             });
         }
-        if (typeof renderRpMessages === "function" && activeRpChar) renderRpMessages();
+        window._syncAllFrameViews?.();
         showToast("Đã lưu Hồ Sơ Người Chơi! ♡");
     });
 
-    /* Khi mở trang Hồ Sơ thì làm gọn ô nhập link */
     const obs = new MutationObserver(() => {
         if (pScreen.classList.contains("active")) cleanAvatarInputDisplay();
     });
     obs.observe(pScreen, { attributes: true, attributeFilter: ["class"] });
     cleanAvatarInputDisplay();
 })();
-</script>  
+</script>
 </body>
 </html>
