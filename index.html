@@ -3734,5 +3734,129 @@ pullGardenFromCloud(true);
     probe.src = iconSrc;
 })();
 </script> 
+  <script>
+/* === CHO NGƯỜI DÙNG CHỌN ẢNH ĐẠI DIỆN THẲNG TỪ MÁY (TỰ NÉN NHẸ, KHÔNG CẦN LINK) === */
+(function initLocalPhotoUploadForPersona() {
+    const psInput = document.getElementById("psAvatarInput");
+    const psSaveBtn = document.getElementById("psSaveBtn");
+    const pScreen = document.getElementById("personaScreen");
+    if (!psInput || !psSaveBtn || !pScreen) return;
+
+    const uAvtKey = () => `khuVuon_userAvatar_${currentUser.username}`;
+    const DEFAULT_AVT = "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
+
+    /* Chèn 2 nút: Chọn ảnh từ máy & Về ảnh mặc định ngay phía trên ô dán link */
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;";
+    row.innerHTML = `
+        <input type="file" id="psAvatarFileInput" accept="image/*" hidden>
+        <button type="button" class="btn sm" id="psPickPhotoBtn">📷 Chọn ảnh từ máy / Thư viện</button>
+        <button type="button" class="btn sm secondary" id="psResetPhotoBtn">🗑 Về ảnh mặc định</button>
+    `;
+    psInput.parentNode.insertBefore(row, psInput);
+
+    const fileInput = document.getElementById("psAvatarFileInput");
+    const pickBtn = document.getElementById("psPickPhotoBtn");
+    const resetBtn = document.getElementById("psResetPhotoBtn");
+
+    function refreshAllUserAvatars(src) {
+        const finalSrc = src || DEFAULT_AVT;
+        document.querySelectorAll(".uframe-avt").forEach(img => { img.src = finalSrc; });
+        const heroName = document.getElementById("psHeroName");
+        const nameVal = document.getElementById("psNameInput")?.value?.trim();
+        if (heroName) heroName.textContent = nameVal || currentUser.name;
+    }
+
+    function cleanAvatarInputDisplay() {
+        const saved = (localStorage.getItem(uAvtKey()) || "").trim();
+        if (saved.startsWith("data:image")) {
+            psInput.value = "";
+            psInput.placeholder = "✅ Đang dùng ảnh từ máy (hoặc dán link mới vào đây)";
+        } else {
+            psInput.value = saved;
+            psInput.placeholder = "Hoặc dán link ảnh https://... (tuỳ chọn)";
+        }
+    }
+
+    /* Tự cắt vuông + thu nhỏ về 240x240px (~15KB) để không bị tràn bộ nhớ iPhone */
+    function compressAndSavePhoto(file) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            const img = new Image();
+            img.onload = function() {
+                try {
+                    const size = 240;
+                    const cv = document.createElement("canvas");
+                    cv.width = size; cv.height = size;
+                    const ctx = cv.getContext("2d");
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const dataUrl = cv.toDataURL("image/jpeg", 0.82);
+
+                    localStorage.setItem(uAvtKey(), dataUrl);
+                    cleanAvatarInputDisplay();
+                    refreshAllUserAvatars(dataUrl);
+                    showToast("✅ Đã đổi ảnh đại diện từ máy của bạn! 📷✨");
+                } catch {
+                    showToast("⚠️ Bộ nhớ trình duyệt bị đầy, không lưu được ảnh này!");
+                }
+            };
+            img.onerror = () => showToast("⚠️ Không đọc được file ảnh này, hãy chọn ảnh khác nhé!");
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    pickBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", e => {
+        const f = e.target.files && e.target.files[0];
+        if (f) compressAndSavePhoto(f);
+        e.target.value = "";
+    });
+
+    resetBtn.addEventListener("click", () => {
+        localStorage.removeItem(uAvtKey());
+        psInput.value = "";
+        cleanAvatarInputDisplay();
+        refreshAllUserAvatars(DEFAULT_AVT);
+        showToast("Đã quay về ảnh đại diện mặc định!");
+    });
+
+    /* Thay nút Lưu Hồ Sơ để khi bấm Lưu không bị xóa mất ảnh đã chọn từ máy */
+    const freshSave = psSaveBtn.cloneNode(true);
+    psSaveBtn.parentNode.replaceChild(freshSave, psSaveBtn);
+    freshSave.addEventListener("click", () => {
+        const linkVal = psInput.value.trim();
+        const curSaved = (localStorage.getItem(uAvtKey()) || "").trim();
+        if (linkVal) {
+            localStorage.setItem(uAvtKey(), linkVal);
+            refreshAllUserAvatars(linkVal);
+        } else if (!curSaved.startsWith("data:image")) {
+            localStorage.removeItem(uAvtKey());
+            refreshAllUserAvatars(DEFAULT_AVT);
+        } else {
+            refreshAllUserAvatars(curSaved);
+        }
+        if (typeof savePersona === "function") {
+            savePersona({
+                name: document.getElementById("psNameInput").value.trim(),
+                gender: document.getElementById("psGenderInput").value.trim(),
+                bio: document.getElementById("psBioInput").value.trim()
+            });
+        }
+        if (typeof renderRpMessages === "function" && activeRpChar) renderRpMessages();
+        showToast("Đã lưu Hồ Sơ Người Chơi! ♡");
+    });
+
+    /* Khi mở trang Hồ Sơ thì làm gọn ô nhập link */
+    const obs = new MutationObserver(() => {
+        if (pScreen.classList.contains("active")) cleanAvatarInputDisplay();
+    });
+    obs.observe(pScreen, { attributes: true, attributeFilter: ["class"] });
+    cleanAvatarInputDisplay();
+})();
+</script>  
 </body>
 </html>
