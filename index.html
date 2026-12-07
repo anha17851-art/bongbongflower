@@ -5032,5 +5032,96 @@ pullGardenFromCloud(true);
     });
 })();
 </script>
+    <script>
+/* === THAY ICON GACHA === */
+(function replaceGachaIcon() {
+    let gachaSrc = "https://i.postimg.cc/TwhHgZyV/U-OA-Blind-Bag-Kawaii-Characters.png";
+
+    const st = document.createElement("style");
+    st.textContent = `#shopTabRow .coin-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }`;
+    document.head.appendChild(st);
+
+    function putIconIntoBtn(btn, sizePx) {
+        if (!btn) return;
+        Array.from(btn.childNodes).forEach(n => {
+            if (n.nodeType === 3 && n.textContent.includes("🎰")) {
+                n.textContent = n.textContent.replace(/🎰\s*/g, "").replace(/^\s+/, "");
+            }
+        });
+        let img = btn.querySelector(".js-gacha-ico");
+        if (!img) {
+            img = document.createElement("img");
+            img.className = "js-gacha-ico";
+            img.style.cssText = `width:${sizePx}px;height:${sizePx}px;object-fit:contain;flex-shrink:0;border-radius:4px;`;
+            img.alt = "";
+            btn.insertBefore(img, btn.firstChild);
+        }
+        img.src = gachaSrc;
+    }
+
+    function applyGachaIcons() {
+        putIconIntoBtn(document.querySelector('#shopTabRow .coin-tab-btn[data-stab="gacha"]'), 22);
+        putIconIntoBtn(document.getElementById("psGoGachaBtn"), 20);
+
+        const spinBtn = document.getElementById("gachaSpinBtn");
+        if (spinBtn) {
+            const firstSpan = spinBtn.querySelector("span");
+            if (firstSpan && (firstSpan.textContent.includes("🎰") || firstSpan.querySelector(".js-gacha-ico"))) {
+                let img = firstSpan.querySelector(".js-gacha-ico");
+                if (!img) {
+                    firstSpan.textContent = "";
+                    img = document.createElement("img");
+                    img.className = "js-gacha-ico";
+                    img.style.cssText = "width:28px;height:28px;object-fit:contain;display:block;";
+                    img.alt = "";
+                    firstSpan.appendChild(img);
+                }
+                img.src = gachaSrc;
+            }
+        }
+    }
+
+    applyGachaIcons();
+
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = function() {
+        try {
+            const W = probe.width, H = probe.height;
+            const cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(probe, 0, 0);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isBg = i => {
+                const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                if (d[p + 3] < 20) return true;
+                return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > 0) ps(x - 1, y);
+                if (x + 1 < W) ps(x + 1, y);
+                if (y > 0) ps(x, y - 1);
+                if (y + 1 < H) ps(x, y + 1);
+            }
+            ctx.putImageData(id, 0, 0);
+            gachaSrc = cv.toDataURL("image/png");
+            applyGachaIcons();
+        } catch {}
+    };
+    probe.src = gachaSrc;
+})();
+</script>
 </body>
 </html>
