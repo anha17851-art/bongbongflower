@@ -9037,5 +9037,303 @@ CHỈ trả về DUY NHẤT 1 JSON:
     pullPersonaFromCloud();
 })();
 </script>
+  <script>
+/* === THƯ TAY NỀN CÁNH HOA + ICON PHONG BÌ HOA TÁCH NỀN (KHÔNG DÙNG HỘP QUÀ) === */
+(function initPetalLetterWithCustomIconOnly() {
+    // Icon phong bì hoa của bạn
+    const LETTER_ICON_URL = "https://i.postimg.cc/cLHXCHHS/ccb53fb39d99842c793aefa006c4cfc2.jpg";
+    // Nền cánh hoa bay
+    const PETAL_BG_URL = "https://i.postimg.cc/k47tV0s8/IMG-5604.jpg";
+
+    const style = document.createElement("style");
+    style.textContent = `
+        .letter-paper-wrap {
+            position: relative; max-width: 440px; margin: 0 auto; padding: 30px 22px 22px;
+            background-color: #fffafc !important; color: #4e3244; border-radius: 22px;
+            border: 2px solid #f9c7d4; box-shadow: 0 14px 36px rgba(100,35,70,0.3);
+            font-family: "Quicksand", sans-serif; overflow: hidden;
+        }
+        .letter-petal-layer {
+            position: absolute; inset: 0; pointer-events: none; z-index: 1;
+            background-image: url("${PETAL_BG_URL}"); background-size: cover; background-position: center;
+            opacity: 0.38; mix-blend-mode: multiply;
+        }
+        body.hub-light .letter-petal-layer { opacity: 0.3; }
+        .letter-content-inner { position: relative; z-index: 2; }
+        
+        /* Con dấu niêm phong đầu thư bằng icon phong bì hoa */
+        .letter-wax-stamp {
+            position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+            width: 48px; height: 48px; border-radius: 50%; background: #fff;
+            border: 2px solid #f9c7d4; box-shadow: 0 4px 12px rgba(220,100,150,0.35);
+            display: flex; align-items: center; justify-content: center; z-index: 3;
+            overflow: hidden; padding: 3px;
+        }
+        .letter-wax-stamp img { width: 100%; height: 100%; object-fit: contain; }
+        
+        .letter-stage-tag {
+            display: inline-block; padding: 2px 9px; border-radius: 999px;
+            background: rgba(244,114,182,0.18); border: 1px solid #f472b6;
+            color: #be185d; font-size: 11px; font-weight: 700; margin-top: 3px;
+        }
+        
+        /* Icon thư hoa thay thế cho hộp quà bên trong popup */
+        .letter-mini-ico {
+            width: 19px; height: 19px; object-fit: contain;
+            vertical-align: -3px; display: inline-block; margin-right: 4px;
+        }
+        
+        .letter-empty-box { text-align: center; padding: 22px 10px 14px; }
+        .letter-empty-icon img { width: 68px; height: 68px; object-fit: contain; margin-bottom: 8px; }
+        .letter-empty-title { font-size: 18px; font-weight: 700; color: #a53860; margin-bottom: 6px; }
+        .letter-empty-sub { font-size: 13.5px; opacity: 0.88; line-height: 1.6; color: #6d435a; }
+    `;
+    document.head.appendChild(style);
+
+    // Tự động tách sạch nền trắng cho icon phong bì hoa
+    let cleanIconUrl = LETTER_ICON_URL;
+    (function cutWhite() {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const cv = document.createElement("canvas");
+                cv.width = img.width; cv.height = img.height;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+                const id = ctx.getImageData(0, 0, img.width, img.height), d = id.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const mn = Math.min(d[i], d[i+1], d[i+2]), mx = Math.max(d[i], d[i+1], d[i+2]);
+                    if (mn > 220 && (mx - mn) < 28) d[i+3] = 0;
+                }
+                ctx.putImageData(id, 0, 0);
+                cleanIconUrl = cv.toDataURL("image/png");
+                document.querySelectorAll(".js-letter-icon-img").forEach(el => el.src = cleanIconUrl);
+            } catch {}
+        };
+        img.src = LETTER_ICON_URL;
+    })();
+
+    // Hàm tạo thẻ img icon phong bì hoa
+    function makeLetterIcoHtml() {
+        return `<img class="letter-mini-ico js-letter-icon-img" src="${cleanIconUrl}" alt="">`;
+    }
+
+    // Cập nhật con dấu nắp thư
+    const stamp = document.querySelector("#dailyLetterModal .letter-wax-stamp");
+    if (stamp) {
+        stamp.innerHTML = `<img class="js-letter-icon-img" src="${LETTER_ICON_URL}" alt="">`;
+    }
+
+    // AI TỰ ĐỘNG XÁC ĐỊNH GIAI ĐOẠN DỰA THEO CHAT THỰC TẾ
+    async function analyzeStageAndContext(char, recentMsgsText, personaText) {
+        const prompt = 
+            `Dựa vào thiết lập nhân vật và đoạn hội thoại thực tế dưới đây giữa "${char.name}" và người chơi:\n` +
+            `[BỐI CẢNH VÀ CÁCH XƯNG HÔ CỦA NHÂN VẬT]:\n${char.systemPrompt || ""}\n\n` +
+            `[HỒ SƠ NGƯỜI CHƠI]:\n${personaText}\n\n` +
+            `[ĐOẠN CHAT GẦN ĐÂY]:\n${recentMsgsText || "(Hai người chưa nói chuyện nhiều)"}\n\n` +
+            `HÃY TRẢ LỜI ĐÚNG 1 SỐ TỪ 1 ĐẾN 4 để xác định giai đoạn tình cảm hiện tại:\n` +
+            `1: Mới quen, xa cách, khách sáo, đề phòng hoặc đối đầu.\n` +
+            `2: Quen biết, bạn bè, đồng nghiệp, tự nhiên, bình thường.\n` +
+            `3: Bắt đầu có rung động, mập mờ, để ý nhau, quan tâm nhưng ngại ngùng hoặc chưa tỏ rõ.\n` +
+            `4: Rất thân mật, yêu sâu đậm, thâm tình, gắn bó hoặc cưng chiều.\n` +
+            `Chỉ trả về duy nhất 1 con số (1, 2, 3 hoặc 4).`;
+
+        try {
+            const res = await callGeminiDirect("gemini-3.5-flash-lite", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            });
+            const num = parseInt(res.reply.trim().match(/[1-4]/)?.[0] || "2");
+            return num >= 1 && num <= 4 ? num : 2;
+        } catch {
+            return 2;
+        }
+    }
+
+    const STAGE_NAMES = {
+        1: "🤍 Giai đoạn 1: Khách sáo & Mới quen",
+        2: "🌿 Giai đoạn 2: Quen thuộc & Thoải mái",
+        3: "🌸 Giai đoạn 3: Mập mờ & Rung động",
+        4: "💖 Giai đoạn 4: Thâm tình & Gắn bó sâu đậm"
+    };
+
+    // TẠO BỨC THƯ TAY TỰ NHIÊN ĐÚNG BỐI CẢNH (HIỆN ĐẠI/CỔ PHONG)
+    async function generateCustomLetter(char, stageNum) {
+        const uName = (typeof window.replaceUserCharTags === "function")
+            ? window.replaceUserCharTags("{{user}}")
+            : (currentUser?.name || "bạn");
+
+        const sessions = typeof getUserSessions === "function" ? getUserSessions() : [];
+        const sess = sessions.find(s => s.charName === char.name);
+        const recentMsgs = (sess?.messages || rpHistory || []).slice(-8).map(m => `${m.role === 'user' ? uName : char.name}: ${m.text}`).join("\n");
+        const mem = typeof getRpMemory === "function" ? getRpMemory(char.name) : "";
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const pDesc = `Tên: ${uName}, Giới tính/xưng hô: ${p.gender || "chưa rõ"}, Thân phận: ${p.bio || "chưa rõ"}`;
+
+        const letterPrompt = 
+            `Bạn đang nhập vai là "${char.name}". Hãy viết một bức thư tay hoặc lời nhắn ngắn (từ 2 đến 5 câu) gửi cho "${uName}".\n` +
+            `[BỐI CẢNH & TÍNH CÁCH BẮT BUỘC]:\n${char.systemPrompt || ""}\n\n` +
+            `[HỒ SƠ NGƯỜI CHƠI]:\n${pDesc}\n\n` +
+            `[GIAI ĐOẠN TÌNH CẢM HIỆN TẠI]: Giai đoạn ${stageNum} (${STAGE_NAMES[stageNum]}).\n` +
+            (recentMsgs ? `[ĐOẠN TRÒ CHUYỆN GẦN ĐÂY]:\n${recentMsgs}\n` : "") +
+            (mem ? `[KÝ ỨC CŨ]:\n${mem}\n` : "") +
+            `[QUY TẮC BẮT BUỘC ĐỂ KHÔNG BỊ GIẢ TRÂN]:\n` +
+            `- TUYỆT ĐỐI TUÂN THỦ bối cảnh của nhân vật: Nếu là hiện đại/học đường thì xưng hô hiện đại (anh/em, tôi/cậu, mày/tao,... tuỳ tính cách); nếu là cổ trang/tiên hiệp thì xưng hô cổ trang. TUYỆT ĐỐI KHÔNG tự tiện dùng từ cổ (nàng, viện, phủ) cho nhân vật hiện đại!\n` +
+            `- Phải phản ánh đúng thái độ của Giai đoạn ${stageNum} (không được vội vã tình tứ nếu chỉ mới ở giai đoạn 1 hay 2).\n` +
+            `- Nhắc khéo đến 1 chi tiết nhỏ trong các câu chuyện gần đây để bức thư mang tính riêng tư chân thực.\n` +
+            `- Chỉ viết đúng nội dung bức thư, không thêm ghi chú, không thêm tiêu đề.`;
+
+        try {
+            const res = await callGeminiDirect(rpModelSelect?.value || "gemini-3.8-flash", {
+                contents: [{ role: "user", parts: [{ text: letterPrompt }] }]
+            });
+            return res.reply.replace(/^(Bức thư:|Thư gửi .*?:|Lời nhắn:)/i, "").trim();
+        } catch {
+            return `Dạo này tôi bận chút việc, nhưng vô tình nhìn thấy món này lại nghĩ ngay đến ${uName}. Đừng để bản thân bị mệt mỏi quá đấy nhé.`;
+        }
+    }
+
+    // KIỂM TRA HÔM NAY CÓ THƯ KHÔNG
+    async function checkLetterToday() {
+        const uKey = typeof currentUser !== "undefined" ? currentUser.username : "guest";
+        const todayStr = new Date().toDateString();
+        const storeKey = `khuVuon_letterData_${String(uKey).toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`;
+
+        let stored = null;
+        try { stored = JSON.parse(localStorage.getItem(storeKey)); } catch {}
+        if (stored && stored.date === todayStr) return stored;
+
+        const sessions = typeof getUserSessions === "function" ? getUserSessions() : [];
+        if (!sessions.length && (!activeRpChar || !rpHistory.length)) {
+            const noSess = { date: todayStr, hasLetter: false };
+            localStorage.setItem(storeKey, JSON.stringify(noSess));
+            return noSess;
+        }
+
+        const targetCharName = (activeRpChar && rpHistory.length > 3) ? activeRpChar.name : sessions[0].charName;
+        const targetChar = (typeof MY_CHARACTERS !== "undefined" && MY_CHARACTERS.find(c => c.name === targetCharName)) || activeRpChar;
+
+        const recentMsgs = (sessions.find(s => s.charName === targetChar.name)?.messages || rpHistory || []).slice(-8).map(m => m.text).join("\n");
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const stageNum = await analyzeStageAndContext(targetChar, recentMsgs, `${p.name || ''} ${p.gender || ''} ${p.bio || ''}`);
+
+        // Tỉ lệ tự nhiên gửi thư
+        const chance = stageNum === 1 ? 0.35 : (stageNum === 2 ? 0.45 : (stageNum === 3 ? 0.65 : 0.80));
+        if (Math.random() > chance) {
+            const emptyObj = { date: todayStr, hasLetter: false };
+            localStorage.setItem(storeKey, JSON.stringify(emptyObj));
+            return emptyObj;
+        }
+
+        const letterText = await generateCustomLetter(targetChar, stageNum);
+        const newObj = {
+            date: todayStr,
+            hasLetter: true,
+            claimed: false,
+            charName: targetChar.name,
+            charImage: targetChar.image || "",
+            stageNum: stageNum,
+            stageLabel: STAGE_NAMES[stageNum],
+            content: letterText,
+            giftCoins: 20 + stageNum * 10
+        };
+        localStorage.setItem(storeKey, JSON.stringify(newObj));
+        return newObj;
+    }
+
+    // MỞ THƯ
+    async function openLetterModal() {
+        const modal = document.getElementById("dailyLetterModal");
+        if (!modal) return;
+
+        const contentEl = document.getElementById("letterContentText");
+        const giftBox = document.getElementById("letterGiftBox");
+        contentEl.textContent = "Đang kiểm tra hòm thư... ";
+        if (giftBox) giftBox.style.display = "none";
+        modal.classList.add("open");
+
+        const data = await checkLetterToday();
+
+        const slot = document.getElementById("letterAvatarSlot");
+        const titleEl = document.getElementById("letterFromTitle");
+        const subEl = document.getElementById("letterDateSub");
+
+        if (!data.hasLetter) {
+            slot.innerHTML = `<img class="js-letter-icon-img" src="${cleanIconUrl}" style="width:40px;height:40px;object-fit:contain;" alt="">`;
+            titleEl.textContent = "Hòm thư Khu Vườn";
+            subEl.textContent = `Ngày ${new Date().toLocaleDateString("vi-VN")}`;
+            contentEl.innerHTML = `
+                <div class="letter-empty-box">
+                    <div class="letter-empty-icon"><img class="js-letter-icon-img" src="${cleanIconUrl}" alt=""></div>
+                    <div class="letter-empty-title">Hôm nay chưa có thư rồi</div>
+                    <div class="letter-empty-sub">Có lẽ người ấy đang có việc riêng hoặc vẫn chưa tìm được lý do thích hợp để nhắn cho bạn. Hãy ghé vào trò chuyện cùng nhau nhé! ♡</div>
+                </div>
+            `;
+            if (giftBox) giftBox.style.display = "none";
+            return;
+        }
+
+        // CÓ THƯ
+        titleEl.textContent = `Thư từ: ${data.charName}`;
+        subEl.innerHTML = `<div>Ngày gửi: hôm nay</div><span class="letter-stage-tag">${data.stageLabel}</span>`;
+        contentEl.textContent = `“${data.content}”`;
+
+        if (typeof buildFramedAvatarHtml === "function") {
+            const fIdx = typeof getCharFrameIndex === "function" ? getCharFrameIndex(data.charName) : 0;
+            slot.innerHTML = buildFramedAvatarHtml(data.charName, data.charImage, fIdx, 46);
+        } else {
+            slot.innerHTML = `<img src="${data.charImage}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" alt="">`;
+        }
+
+        if (giftBox) {
+            giftBox.style.display = "flex";
+            const claimBtn = document.getElementById("letterClaimBtn");
+            const giftDesc = document.getElementById("letterGiftDesc");
+            
+            // DÙNG ICON PHONG BÌ HOA THAY CHO ICON HỘP QUÀ TẠI ĐÂY
+            if (data.claimed) {
+                giftDesc.innerHTML = `${makeLetterIcoHtml()} Đã nhận phần quà gửi kèm.`;
+                claimBtn.disabled = true;
+                claimBtn.textContent = "Đã nhận ✓";
+            } else {
+                giftDesc.innerHTML = `${makeLetterIcoHtml()} Gửi kèm: +${data.giftCoins} Xu ngọt ngào`;
+                claimBtn.disabled = false;
+                claimBtn.textContent = "Nhận quà ";
+                claimBtn.onclick = () => {
+                    data.claimed = true;
+                    const uKey = typeof currentUser !== "undefined" ? currentUser.username : "guest";
+                    localStorage.setItem(`khuVuon_letterData_${String(uKey).toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`, JSON.stringify(data));
+                    claimBtn.disabled = true;
+                    claimBtn.textContent = "Đã nhận ✓";
+                    giftDesc.innerHTML = `${makeLetterIcoHtml()} Đã nhận +${data.giftCoins} Xu!`;
+
+                    const cKey = `khuVuon_coins_${uKey}`;
+                    let cur = Math.max(0, Number(localStorage.getItem(cKey) ?? 20) || 0) + data.giftCoins;
+                    localStorage.setItem(cKey, String(cur));
+                    const b1 = document.getElementById("openShopHubBtn");
+                    if (b1) b1.innerHTML = b1.innerHTML.replace(/\d+\s*Xu/, `${cur} Xu`);
+                    const sb = document.getElementById("shopScreenBal");
+                    if (sb) sb.textContent = `🪙 Số dư: ${cur} Xu`;
+
+                    if (typeof showToast === "function") showToast(` Đã nhận +${data.giftCoins} Xu từ thư của ${data.charName}! ✨`);
+                    document.getElementById("letterBadge")?.classList.remove("has-unread");
+                };
+            }
+        }
+    }
+
+    // Gắn sự kiện mở thư
+    ["dailyLetterNavBtn", "dailyLetterHubPill"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            const cl = el.cloneNode(true);
+            el.parentNode.replaceChild(cl, el);
+            cl.addEventListener("click", openLetterModal);
+        }
+    });
+
+    window.openDailyLetter = openLetterModal;
+})();
+</script>  
 </body>                   
 </html>
