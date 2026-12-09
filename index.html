@@ -9924,5 +9924,194 @@ CHỈ trả về DUY NHẤT 1 JSON:
     setTimeout(tryCutout, 400);
 })();
 </script>
+   <script>
+/* === COMBO: KHUNG TAI MÈO ĐUÔI MÈO + CHẠM VÀO TIN NHẮN MỚI HIỆN NÚT SỬA/XOÁ/VIẾT LẠI === */
+(function initCatBubblesAndTapTools() {
+    const CAT_KEY = "khuVuon_catBubbleMode";
+    let catEnabled = localStorage.getItem(CAT_KEY) !== "0";
+
+    /* 1. CSS cho cả chạm tin nhắn & tai mèo đuôi mèo */
+    const css = document.createElement("style");
+    css.textContent = `
+        /* Ẩn nút Sửa/Xoá/Viết lại khi chưa chạm vào tin nhắn */
+        .rp-dots-btn { display: none !important; }
+        .rp-bubble.user .rp-user-head { padding-right: 0 !important; }
+        .rp-bubble .rp-msg-tools {
+            display: none !important;
+            margin-top: 8px !important;
+            padding-top: 6px !important;
+            gap: 6px !important;
+        }
+        .rp-bubble.tools-open .rp-msg-tools {
+            display: flex !important;
+            animation: kvToolsPop 0.16s ease-out;
+        }
+        .rp-tool-chip {
+            padding: 3px 10px !important;
+            font-size: 11px !important;
+        }
+        @keyframes kvToolsPop {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Khung Tai Mèo & Đuôi Mèo */
+        body.cat-chat-on #rpMessages {
+            padding: 22px 24px 18px 22px !important;
+        }
+        body.cat-chat-on #rpMessages .rp-bubble {
+            margin-top: 15px !important;
+            overflow: visible !important;
+        }
+        .cat-deco {
+            display: none;
+            position: absolute;
+            pointer-events: none;
+            z-index: 3;
+            user-select: none;
+        }
+        body.cat-chat-on .cat-deco {
+            display: block;
+        }
+        .cat-ear-l, .cat-ear-r {
+            width: 26px;
+            height: 22px;
+            top: -15px;
+        }
+        .cat-ear-l {
+            left: 16px;
+            transform: rotate(-10deg);
+        }
+        .cat-ear-r {
+            right: 16px;
+            transform: rotate(10deg) scaleX(-1);
+        }
+        .cat-tail {
+            width: 32px;
+            height: 30px;
+            bottom: 2px;
+            transform-origin: 4px 24px;
+            animation: kvTailWag 2.8s ease-in-out infinite;
+        }
+        .rp-bubble.model .cat-tail {
+            right: -22px;
+        }
+        .rp-bubble.user .cat-tail {
+            left: -22px;
+            transform-origin: 28px 24px;
+            animation: kvTailWagLeft 2.8s ease-in-out infinite;
+        }
+        body.anti-lag .cat-tail {
+            animation: none !important;
+        }
+        @keyframes kvTailWag {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(9deg); }
+        }
+        @keyframes kvTailWagLeft {
+            0%, 100% { transform: scaleX(-1) rotate(0deg); }
+            50% { transform: scaleX(-1) rotate(9deg); }
+        }
+
+        /* Phối màu tai & đuôi theo từng khung bong bóng */
+        .rp-bubble.user { --cat-outer: #eb7cb9; --cat-inner: #ffe2f2; --cat-stroke: #fff5fb; }
+        .banner-frame-1 { --cat-outer: #9c6ade; --cat-inner: #ffd6ee; --cat-stroke: #e9d5ff; }
+        .banner-frame-2 { --cat-outer: #bfe7ff; --cat-inner: #ffd6ec; --cat-stroke: #ffffff; }
+        .banner-frame-3 { --cat-outer: #f8b4d9; --cat-inner: #fff0f7; --cat-stroke: #ffffff; }
+        .banner-frame-4 { --cat-outer: #d9c2ff; --cat-inner: #ffd6ee; --cat-stroke: #ffffff; }
+        .banner-frame-5 { --cat-outer: #b5a8f7; --cat-inner: #ffe0f2; --cat-stroke: #eef2ff; }
+        .banner-frame-6 { --cat-outer: #ffc4d1; --cat-inner: #fff0f4; --cat-stroke: #ffffff; }
+        .banner-frame-7 { --cat-outer: #f3e4ff; --cat-inner: #ffcde7; --cat-stroke: #e6c6ff; }
+        .banner-frame-8 { --cat-outer: #c3a4f2; --cat-inner: #ffd8ee; --cat-stroke: #f5ebff; }
+    `;
+    document.head.appendChild(css);
+
+    /* 2. Hình SVG Tai Mèo & Đuôi Mèo */
+    const EAR_SVG = `
+        <svg viewBox="0 0 36 30" width="100%" height="100%">
+            <path d="M4,28 C3,15 7,4 14,3 C21,2 28,12 32,27 Z" fill="var(--cat-outer, #f39acb)" stroke="var(--cat-stroke, #fff)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M10,25 C10,17 12,10 15.5,9 C19,9 23,15 26,24.5 Z" fill="var(--cat-inner, #ffd6ec)"/>
+        </svg>`;
+
+    const TAIL_SVG = `
+        <svg viewBox="0 0 36 34" width="100%" height="100%">
+            <path d="M2,27 C15,31 28,24 27,13 C26,6 20,4 18,9" fill="none" stroke="var(--cat-stroke, #fff)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M2,27 C15,31 28,24 27,13 C26,6 20,4 18,9" fill="none" stroke="var(--cat-outer, #f39acb)" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="18.3" cy="8.5" r="2.6" fill="var(--cat-inner, #ffd6ec)"/>
+        </svg>`;
+
+    function decorateCatBubbles() {
+        document.querySelectorAll("#rpMessages .rp-bubble").forEach(b => {
+            if (b.querySelector(".cat-ear-l")) return;
+            const eL = document.createElement("span");
+            eL.className = "cat-deco cat-ear-l"; eL.setAttribute("aria-hidden", "true"); eL.innerHTML = EAR_SVG;
+            const eR = document.createElement("span");
+            eR.className = "cat-deco cat-ear-r"; eR.setAttribute("aria-hidden", "true"); eR.innerHTML = EAR_SVG;
+            const tl = document.createElement("span");
+            tl.className = "cat-deco cat-tail"; tl.setAttribute("aria-hidden", "true"); tl.innerHTML = TAIL_SVG;
+            b.appendChild(eL); b.appendChild(eR); b.appendChild(tl);
+        });
+    }
+
+    function syncCatState() {
+        document.body.classList.toggle("cat-chat-on", catEnabled);
+        const sub = document.getElementById("menuCatSub");
+        if (sub) sub.textContent = catEnabled ? "Đang bật 🐱 (Siêu cute)" : "Đang tắt";
+    }
+
+    /* 3. Nút Bật/Tắt Khung Tai Mèo trong ⚙️ Menu ▾ */
+    const menuGrid = document.querySelector("#rpControlModal .rp-menu-grid");
+    if (menuGrid && !document.getElementById("menuCatToggleTile")) {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "rp-menu-tile";
+        tile.id = "menuCatToggleTile";
+        tile.innerHTML = `
+            <span class="rp-menu-ico">🐱</span>
+            <span><b>Khung Tai Mèo</b><small class="rp-menu-sub" id="menuCatSub">Đang bật 🐱</small></span>
+        `;
+        menuGrid.appendChild(tile);
+        tile.addEventListener("click", () => {
+            catEnabled = !catEnabled;
+            localStorage.setItem(CAT_KEY, catEnabled ? "1" : "0");
+            syncCatState();
+            document.getElementById("rpControlModal")?.classList.remove("open");
+            if (typeof showToast === "function") {
+                showToast(catEnabled ? "🐱 Đã bật Khung Tai Mèo Đuôi Mèo!" : "Đã tắt Khung Tai Mèo!");
+            }
+        });
+    }
+
+    /* 4. Chạm thẳng vào bong bóng tin nhắn để hiện/ẩn nút Viết lại / Sửa / Xoá */
+    const box = document.getElementById("rpMessages");
+    if (box) {
+        new MutationObserver(decorateCatBubbles).observe(box, { childList: true, subtree: true });
+        decorateCatBubbles();
+
+        box.addEventListener("click", e => {
+            if (e.target.closest("button, a, input, textarea")) return;
+            const selectedText = window.getSelection ? window.getSelection().toString().trim() : "";
+            if (selectedText) return;
+
+            const bubble = e.target.closest(".rp-bubble");
+            if (!bubble || !bubble.querySelector(".rp-msg-tools")) {
+                box.querySelectorAll(".rp-bubble.tools-open").forEach(b => b.classList.remove("tools-open"));
+                return;
+            }
+            const willOpen = !bubble.classList.contains("tools-open");
+            box.querySelectorAll(".rp-bubble.tools-open").forEach(b => b.classList.remove("tools-open"));
+            if (willOpen) bubble.classList.add("tools-open");
+        });
+    }
+
+    document.addEventListener("click", e => {
+        if (!e.target.closest("#rpMessages .rp-bubble")) {
+            document.querySelectorAll("#rpMessages .rp-bubble.tools-open").forEach(b => b.classList.remove("tools-open"));
+        }
+    });
+
+    syncCatState();
+})();
+</script>
 </body>                   
 </html>
