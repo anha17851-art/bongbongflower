@@ -9334,6 +9334,72 @@ CHỈ trả về DUY NHẤT 1 JSON:
 
     window.openDailyLetter = openLetterModal;
 })();
-</script>  
+</script> 
+   <script>
+/* === CHỈ THÊM 1 NÚT THƯ TAY XINH XẮN TRÊN THANH MENU + ICON PHONG BÌ HOA TÁCH NỀN === */
+(function initNavOnlyLetterButton() {
+    const LETTER_ICON_URL = "https://i.postimg.cc/cLHXCHHS/ccb53fb39d99842c793aefa006c4cfc2.jpg";
+
+    // 1. Nếu có nút to ở trang chủ thì xoá bỏ cho đỡ chật màn hình
+    document.getElementById("dailyLetterHubPill")?.remove();
+
+    // 2. Tự tách nền trắng icon phong bì hoa
+    let cleanIcon = LETTER_ICON_URL;
+    (function cutWhite() {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const cv = document.createElement("canvas");
+                cv.width = img.width; cv.height = img.height;
+                const ctx = cv.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+                const id = ctx.getImageData(0, 0, img.width, img.height), d = id.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const mn = Math.min(d[i], d[i+1], d[i+2]), mx = Math.max(d[i], d[i+1], d[i+2]);
+                    if (mn > 220 && (mx - mn) < 28) d[i+3] = 0;
+                }
+                ctx.putImageData(id, 0, 0);
+                cleanIcon = cv.toDataURL("image/png");
+                document.querySelectorAll(".js-nav-letter-ico").forEach(el => el.src = cleanIcon);
+            } catch {}
+        };
+        img.src = LETTER_ICON_URL;
+    })();
+
+    // 3. Tạo nút duy nhất trên thanh Menu
+    function addNavButton() {
+        const navActions = document.querySelector("#charHub .nav-actions");
+        if (!navActions) return;
+
+        let btn = document.getElementById("dailyLetterNavBtn");
+        if (!btn) {
+            btn = document.createElement("button");
+            btn.type = "button";
+            btn.id = "dailyLetterNavBtn";
+            btn.className = "nav-pill-btn";
+            btn.style.position = "relative";
+            btn.style.display = "inline-flex";
+            btn.style.alignItems = "center";
+            btn.style.gap = "4px";
+            btn.innerHTML = `
+                <img class="js-nav-letter-ico" src="${cleanIcon}" style="width:18px;height:18px;object-fit:contain;display:block;" alt="">
+                <span>Thư tay</span>
+                <span class="letter-nav-badge" id="letterBadge" style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:#ff477e;border-radius:50%;border:1.5px solid #fff;display:none;"></span>
+            `;
+            navActions.insertBefore(btn, navActions.firstChild);
+        }
+
+        btn.onclick = () => {
+            if (typeof window.openDailyLetter === "function") {
+                window.openDailyLetter();
+            }
+        };
+    }
+
+    addNavButton();
+    setTimeout(addNavButton, 500);
+})();
+</script> 
 </body>                   
 </html>
