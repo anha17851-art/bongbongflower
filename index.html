@@ -7919,20 +7919,61 @@ CHỈ trả về DUY NHẤT 1 JSON:
     };
 })();
 </script>
-    <script>
-/* === ADD-ON: XÓA BỎ ĐÓNG NGOẶC (THÂN PHẬN) Ở CẢ MXH & CHECK PHONE + LỆNH XÓA + CHAR TỰ NHIÊN === */
-(function removeRoleParensAndAddClearCmds() {
+ <script>
+/* === GỘP FULL ADD-ON MXH & CHECK PHONE: TÊN THẬT + BỎ (...) + TRẢ LỜI BÌNH LUẬN + LỆNH XÓA === */
+(function socialAndPhonePolishPro() {
     const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
 
+    const css = document.createElement("style");
+    css.textContent = `
+        .soc-post-head { flex-wrap: nowrap !important; align-items: flex-start !important; }
+        .soc-author-wrap { flex: 1; min-width: 0; }
+        .soc-cmt-item {
+            cursor: pointer; border-radius: 12px; padding: 6px 8px;
+            transition: background 0.16s ease;
+        }
+        .soc-cmt-item:hover { background: rgba(243,154,203,0.14); }
+        body.hub-light .soc-cmt-item:hover { background: rgba(243,154,203,0.18); }
+        .soc-cmt-reply-badge {
+            display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+            font-size: 10.5px; font-weight: 700; vertical-align: middle;
+            background: rgba(243,154,203,0.22); border: 1px solid rgba(255,195,230,0.45);
+        }
+        body.hub-light .soc-cmt-reply-badge { background: #ffe4f2; border-color: #f4b2d3; color: #8c2e5e; }
+        .soc-reply-thread {
+            margin: 5px 0 4px 12px; padding: 6px 0 4px 10px;
+            border-left: 2px solid rgba(243,154,203,0.55);
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .soc-reply-item {
+            font-size: 12px; line-height: 1.45; padding: 4px 7px; border-radius: 10px;
+            background: rgba(255,255,255,0.05); word-break: break-word;
+        }
+        body.hub-light .soc-reply-item { background: rgba(255,255,255,0.85); }
+        .soc-reply-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+        .soc-reply-mini-btn {
+            padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+            border: 1px solid rgba(255,205,235,0.45); background: rgba(243,154,203,0.2); color: inherit;
+            font-family: inherit;
+        }
+        body.hub-light .soc-reply-mini-btn { background: #fff0f8; border-color: #f2b4d4; color: #7c2856; }
+        .soc-reply-form { display: flex; gap: 6px; margin-top: 4px; }
+        .soc-reply-input {
+            flex: 1; min-width: 0; padding: 6px 11px; border-radius: 999px;
+            border: 1px solid rgba(255,215,240,0.34); background: rgba(255,255,255,0.08);
+            color: inherit; font-family: inherit; font-size: 12.5px; outline: none;
+        }
+        body.hub-light .soc-reply-input { background: #fff; border-color: #f2bdd8; color: #5e2445; }
+        @media (max-width: 640px) { .soc-reply-input { font-size: 16px; } }
+    `;
+    document.head.appendChild(css);
+
+    /* =========================================================================
+       1. DỌN SẠCH (...) TRONG STORAGE (MXH + CHECK PHONE)
+       ========================================================================= */
     function cleanPhoneObj(d) {
         if (!d || typeof d !== "object") return d;
-        if (Array.isArray(d.chats)) {
-            d.chats.forEach(c => {
-                if (!c) return;
-                c.sender = stripParens(c.sender) || c.sender;
-                c.relation = "";
-            });
-        }
+        if (Array.isArray(d.chats)) d.chats.forEach(c => { if (c) { c.sender = stripParens(c.sender) || c.sender; c.relation = ""; } });
         if (Array.isArray(d.calls)) d.calls.forEach(cl => { if (cl) cl.contact = stripParens(cl.contact) || cl.contact; });
         if (Array.isArray(d.social1?.posts)) d.social1.posts.forEach(pt => { if (pt) pt.author = stripParens(pt.author) || pt.author; });
         if (Array.isArray(d.social2?.posts)) d.social2.posts.forEach(pt => { if (pt) pt.author = stripParens(pt.author) || pt.author; });
@@ -7945,13 +7986,18 @@ CHỈ trả về DUY NHẤT 1 JSON:
             if (!pt) return;
             pt.author = stripParens(pt.author) || pt.author;
             if (Array.isArray(pt.comments)) {
-                pt.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; });
+                pt.comments.forEach(c => {
+                    if (!c) return;
+                    c.author = stripParens(c.author) || c.author;
+                    if (Array.isArray(c.replies)) {
+                        c.replies.forEach(r => { if (r) r.author = stripParens(r.author) || r.author; });
+                    }
+                });
             }
         });
         return arr;
     }
 
-    /* 1. Dọn sạch toàn bộ đóng ngoặc (thân phận) đang lưu sẵn trong máy */
     function cleanAllStoredData() {
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
@@ -7965,17 +8011,16 @@ CHỈ trả về DUY NHẤT 1 JSON:
                     if (obj) localStorage.setItem(k, JSON.stringify(cleanPhoneObj(obj)));
                 } else if (k.startsWith("khuVuon_charPhoneHist_")) {
                     const hist = JSON.parse(localStorage.getItem(k) || "[]");
-                    if (Array.isArray(hist)) {
-                        hist.forEach(h => { if (h?.data) cleanPhoneObj(h.data); });
-                        localStorage.setItem(k, JSON.stringify(hist));
-                    }
+                    if (Array.isArray(hist)) { hist.forEach(h => { if (h?.data) cleanPhoneObj(h.data); }); localStorage.setItem(k, JSON.stringify(hist)); }
                 }
             } catch {}
         }
     }
     cleanAllStoredData();
 
-    /* 2. Ép AI không ghi (thân phận) + tự lọc đầu ra JSON + giữ logic Char tự nhiên */
+    /* =========================================================================
+       2. CHỐNG OOC + CHAR TỰ NHIÊN + CẤM ĐÓNG NGOẶC (...)
+       ========================================================================= */
     const _prevCallGemini = callGeminiDirect;
     callGeminiDirect = async function(model, payload) {
         let isSocOrPhone = false;
@@ -7997,8 +8042,8 @@ CHỈ trả về DUY NHẤT 1 JSON:
                         const charShouldCmt = Math.random() < 0.55;
                         if (raw.includes("3 bài đăng") && !charShouldPost) {
                             raw = raw
-                                .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào!\n- Bài 1, 2, 3:")
-                                .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
+                                .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 người khác nhau trong cộng đồng** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào!\n- Bài 1, 2, 3:")
+                                .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 người khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
                         }
                         if (raw.includes("[SỰ KIỆN]: Người chơi") && !charShouldCmt) {
                             raw = raw
@@ -8033,13 +8078,301 @@ CHỈ trả về DUY NHẤT 1 JSON:
         return res;
     };
 
-    /* 3. LỆNH XÓA TRÊN TRANG MẠNG XÃ HỘI & TRONG CHECK PHONE */
+    /* =========================================================================
+       3. ĐỔI NHÃN TÊN THẬT / CỘNG ĐỒNG + BẤM VÀO BÌNH LUẬN XEM ĐỐI ĐÁP & TRẢ LỜI
+       ========================================================================= */
+    const feedListEl = document.getElementById("socFeedList");
+    const getFeedKey = c => `khuVuon_socialFeed_${currentUser.username}_${c}`;
+    function loadFeed(c) {
+        try { const a = JSON.parse(localStorage.getItem(getFeedKey(c)) || "[]"); return Array.isArray(a) ? a : []; }
+        catch { return []; }
+    }
+    async function saveFeed(c, list) {
+        try { localStorage.setItem(getFeedKey(c), JSON.stringify(list.slice(0, 50))); } catch {}
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "", uname = currentUser?.username;
+        if (base && uname && uname !== "guest") {
+            try {
+                const sk = String(uname).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+                const ck = String(c).replace(/[.#$\[\]\/]/g, "_");
+                await fetch(`${base}/khuVuonUserSync/${sk}/socialFeeds/${encodeURIComponent(ck)}.json`, {
+                    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(list.slice(0, 50))
+                });
+            } catch {}
+        }
+    }
+    function parseJsonSafe(raw) {
+        const cleaned = String(raw || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+        try { return JSON.parse(cleaned); } catch {}
+        const f = cleaned.indexOf("{"), l = cleaned.lastIndexOf("}");
+        if (f !== -1 && l > f) { try { return JSON.parse(cleaned.slice(f, l + 1)); } catch {} }
+        return null;
+    }
+
+    function buildThreadContext() {
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const playerName = p.name || currentUser?.name || "Người chơi";
+        const recentChat = (rpHistory || [])
+            .filter(m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠")))
+            .slice(-8)
+            .map(m => `${m.role === "user" ? playerName : activeRpChar.name}: ${m.text}`)
+            .join("\n---\n");
+        return {
+            playerName,
+            text:
+`[NHÂN VẬT CHÍNH]: ${activeRpChar.name}
+[SYSTEM PROMPT CỦA NHÂN VẬT]: ${currentSystemPrompt}
+[HỒ SƠ NGƯỜI CHƠI]: ${playerName}${p.gender ? ` | ${p.gender}` : ""}${p.bio ? ` | ${p.bio}` : ""}
+${currentRpMemory ? `[KÝ ỨC CHUYỂN SINH]: ${currentRpMemory}\n` : ""}
+[ĐOẠN CHAT GẦN ĐÂY]:\n${recentChat || "(Mới bắt đầu)"}`
+        };
+    }
+
+    let expandedKey = "";
+    let replyBusy = false;
+
+    async function summonThreadReplies(postId, cIdx, userReplyText = null) {
+        if (!activeRpChar || replyBusy) return;
+        const charName = activeRpChar.name;
+        const feed = loadFeed(charName);
+        const post = feed.find(x => x.id === postId);
+        const cmt = post?.comments?.[cIdx];
+        if (!post || !cmt) return;
+
+        cmt.replies = Array.isArray(cmt.replies) ? cmt.replies : [];
+        const ctx = buildThreadContext();
+
+        if (userReplyText) {
+            cmt.replies.push({ role: "user", author: ctx.playerName, text: userReplyText });
+            expandedKey = `${postId}::${cIdx}`;
+            await saveFeed(charName, feed);
+            refreshFeedEnhancements(false);
+        }
+
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) {
+            if (typeof openPlayerKeyModal === "function") openPlayerKeyModal();
+            return showToast("Nhập Key Google AI để mọi người trả lời bình luận nhé! 🔑");
+        }
+
+        replyBusy = true;
+        expandedKey = `${postId}::${cIdx}`;
+        refreshFeedEnhancements(true);
+
+        try {
+            const existingThread = cmt.replies.slice(-8).map(r => `${r.author}: ${r.text}`).join("\n");
+            const allowChar = Math.random() < 0.55 || cmt.role === "char" || post.role === "char" || String(userReplyText || "").toLowerCase().includes(charName.toLowerCase());
+
+            const prompt =
+`Bạn là hệ thống mô phỏng chuỗi trả lời bình luận tự nhiên như mạng xã hội thật.
+${ctx.text}
+
+[BÀI VIẾT]: Tác giả ${post.author} — "${post.content}"
+[BÌNH LUẬN GỐC ĐANG ĐƯỢC NHẮC TỚI]: ${cmt.author}: "${cmt.text}"
+${existingThread ? `[CÁC PHẢN HỒI ĐÃ CÓ DƯỚI BÌNH LUẬN NÀY]:\n${existingThread}\n` : ""}
+${userReplyText ? `[NGƯỜI CHƠI (${ctx.playerName}) VỪA TRẢ LỜI VÀO BÌNH LUẬN NÀY]: "${userReplyText}"` : `[NHIỆM VỤ]: Hãy để ${cmt.author}, các thành viên cộng đồng khác${allowChar ? ` và có thể cả ${charName} (nếu hợp ngữ cảnh & tính cách)` : ""} tương tác đối đáp qua lại tự nhiên dưới bình luận này!`}
+
+[QUY TẮC BẮT BUỘC]:
+1. TUYỆT ĐỐI KHÔNG viết đóng ngoặc ghi chú thân phận/vai trò sau tên (CẤM "(Bạn thân)", "(Lớp trưởng)", "(Thích thầm)"...). Chỉ dùng tên hoặc biệt danh tự nhiên.
+2. Nếu ${charName} có trả lời ("role": "char"), phải giữ 100% khẩu khí & tính cách trong System Prompt; nếu không hợp lúc thì chỉ để cộng đồng ("role": "npc") đối đáp với nhau.
+3. Tạo **2 đến 4 câu phản hồi** nối tiếp tự nhiên, có thể @tag tên nhau.
+CHỈ trả về DUY NHẤT 1 JSON:
+{
+  "replies": [
+    { "role": "npc hoặc char", "author": "Tên tự nhiên", "text": "Nội dung trả lời" }
+  ]
+}`;
+            const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            });
+            const parsed = parseJsonSafe(reply);
+            const curFeed = loadFeed(charName);
+            const tPost = curFeed.find(x => x.id === postId);
+            const tCmt = tPost?.comments?.[cIdx];
+            if (tCmt && parsed && Array.isArray(parsed.replies)) {
+                tCmt.replies = Array.isArray(tCmt.replies) ? tCmt.replies : [];
+                parsed.replies.forEach(r => {
+                    tCmt.replies.push({
+                        role: r.role === "char" ? "char" : "npc",
+                        author: stripParens(r.author) || (r.role === "char" ? charName : "Bạn mạng"),
+                        text: r.text || ""
+                    });
+                });
+                await saveFeed(charName, curFeed);
+            }
+        } catch (err) {
+            showToast("⚠ " + err.message);
+        } finally {
+            replyBusy = false;
+            document.querySelector("#socFilterPills .soc-pill.active")?.click();
+        }
+    }
+
+    function polishSocialUI() {
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const playerName = p.name || currentUser?.name || "Bạn";
+        const charName = activeRpChar ? activeRpChar.name : "Tác giả";
+
+        const sub = document.getElementById("socPlatformSub");
+        if (sub) sub.textContent = "Bảng tin kết nối mọi người ♡";
+
+        const postTxt = document.getElementById("socPostText");
+        if (postTxt) postTxt.placeholder = "Hôm nay bạn muốn chia sẻ gì thế?...";
+
+        const genBtn = document.getElementById("socGenNewBtn");
+        if (genBtn && !genBtn.disabled) genBtn.textContent = "🎲 Bảng tin mới";
+
+        const pChar = document.querySelector('#socFilterPills .soc-pill[data-sf="char"]');
+        const pNpc = document.querySelector('#socFilterPills .soc-pill[data-sf="npc"]');
+        const pUser = document.querySelector('#socFilterPills .soc-pill[data-sf="user"]');
+        if (pChar) pChar.textContent = `🌸 ${charName}`;
+        if (pNpc) pNpc.textContent = "🌐 Cộng đồng";
+        if (pUser) pUser.textContent = `💖 ${playerName}`;
+
+        if (!feedListEl) return;
+        feedListEl.querySelectorAll(".soc-post-card").forEach(card => {
+            const nameEl = card.querySelector(".soc-author-wrap > div > div:first-child");
+            const badge = card.querySelector(".soc-role-tag");
+            if (badge) {
+                const bt = badge.textContent || "";
+                if (bt.includes("Nhân vật")) badge.textContent = "✓";
+                else if (bt.includes("NPC")) badge.textContent = "🌐 Cộng đồng";
+                else if (bt.includes("Bạn")) badge.textContent = `💖 ${playerName}`;
+            }
+            if (nameEl && nameEl.firstChild && nameEl.firstChild.nodeType === 3) {
+                const cleaned = stripParens(nameEl.firstChild.textContent);
+                if (cleaned) nameEl.firstChild.textContent = cleaned + " ";
+            }
+
+            const moreBtn = card.querySelector(".js-soc-more");
+            if (moreBtn && !moreBtn.disabled) moreBtn.textContent = "💬 Thêm bình luận";
+
+            card.querySelectorAll(".soc-cmt-author").forEach(ca => {
+                const raw = ca.textContent || "";
+                const hasColon = raw.endsWith(":");
+                const clean = stripParens(hasColon ? raw.slice(0, -1) : raw);
+                ca.textContent = clean + (hasColon ? ":" : "");
+            });
+        });
+    }
+
+    function enhanceCommentThreads(showLoading = false) {
+        if (!feedListEl || !activeRpChar) return;
+        const charName = activeRpChar.name;
+        const sf = document.querySelector("#socFilterPills .soc-pill.active")?.dataset.sf || "all";
+        const feed = loadFeed(charName);
+        const filtered = sf === "all" ? feed : feed.filter(pt => pt.role === sf);
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const playerName = p.name || currentUser?.name || "Bạn";
+
+        feedListEl.querySelectorAll(".soc-post-card").forEach((card, cardIdx) => {
+            const post = filtered[cardIdx];
+            if (!post || !Array.isArray(post.comments)) return;
+
+            card.querySelectorAll(".soc-reply-thread").forEach(el => el.remove());
+
+            card.querySelectorAll(".soc-cmt-item").forEach((cmtEl, cIdx) => {
+                const cmtData = post.comments[cIdx];
+                if (!cmtData) return;
+                const cKey = `${post.id}::${cIdx}`;
+                const replies = Array.isArray(cmtData.replies) ? cmtData.replies : [];
+                const isOpen = expandedKey === cKey;
+
+                cmtEl.querySelectorAll(".soc-cmt-reply-badge").forEach(b => b.remove());
+                const badge = document.createElement("span");
+                badge.className = "soc-cmt-reply-badge";
+                badge.textContent = replies.length ? `↳ ${replies.length} phản hồi` : "💬 Trả lời";
+                cmtEl.appendChild(badge);
+
+                if (!cmtEl.dataset.replyBound) {
+                    cmtEl.dataset.replyBound = "1";
+                    cmtEl.title = "Bấm để xem tương tác hoặc trả lời bình luận này";
+                    cmtEl.addEventListener("click", e => {
+                        e.stopPropagation();
+                        expandedKey = (expandedKey === cKey) ? "" : cKey;
+                        refreshFeedEnhancements(false);
+                    });
+                }
+
+                if (replies.length > 0 || isOpen) {
+                    const threadBox = document.createElement("div");
+                    threadBox.className = "soc-reply-thread";
+                    threadBox.addEventListener("click", e => e.stopPropagation());
+
+                    if (isOpen || replies.length <= 2) {
+                        replies.forEach(r => {
+                            const rEl = document.createElement("div");
+                            rEl.className = "soc-reply-item";
+                            const ico = r.role === "char" ? "🌸" : (r.role === "user" ? "💖" : "💬");
+                            rEl.innerHTML = `<span class="soc-cmt-author">${ico} ${escapeHtml(stripParens(r.author) || "Ẩn danh")}:</span><span>${escapeHtml(r.text || "")}</span>`;
+                            threadBox.appendChild(rEl);
+                        });
+                    } else {
+                        const previewHint = document.createElement("div");
+                        previewHint.className = "soc-reply-item";
+                        previewHint.style.cssText = "cursor:pointer;opacity:0.85;font-weight:700;";
+                        previewHint.textContent = `👆 Bấm để xem tất cả ${replies.length} lượt tương tác qua lại...`;
+                        previewHint.addEventListener("click", () => { expandedKey = cKey; refreshFeedEnhancements(false); });
+                        threadBox.appendChild(previewHint);
+                    }
+
+                    if (isOpen) {
+                        if (showLoading && replyBusy) {
+                            const ld = document.createElement("div");
+                            ld.style.cssText = "font-size:11px;opacity:0.8;";
+                            ld.textContent = "⏳ Mọi người đang gõ phản hồi...";
+                            threadBox.appendChild(ld);
+                        }
+                        const actRow = document.createElement("div");
+                        actRow.className = "soc-reply-actions";
+                        const summonBtn = document.createElement("button");
+                        summonBtn.type = "button";
+                        summonBtn.className = "soc-reply-mini-btn";
+                        summonBtn.disabled = replyBusy;
+                        summonBtn.textContent = replies.length ? "👀 Xem mọi người rep tiếp" : "👀 Xem mọi người tương tác";
+                        summonBtn.addEventListener("click", () => summonThreadReplies(post.id, cIdx, null));
+                        actRow.appendChild(summonBtn);
+                        threadBox.appendChild(actRow);
+
+                        const rForm = document.createElement("form");
+                        rForm.className = "soc-reply-form";
+                        const cleanTargetName = stripParens(cmtData.author) || "bạn";
+                        rForm.innerHTML = `<input type="text" class="soc-reply-input" placeholder="Trả lời ${escapeHtml(cleanTargetName)} với tư cách ${escapeHtml(playerName)}..."><button type="submit" class="btn sm" style="padding:4px 11px;font-size:11.5px;">Gửi</button>`;
+                        rForm.addEventListener("submit", e => {
+                            e.preventDefault(); e.stopPropagation();
+                            const inp = rForm.querySelector(".soc-reply-input");
+                            const val = inp?.value?.trim();
+                            if (!val) return;
+                            inp.value = "";
+                            summonThreadReplies(post.id, cIdx, val);
+                        });
+                        threadBox.appendChild(rForm);
+                    }
+
+                    cmtEl.after(threadBox);
+                }
+            });
+        });
+    }
+
+    let isUpdatingFeed = false;
+    function refreshFeedEnhancements(showLoading = false) {
+        if (isUpdatingFeed) return;
+        isUpdatingFeed = true;
+        try {
+            polishSocialUI();
+            enhanceCommentThreads(showLoading);
+        } finally {
+            isUpdatingFeed = false;
+        }
+    }
+
+    /* =========================================================================
+       4. NÚT XÓA HẾT BÀI (MXH) & XÓA MÁY (CHECK PHONE) + QUAN SÁT DOM
+       ========================================================================= */
     const socFilterBar = document.querySelector("#socialScreen .soc-filter-bar");
     if (socFilterBar && !document.getElementById("socClearAllBtn")) {
         const clrBtn = document.createElement("button");
-        clrBtn.type = "button";
-        clrBtn.id = "socClearAllBtn";
-        clrBtn.className = "soc-pill";
+        clrBtn.type = "button"; clrBtn.id = "socClearAllBtn"; clrBtn.className = "soc-pill";
         clrBtn.style.cssText = "border-color:#ff7b9f;color:#ffc2d4;background:rgba(255,80,120,0.2);";
         clrBtn.textContent = "🗑 Xóa hết bài";
         clrBtn.addEventListener("click", async () => {
@@ -8057,7 +8390,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 } catch {}
             }
             document.querySelector("#socFilterPills .soc-pill.active")?.click();
-            showToast("🗑 Đã xóa sạch bảng tin! Bấm '🎲 Char/NPC đăng bài' để tạo mới nhé.");
+            showToast("🗑 Đã xóa sạch bảng tin! Bấm '🎲 Bảng tin mới' để tạo lại nhé.");
         });
         socFilterBar.appendChild(clrBtn);
     }
@@ -8065,14 +8398,11 @@ CHỈ trả về DUY NHẤT 1 JSON:
     const phoneActions = document.querySelector("#rpPhoneModal .actions");
     if (phoneActions && !document.getElementById("phWipeBtn")) {
         const wipeBtn = document.createElement("button");
-        wipeBtn.type = "button";
-        wipeBtn.id = "phWipeBtn";
-        wipeBtn.className = "btn sm secondary";
+        wipeBtn.type = "button"; wipeBtn.id = "phWipeBtn"; wipeBtn.className = "btn sm secondary";
         wipeBtn.textContent = "🗑 Xóa máy";
         const closeBtn = document.getElementById("phCloseBtn");
         if (closeBtn) phoneActions.insertBefore(wipeBtn, closeBtn);
         else phoneActions.appendChild(wipeBtn);
-
         wipeBtn.addEventListener("click", () => {
             if (!activeRpChar) return;
             if (!confirm(`Xóa sạch dữ liệu Check Phone của ${activeRpChar.name}?`)) return;
@@ -8084,21 +8414,382 @@ CHỈ trả về DUY NHẤT 1 JSON:
         });
     }
 
-    /* 4. Ẩn nốt mọi (...) còn lọt trong DOM khi mở Check Phone hoặc MXH */
-    const hideParensInDom = root => {
-        if (!root) return;
-        root.querySelectorAll(".phone-card-top small").forEach(sm => {
-            if (!sm.textContent.includes("(Bạn)")) sm.style.display = "none";
-        });
-    };
-    const phScroll = document.getElementById("phScrollArea");
-    if (phScroll) new MutationObserver(() => hideParensInDom(phScroll)).observe(phScroll, { childList: true, subtree: true });
-
-    // Cập nhật lại giao diện ngay nếu đang đứng ở trang MXH
-    if (document.getElementById("socialScreen")?.classList.contains("active")) {
-        document.querySelector("#socFilterPills .soc-pill.active")?.click();
+    if (feedListEl) {
+        new MutationObserver(() => {
+            if (!isUpdatingFeed) refreshFeedEnhancements(false);
+        }).observe(feedListEl, { childList: true });
     }
+    const socScreen = document.getElementById("socialScreen");
+    if (socScreen) {
+        new MutationObserver(() => {
+            if (socScreen.classList.contains("active")) {
+                cleanAllStoredData();
+                refreshFeedEnhancements(false);
+            }
+        }).observe(socScreen, { attributes: true, attributeFilter: ["class"] });
+    }
+    const phScroll = document.getElementById("phScrollArea");
+    if (phScroll) {
+        new MutationObserver(() => {
+            phScroll.querySelectorAll(".phone-card-top small").forEach(sm => {
+                if (!sm.textContent.includes("(Bạn)")) sm.style.display = "none";
+            });
+        }).observe(phScroll, { childList: true, subtree: true });
+    }
+
+    refreshFeedEnhancements(false);
+})();
+</script> <script>
+/* === THAY 18 ICON TÙY CHỈNH (TỰ TÁCH NỀN TRẮNG + GHÉP ĐÚNG CHỮ) === */
+(function applyAll18CustomIcons() {
+    const ICON_URLS = {
+        view:      "https://i.postimg.cc/kMfhjnQw/IMG-5680.jpg", // bấm để xem
+        typing:    "https://i.postimg.cc/wTr4p0bG/IMG-5681.jpg", // Mọi người đang gõ phản hồi
+        interact:  "https://i.postimg.cc/C1JJ6Nqm/IMG-5682.jpg", // Xem mọi người tương tác
+        char:      "https://i.postimg.cc/m2KjqhtJ/IMG-5664.jpg", // Trước tên Char
+        community: "https://i.postimg.cc/GtVFZShJ/IMG-5671.jpg", // Cộng đồng
+        comment:   "https://i.postimg.cc/yxmcWhm4/IMG-5678.jpg", // Thêm bình luận / trả lời / nhắn 5 tin
+        user:      "https://i.postimg.cc/FKpj9KHR/IMG-5665.jpg", // Trước tên User
+        gift:      "https://i.postimg.cc/dQLfDhZf/IMG-5670.jpg", // Túi đồ ăn / tặng 1 món quà
+        newpost:   "https://i.postimg.cc/6QWjKqN5/IMG-5662.jpg", // Đăng bài mới của bạn
+        menu:      "https://i.postimg.cc/FR1Tf6z1/IMG-5669.jpg", // Menu
+        imgdesc:   "https://i.postimg.cc/bN132kyJ/IMG-5660.jpg", // Mô tả ảnh
+        feed:      "https://i.postimg.cc/259wfxwg/IMG-5661.jpg", // Bảng tin mới
+        instagram: "https://i.postimg.cc/PfwMBY86/IMG-5659.jpg", // Instagram
+        delpost:   "https://i.postimg.cc/tg8x5vDg/IMG-5668.jpg", // Xoá bài
+        publish:   "https://i.postimg.cc/dVxksNbR/IMG-5666.jpg", // Đăng bài
+        checkin:   "https://i.postimg.cc/QCfN6HhG/IMG-5677.jpg", // Điểm danh khu vườn
+        explore:   "https://i.postimg.cc/RF9M4cZ7/IMG-5679.jpg", // Ghé thăm hồi ức
+        chat15:    "https://i.postimg.cc/nLKJRCGY/IMG-5674.jpg"  // Nhắn 15 tin
+    };
+
+    const cutPngs = { ...ICON_URLS };
+
+    const css = document.createElement("style");
+    css.textContent = `
+        .kv-cico {
+            width: 19px; height: 19px; object-fit: contain;
+            vertical-align: -4px; flex-shrink: 0; display: inline-block; pointer-events: none;
+        }
+        .kv-cico.sm { width: 16px; height: 16px; vertical-align: -3px; }
+        .kv-cico.lg { width: 28px; height: 28px; vertical-align: middle; }
+        #rpUnifiedMenuBtn, #socGenNewBtn, #socPublishBtn, .soc-pill, .soc-act-btn,
+        .soc-reply-mini-btn, .soc-role-tag, .quest-info strong {
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .quest-info strong { display: flex !important; align-items: center; gap: 6px; }
+        .soc-cmt-reply-badge { display: inline-flex !important; align-items: center; gap: 4px; }
+        .ph-app-ico .kv-cico.lg { width: 32px; height: 32px; }
+    `;
+    document.head.appendChild(css);
+
+    function cutWhiteBg(key, url) {
+        function run(im) {
+            const rawW = im.width, rawH = im.height;
+            if (!rawW || !rawH) return;
+            const sc = Math.min(1, 180 / Math.max(rawW, rawH));
+            const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
+            const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d"); ctx.drawImage(im, 0, 0, rawW, rawH, 0, 0, W, H);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isW = i => {
+                const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                return d[p + 3] < 25 || (Math.min(r, g, b) > 218 && (Math.max(r, g, b) - Math.min(r, g, b)) < 32);
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
+                if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
+            }
+            ctx.putImageData(id, 0, 0);
+            cutPngs[key] = cv.toDataURL("image/png");
+            document.querySelectorAll(`img.kv-cico[data-cico="${key}"]`).forEach(el => { el.src = cutPngs[key]; });
+        }
+        let triedProxy = false;
+        const im = new Image(); im.crossOrigin = "anonymous";
+        im.onload = () => { try { run(im); } catch {} };
+        im.onerror = () => {
+            if (triedProxy) return;
+            triedProxy = true;
+            im.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=180&output=png`;
+        };
+        im.src = url;
+    }
+
+    Object.entries(ICON_URLS).forEach(([k, u]) => cutWhiteBg(k, u));
+
+    function makeIco(key, cls = "") {
+        const img = document.createElement("img");
+        img.className = "kv-cico" + (cls ? " " + cls : "");
+        img.dataset.cico = key;
+        img.src = cutPngs[key];
+        img.alt = "";
+        return img;
+    }
+
+    function stripEmojiFromTextNodes(el, regex) {
+        if (!el) return;
+        Array.from(el.childNodes).forEach(n => {
+            if (n.nodeType === 3) {
+                const cleaned = n.textContent.replace(regex, "").replace(/^\s+/, "");
+                if (cleaned !== n.textContent) n.textContent = cleaned;
+            }
+        });
+    }
+
+    function setLeadingIcon(el, key, stripRegex, cls = "") {
+        if (!el) return;
+        stripEmojiFromTextNodes(el, stripRegex);
+        let img = el.querySelector(`img.kv-cico[data-cico="${key}"]`);
+        if (!img) {
+            el.querySelectorAll("img.kv-cico").forEach(old => old.remove());
+            img = makeIco(key, cls);
+            el.insertBefore(img, el.firstChild);
+        } else if (img.src !== cutPngs[key]) {
+            img.src = cutPngs[key];
+        }
+    }
+
+    let isBusy = false;
+    function applyAllIconsNow() {
+        if (isBusy) return;
+        isBusy = true;
+        try {
+            const p = typeof getPersona === "function" ? getPersona() : {};
+            const playerName = (p.name || currentUser?.name || "Bạn").trim();
+            const charName = (activeRpChar?.name || "").trim();
+
+            /* 1. Menu */
+            setLeadingIcon(document.getElementById("rpUnifiedMenuBtn"), "menu", /⚙️\s*/g, "sm");
+            setLeadingIcon(document.querySelector("#rpControlModal h3"), "menu", /⚙️\s*/g);
+
+            /* 2. Trang Mạng Xã Hội: Đăng bài mới, Mô tả ảnh, Đăng bài, Bảng tin mới, Xóa hết bài */
+            const newPostLbl = document.querySelector("#socialScreen .soc-box .field-label");
+            if (newPostLbl && newPostLbl.textContent.includes("Đăng bài mới")) {
+                setLeadingIcon(newPostLbl, "newpost", /✍️\s*/g);
+            }
+            const imgDescInp = document.getElementById("socPostImgDesc");
+            if (imgDescInp) {
+                if (imgDescInp.placeholder.includes("🖼")) imgDescInp.placeholder = imgDescInp.placeholder.replace(/🖼\s*/g, "");
+                const row = imgDescInp.parentNode;
+                if (row && !row.querySelector('img.kv-cico[data-cico="imgdesc"]')) {
+                    row.insertBefore(makeIco("imgdesc"), imgDescInp);
+                }
+            }
+            setLeadingIcon(document.getElementById("socPublishBtn"), "publish", /✨\s*/g, "sm");
+            setLeadingIcon(document.getElementById("socGenNewBtn"), "feed", /🎲\s*/g, "sm");
+            setLeadingIcon(document.getElementById("socClearAllBtn"), "delpost", /🗑\s*/g, "sm");
+
+            /* 3. Nút lọc Char / Cộng đồng / User */
+            setLeadingIcon(document.querySelector('#socFilterPills .soc-pill[data-sf="char"]'), "char", /🌸\s*/g, "sm");
+            setLeadingIcon(document.querySelector('#socFilterPills .soc-pill[data-sf="npc"]'), "community", /🌐\s*/g, "sm");
+            setLeadingIcon(document.querySelector('#socFilterPills .soc-pill[data-sf="user"]'), "user", /💖\s*/g, "sm");
+
+            /* 4. Instagram trên tiêu đề MXH */
+            const socNavTitle = document.getElementById("socNavTitle");
+            if (socNavTitle && /instagram/i.test(socNavTitle.textContent)) {
+                setLeadingIcon(socNavTitle, "instagram", /(?:🌸|📸|🌐)\s*/g);
+            }
+            const socPlatTitle = document.getElementById("socPlatformTitle");
+            if (socPlatTitle && /instagram/i.test(socPlatTitle.textContent)) {
+                setLeadingIcon(socPlatTitle, "instagram", /(?:🌸|📸|🌐)\s*/g);
+            }
+
+            /* 5. Các bài đăng & bình luận trong #socFeedList */
+            const feedList = document.getElementById("socFeedList");
+            if (feedList) {
+                feedList.querySelectorAll(".soc-post-card").forEach(card => {
+                    const roleTag = card.querySelector(".soc-role-tag");
+                    const nameBox = card.querySelector(".soc-author-wrap > div > div:first-child");
+                    if (roleTag && nameBox) {
+                        const rt = roleTag.textContent || "";
+                        if (rt.includes("Cộng đồng") || rt.includes("NPC")) {
+                            setLeadingIcon(roleTag, "community", /(?:🌐|👤)\s*/g, "sm");
+                        } else if (rt.includes("✓") || rt.includes("Nhân vật")) {
+                            if (!nameBox.querySelector('img.kv-cico[data-cico="char"]')) {
+                                nameBox.insertBefore(makeIco("char", "sm"), nameBox.firstChild);
+                            }
+                        } else if (rt.includes(playerName) || rt.includes("Bạn")) {
+                            setLeadingIcon(roleTag, "user", /💖\s*/g, "sm");
+                        }
+                    }
+
+                    const subMeta = card.querySelector(".soc-author-wrap > div > div:nth-child(2)");
+                    if (subMeta && /instagram/i.test(subMeta.textContent) && !subMeta.querySelector('img.kv-cico[data-cico="instagram"]')) {
+                        subMeta.insertBefore(makeIco("instagram", "sm"), subMeta.firstChild);
+                    }
+
+                    const imgBox = card.querySelector(".soc-imgbox");
+                    if (imgBox) setLeadingIcon(imgBox, "imgdesc", /🖼\s*/g, "sm");
+
+                    const delBtn = card.querySelector(".js-soc-del");
+                    if (delBtn) {
+                        delBtn.textContent = "";
+                        delBtn.appendChild(makeIco("delpost", "sm"));
+                    }
+
+                    const moreBtn = card.querySelector(".js-soc-more");
+                    if (moreBtn && !moreBtn.disabled) setLeadingIcon(moreBtn, "comment", /(?:💬|🔥)\s*/g, "sm");
+
+                    /* Trạng thái đang gõ phản hồi */
+                    card.querySelectorAll(".soc-comments-wrap > div, .soc-reply-thread > div").forEach(d => {
+                        if (d.textContent.includes("đang gõ phản hồi") || d.textContent.includes("đang ùa vào bình luận") || d.textContent.includes("đang có người trả lời")) {
+                            setLeadingIcon(d, "typing", /(?:⏳|🔥)\s*/g, "sm");
+                        }
+                    });
+
+                    /* Bình luận & Phản hồi */
+                    card.querySelectorAll(".soc-cmt-author").forEach(ca => {
+                        const txt = ca.textContent || "";
+                        const cleanName = txt.replace(/^[🌸💖💬👤\s]+/, "").replace(/:$/, "").trim();
+                        if (txt.includes("🌸") || (charName && cleanName === charName)) {
+                            setLeadingIcon(ca, "char", /[🌸💖💬👤]\s*/g, "sm");
+                        } else if (txt.includes("💖") || (playerName && cleanName === playerName)) {
+                            setLeadingIcon(ca, "user", /[🌸💖💬👤]\s*/g, "sm");
+                        }
+                    });
+
+                    card.querySelectorAll(".soc-cmt-reply-badge").forEach(b => {
+                        if (b.textContent.includes("Trả lời")) setLeadingIcon(b, "comment", /💬\s*/g, "sm");
+                    });
+
+                    card.querySelectorAll(".soc-reply-item").forEach(ri => {
+                        if (ri.textContent.includes("Bấm để xem")) setLeadingIcon(ri, "view", /👆\s*/g, "sm");
+                    });
+
+                    card.querySelectorAll(".soc-reply-mini-btn").forEach(mb => {
+                        if (!mb.disabled && mb.textContent.includes("Xem mọi người")) {
+                            setLeadingIcon(mb, "interact", /👀\s*/g, "sm");
+                        }
+                    });
+                });
+            }
+
+            /* 6. Bảng Tương tác (#rpGiftPhoneModal) & Túi Đồ Ăn (#rpGiftModal) */
+            const qhGift = document.getElementById("qhOpenGiftBtn");
+            if (qhGift) {
+                const sp = qhGift.querySelector("span");
+                if (sp && sp.textContent.includes("🎁")) {
+                    sp.textContent = "";
+                    sp.appendChild(makeIco("gift", "lg"));
+                }
+            }
+            const qhSoc = document.getElementById("qhOpenSocialBtn");
+            if (qhSoc) {
+                const sp = qhSoc.querySelector("span");
+                if (sp && sp.textContent.includes("🌐")) {
+                    sp.textContent = "";
+                    sp.appendChild(makeIco("community", "lg"));
+                }
+            }
+            setLeadingIcon(document.querySelector("#rpGiftModal h3"), "gift", /🎁\s*/g);
+            setLeadingIcon(document.querySelector("#menuSocialTile .rp-menu-ico"), "community", /🌐\s*/g);
+
+            /* 7. Nhiệm Vụ trong Quán Quà (#shopQuestsBox) */
+            document.querySelectorAll("#shopQuestsBox .quest-info strong").forEach(st => {
+                const t = st.textContent || "";
+                if (t.includes("Điểm danh Khu Vườn")) setLeadingIcon(st, "checkin", /☀️\s*/g);
+                else if (t.includes("Nhắn 5 tin nhắn")) setLeadingIcon(st, "comment", /💬\s*/g);
+                else if (t.includes("Nhắn 15 tin nhắn")) setLeadingIcon(st, "chat15", /📜\s*/g);
+                else if (t.includes("Tặng 1 món quà")) setLeadingIcon(st, "gift", /🎁\s*/g);
+                else if (t.includes("Ghé thăm Hồi ức")) setLeadingIcon(st, "explore", /✨\s*/g);
+            });
+
+            /* 8. Trong Check Phone (#rpPhoneModal): Instagram + Mô tả ảnh + Bấm để xem */
+            const phScroll = document.getElementById("phScrollArea");
+            if (phScroll) {
+                phScroll.querySelectorAll(".ph-app-btn").forEach(ab => {
+                    const lb = ab.querySelector(".ph-app-label");
+                    const ic = ab.querySelector(".ph-app-ico span");
+                    if (lb && ic && /instagram/i.test(lb.textContent)) {
+                        ic.textContent = "";
+                        ic.appendChild(makeIco("instagram", "lg"));
+                    }
+                });
+                const subHdr = phScroll.querySelector(".ph-sub-header span");
+                if (subHdr && /instagram/i.test(subHdr.textContent)) {
+                    setLeadingIcon(subHdr, "instagram", /(?:🌸|📸|🌐)\s*/g, "sm");
+                }
+                phScroll.querySelectorAll(".ph-social-imgbox").forEach(ib => setLeadingIcon(ib, "imgdesc", /🖼\s*/g, "sm"));
+                phScroll.querySelectorAll(".phone-card-sub").forEach(sub => {
+                    if (sub.textContent.includes("Bấm")) setLeadingIcon(sub, "view", /👆\s*/g, "sm");
+                });
+                phScroll.querySelectorAll(".phone-card-item.is-user-thread .phone-card-top span:first-child").forEach(sp => {
+                    if (sp.textContent.includes("(Bạn)")) setLeadingIcon(sp, "user", /💬\s*/g, "sm");
+                });
+            }
+            const dock1 = document.getElementById("phDockSoc1");
+            if (dock1 && /instagram/i.test(dock1.title || "")) {
+                if (!dock1.querySelector('img.kv-cico[data-cico="instagram"]')) {
+                    dock1.textContent = "";
+                    dock1.appendChild(makeIco("instagram"));
+                }
+            }
+        } finally {
+            isBusy = false;
+        }
+    }
+
+    const obs = new MutationObserver(() => { if (!isBusy) applyAllIconsNow(); });
+    [
+        "socFeedList", "socialScreen", "shopQuestsBox", "phScrollArea",
+        "phDockBar", "rpUnifiedMenuBtn", "socGenNewBtn", "socFilterPills"
+    ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "title", "disabled"] });
+    });
+
+    applyAllIconsNow();
 })();
 </script>
+ <script>
+/* === ĐỔI NỀN TRANG MẠNG XÃ HỘI SANG GIF MỚI === */
+(function setSocialGifBackground() {
+    const SOC_BG_GIF = "https://i.postimg.cc/j2w311YF/IMG-5672.gif";
+    const socScreen = document.getElementById("socialScreen");
+    if (!socScreen) return;
+
+    const css = document.createElement("style");
+    css.textContent = `
+        #socialScreen { background: #261b44 !important; }
+        body.hub-light #socialScreen { background: #ffeaf5 !important; }
+        #socialScreen .hub-starfall { display: none !important; }
+        #socialScreen:not(.active) .soc-bg-gif { display: none !important; }
+        .soc-bg-gif {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image: url("${SOC_BG_GIF}");
+            background-position: center; background-size: cover; background-repeat: no-repeat;
+        }
+        .soc-bg-tint {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1;
+            background: rgba(24,15,48,0.38);
+        }
+        body.hub-light .soc-bg-tint { background: rgba(255,240,250,0.28); }
+        body.anti-lag .soc-bg-gif { display: none !important; }
+    `;
+    document.head.appendChild(css);
+
+    if (!socScreen.querySelector(".soc-bg-gif")) {
+        const bg = document.createElement("div");
+        bg.className = "soc-bg-gif";
+        bg.setAttribute("aria-hidden", "true");
+        const tint = document.createElement("div");
+        tint.className = "soc-bg-tint";
+        tint.setAttribute("aria-hidden", "true");
+        socScreen.insertBefore(tint, socScreen.firstChild);
+        socScreen.insertBefore(bg, socScreen.firstChild);
+    }
+})();
+</script>   
 </body>                   
 </html>
