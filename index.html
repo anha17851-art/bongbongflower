@@ -9664,5 +9664,200 @@ CHỈ trả về DUY NHẤT 1 JSON:
     tryNext();
 })();
 </script>
+   <script>
+/* === XOÁ MODEL KHÔNG DÙNG ĐƯỢC & CHỈ GIỮ MODEL THẬT CHẠY ĐƯỢC TỪ GOOGLE AI === */
+(function fixWorkingModelsOnly() {
+    const sel = document.getElementById("rpModelSelect");
+    const SAVE_KEY = "khuVuon_selectedModel";
+    const BLOCKED_MODELS = new Set([
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-3.5-flash-lite",
+        "gemini-2.0-flash"
+    ]);
+    let modelCache = null;
+
+    /* 1. Xoá ngay mấy dòng model ảo/đã ngừng hoạt động khỏi bảng chọn */
+    function cleanDefaultOptions() {
+        if (!sel) return;
+        sel.innerHTML = `
+            <optgroup label="✅ Model Google AI mặc định">
+                <option value="gemini-2.5-flash">✨ Gemini 2.5 Flash (Nhanh & Thông minh)</option>
+                <option value="gemini-2.5-flash-lite">⚡ Gemini 2.5 Flash-Lite (Siêu nhanh)</option>
+                <option value="gemini-2.5-pro">👑 Gemini 2.5 Pro (Viết sâu & Chi tiết)</option>
+            </optgroup>
+        `;
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (saved && !BLOCKED_MODELS.has(saved) && Array.from(sel.options).some(o => o.value === saved)) {
+            sel.value = saved;
+        } else {
+            sel.value = "gemini-2.5-flash";
+        }
+        if (typeof syncModeSubText === "function") syncModeSubText();
+    }
+
+    /* 2. Hỏi trực tiếp Google lấy đúng danh sách Model thật dùng được với Key */
+    async function fetchRealModels(apiKey) {
+        if (!apiKey) return [];
+        if (modelCache && modelCache.key === apiKey) return modelCache.list;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!resp.ok) return [];
+        const data = await resp.json().catch(() => ({}));
+        const list = (data.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => ({
+                id: String(m.name || "").replace(/^models\//, ""),
+                name: m.displayName || String(m.name || "").replace(/^models\//, "")
+            }))
+            .filter(m =>
+                m.id &&
+                !BLOCKED_MODELS.has(m.id) &&
+                !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisociate/i.test(m.id)
+            );
+
+        /* Đưa các bản Flash mới nhất lên đầu cho dễ chọn */
+        list.sort((a, b) => {
+            const score = id => (/flash/i.test(id) && !/lite/i.test(id) ? 3 : (/flash/i.test(id) ? 2 : (/pro/i.test(id) ? 1 : 0)));
+            return score(b.id) - score(a.id);
+        });
+
+        modelCache = { key: apiKey, list };
+        return list;
+    }
+
+    async function syncDropdownFromGoogle() {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!sel || !apiKey) return;
+        try {
+            const list = await fetchRealModels(apiKey);
+            if (!list.length) return;
+            const prev = localStorage.getItem(SAVE_KEY) || sel.value;
+
+            sel.innerHTML = "";
+            const grp = document.createElement("optgroup");
+            grp.label = "✅ Model thật dùng được trên Key của bạn";
+            list.forEach(m => {
+                const opt = document.createElement("option");
+                opt.value = m.id;
+                const ico = /pro/i.test(m.id) ? "👑" : (/lite/i.test(m.id) ? "⚡" : "✨");
+                opt.textContent = `${ico} ${m.name}`;
+                grp.appendChild(opt);
+            });
+            sel.appendChild(grp);
+
+            const pick = list.find(m => m.id === prev) || list.find(m => /flash/i.test(m.id)) || list[0];
+            if (pick) {
+                sel.value = pick.id;
+                localStorage.setItem(SAVE_KEY, pick.id);
+            }
+            if (typeof syncModeSubText === "function") syncModeSubText();
+        } catch {}
+    }
+
+    /* 3. Cập nhật lại phần chữ hướng dẫn Key cho gọn, không nhắc tên model ảo nữa */
+    const guideFree = document.getElementById("pkGuideFree");
+    if (guideFree) {
+        const firstBold = guideFree.querySelector("b");
+        if (firstBold) firstBold.textContent = "Dùng được ngay các model Flash miễn phí (không cần thẻ ngân hàng):";
+    }
+    const guidePaid = document.getElementById("pkGuidePaid");
+    if (guidePaid) {
+        const firstBold = guidePaid.querySelector("b");
+        if (firstBold) firstBold.textContent = "Dành cho model Pro cao cấp & tăng mạnh lượt chat mỗi phút:";
+    }
+
+    if (sel) {
+        sel.addEventListener("change", () => {
+            localStorage.setItem(SAVE_KEY, sel.value);
+            if (typeof syncModeSubText === "function") syncModeSubText();
+        });
+    }
+
+    /* 4. Gọi AI bằng đúng model thật + tự chuyển sang model thật khác nếu model hiện tại bị 404/429 */
+    callGeminiDirect = async function(model, payload) {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) {
+            throw new Error("NO_GOOGLE_KEY");
+        }
+
+        const safePayload = {
+            ...payload,
+            safetySettings: payload.safetySettings || [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+            ]
+        };
+
+        let targetModel = (!model || BLOCKED_MODELS.has(model))
+            ? (localStorage.getItem(SAVE_KEY) && !BLOCKED_MODELS.has(localStorage.getItem(SAVE_KEY)) ? localStorage.getItem(SAVE_KEY) : "gemini-2.5-flash")
+            : model;
+
+        const realList = await fetchRealModels(apiKey).catch(() => []);
+        if (realList.length && !realList.some(m => m.id === targetModel)) {
+            targetModel = realList[0].id;
+        }
+
+        const tryList = [
+            targetModel,
+            ...realList.filter(m => /flash/i.test(m.id)).map(m => m.id),
+            ...realList.map(m => m.id)
+        ].filter((id, i, arr) => id && !BLOCKED_MODELS.has(id) && arr.indexOf(id) === i).slice(0, 4);
+
+        let lastErr = "Lỗi kết nối Google AI Studio.";
+        for (let i = 0; i < tryList.length; i++) {
+            const m = tryList[i];
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(safePayload)
+            });
+            const data = await resp.json().catch(() => ({}));
+
+            if (resp.ok && !data.error) {
+                localStorage.setItem(SAVE_KEY, m);
+                if (sel && Array.from(sel.options).some(o => o.value === m)) sel.value = m;
+                if (typeof syncModeSubText === "function") syncModeSubText();
+
+                if (safePayload.systemInstruction && data?.usageMetadata && typeof activeRpChar !== "undefined" && activeRpChar) {
+                    const u = data.usageMetadata;
+                    const total = Number(u.totalTokenCount || ((u.promptTokenCount || 0) + (u.candidatesTokenCount || 0)));
+                    const subEl = document.getElementById("rpCharSub");
+                    if (total > 0 && subEl) {
+                        const icon = total >= 45000 ? "🔴" : (total >= 20000 ? "🟡" : "🟢");
+                        subEl.innerHTML = `${icon} <b>${total.toLocaleString("en-US")} tokens</b> • ${escapeHtml(currentUser.name)}`;
+                    }
+                }
+                const rawParts = data?.candidates?.[0]?.content?.parts || [];
+                const reply = rawParts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+                if (!reply) throw new Error("Google AI trả về câu trả lời rỗng.");
+                return { reply, rawParts };
+            }
+
+            const gMsg = data?.error?.message || "";
+            if ((resp.status === 404 || resp.status === 429 || /no longer available|not found|is not supported/i.test(gMsg)) && i < tryList.length - 1) {
+                lastErr = gMsg || `Lỗi ${resp.status}`;
+                continue;
+            }
+            if (resp.status === 429) throw new Error("Hết lượt miễn phí trong phút/ngày (429). Đợi ~1 phút hoặc đổi sang Gmail khác lấy Key mới dán vào nhé!");
+            if (resp.status === 400 || resp.status === 401 || resp.status === 403) throw new Error(`Key bị từ chối (${resp.status}): ${gMsg || "Kiểm tra lại Key Google AI!"}`);
+            throw new Error(gMsg || `Lỗi Google AI (${resp.status})`);
+        }
+        throw new Error(lastErr);
+    };
+
+    /* Tự làm mới danh sách model mỗi khi mở Menu hoặc vừa lưu Key mới */
+    document.getElementById("menuModeTile")?.addEventListener("click", syncDropdownFromGoogle);
+    document.getElementById("savePlayerDedicatedKeyBtn")?.addEventListener("click", () => {
+        modelCache = null;
+        setTimeout(syncDropdownFromGoogle, 120);
+    });
+
+    cleanDefaultOptions();
+    syncDropdownFromGoogle();
+})();
+</script> 
 </body>                   
 </html>
