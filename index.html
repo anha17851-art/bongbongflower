@@ -7855,6 +7855,29 @@ CHỈ trả về DUY NHẤT 1 JSON:
         }
     };
 })();
-</script>         
+</script>   
+    <script>
+/* === ADD-ON CHỐNG OOC: ÉP CHAR ĐĂNG BÀI & BÌNH LUẬN KHỚP 100% SYSTEM PROMPT === */
+(function enforceCharPromptOnSocial() {
+    const _prevCallGemini = callGeminiDirect;
+    callGeminiDirect = async function(model, payload) {
+        try {
+            const parts = payload?.contents?.[0]?.parts;
+            const raw = parts?.[0]?.text;
+            if (typeof raw === "string" && raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]")) {
+                const strictRule =
+`\n\n[QUY TẮC TỐI QUAN TRỌNG KHI CHAR ĐĂNG BÀI & BÌNH LUẬN — CHỐNG OOC]:
+1. Mọi bài đăng ("role": "char") và bình luận của nhân vật chính PHẢI giữ đúng 100% tính cách, khẩu khí, cách xưng hô, mức độ nói nhiều/ít, và dùng/không dùng emoji giống hệt thiết lập trong [THÂN PHẬN & SYSTEM PROMPT CỦA CHAR].
+   - VD: Nếu char lạnh lùng, ít nói hoặc nghiêm túc -> status ngắn gọn, đúng chất, KHÔNG tự thêm icon nhí nhảnh hay nói chuyện quá lố.
+   - Nếu char đang có tâm trạng, giận dỗi, ghen, hoặc tình cảm đặc biệt với người chơi trong đoạn chat -> bài đăng/cmt phải phản ánh đúng tâm trạng đó.
+2. Nội dung bài viết của Char phải gắn với công việc, học tập, sở thích, vật dụng, địa điểm hoặc các mối quan hệ CÓ TRONG System Prompt & đoạn chat gần đây, không bịa chi tiết trái ngược với Prompt.
+3. Các NPC tương tác với Char cũng phải cư xử đúng vai vế & địa vị của Char trong Prompt (kính trọng, sợ sệt, cà khịa kiểu bạn thân, hay hâm mộ tùy thiết lập).`;
+                parts[0].text = raw + strictRule;
+            }
+        } catch {}
+        return await _prevCallGemini(model, payload);
+    };
+})();
+</script>
 </body>                   
 </html>
