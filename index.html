@@ -8859,5 +8859,183 @@ CHỈ trả về DUY NHẤT 1 JSON:
     cleanSocialLoadingUI();
 })();
 </script>
+    <script>
+/* === TỰ ĐỒNG BỘ HỒ SƠ NGƯỜI CHƠI & THAY {{user}} / {{char}} TRONG ĐOẠN CHAT === */
+(function syncPersonaAndReplaceUserTag() {
+    const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+
+    function getActivePlayerName() {
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const pName = (p && p.name ? String(p.name) : "").trim();
+        if (pName) return pName;
+        if (typeof currentUser !== "undefined" && currentUser && currentUser.name && currentUser.name !== "Khách") {
+            return currentUser.name;
+        }
+        return "bạn";
+    }
+
+    function replaceUserCharTags(text, charNameOverride) {
+        if (text == null) return "";
+        const uName = getActivePlayerName();
+        const cName = charNameOverride || (typeof activeRpChar !== "undefined" && activeRpChar ? activeRpChar.name : "");
+        let out = String(text).replace(/\{\{\s*user\s*\}\}/gi, uName);
+        if (cName) out = out.replace(/\{\{\s*char\s*\}\}/gi, cName);
+        return out;
+    }
+    window.replaceUserCharTags = replaceUserCharTags;
+
+    /* 1. Tự thay {{user}} / {{char}} khi hiển thị tin nhắn AI & lời chào */
+    if (typeof formatRpText === "function") {
+        const _origFormat = formatRpText;
+        formatRpText = function(text) {
+            return _origFormat(replaceUserCharTags(text));
+        };
+    }
+
+    /* 2. Tự thay {{user}} / {{char}} trong tin nhắn của User nếu có */
+    if (typeof renderRpMessages === "function") {
+        const _origRenderRp = renderRpMessages;
+        renderRpMessages = function() {
+            _origRenderRp();
+            const rpBox = document.getElementById("rpMessages");
+            if (!rpBox) return;
+            rpBox.querySelectorAll(".rp-bubble.user > div:not(.chat-gift-card):not(.rp-user-head):not(.rp-msg-tools)").forEach(div => {
+                if (div.textContent && /\{\{\s*(user|char)\s*\}\}/i.test(div.textContent)) {
+                    div.textContent = replaceUserCharTags(div.textContent);
+                }
+            });
+        };
+    }
+
+    /* 3. Tự thay {{user}} / {{char}} trong màn hình Lịch sử Hồi ức */
+    if (typeof renderHistoryScreen === "function") {
+        const _origRenderHist = renderHistoryScreen;
+        renderHistoryScreen = function() {
+            _origRenderHist();
+            const box = document.getElementById("historyListContainer");
+            if (!box) return;
+            box.querySelectorAll(".history-card").forEach(card => {
+                const cName = card.querySelector(".history-char-name")?.textContent?.trim() || "";
+                const snip = card.querySelector(".history-snippet");
+                if (snip && /\{\{\s*(user|char)\s*\}\}/i.test(snip.textContent)) {
+                    snip.textContent = replaceUserCharTags(snip.textContent, cName);
+                }
+            });
+        };
+    }
+
+    /* 4. Tự đồng bộ Hồ sơ Người Chơi (Tên, xưng hô, mô tả) & thay {{user}} khi gửi cho AI */
+    callAiEngine = async function(historyList) {
+        const cleanHist = (historyList || []).filter(
+            m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠"))
+        );
+        const list = cleanHist.length ? cleanHist : (historyList || []);
+        const modeObj = (typeof ROLEPLAY_MODES !== "undefined" && ROLEPLAY_MODES[currentRpMode]) || ROLEPLAY_MODES.meomeo;
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const playerName = getActivePlayerName();
+        const charName = activeRpChar ? activeRpChar.name : "Nhân vật";
+
+        const personaBlock = (p.name || p.gender || p.bio)
+            ? `\n[HỒ SƠ CỦA {{user}} (NGƯỜI CHƠI) - BẮT BUỘC ĐỒNG BỘ & XƯNG HÔ ĐÚNG]:\n- Tên ({{user}}): ${playerName}\n${p.gender ? `- Giới tính & Xưng hô: ${p.gender}\n` : ""}${p.bio ? `- Ngoại hình, thân phận & tính cách: ${p.bio}\n` : ""}`
+            : `\n[THÔNG TIN CỦA {{user}} (NGƯỜI CHƠI)]: Tên là "${playerName}".\n`;
+
+        const memoryBlock = currentRpMemory
+            ? `\n[KÝ ỨC CÁC SỰ KIỆN ĐÃ QUA]:\n${replaceUserCharTags(currentRpMemory, charName)}\n`
+            : "";
+
+        const extraRule = (currentRpMode === "meomoe")
+            ? `[ƯU TIÊN CAO NHẤT - MEOMEO]: Thực hiện ĐẦY ĐỦ 100% mọi lệnh trong System Prompt, kết hợp Hồ sơ và Ký ức.`
+            : `[YÊU CẦU]: Nhập vai tự nhiên bằng tiếng Việt, bám sát System Prompt, Hồ sơ và Ký ức.`;
+
+        const sys =
+            `[TÊN NHÂN VẬT]: ${charName}\n` +
+            `[MÔ TẢ & TAGS]: ${activeRpChar ? replaceUserCharTags(activeRpChar.desc, charName) : ""} | ${(activeRpChar?.tags || []).map(t => "#" + t).join(" ")}\n` +
+            `[TOÀN BỘ BỐI CẢNH & SYSTEM PROMPT]:\n${replaceUserCharTags(currentSystemPrompt, charName)}\n\n` +
+            `[LỜI CHÀO MỞ ĐẦU]:\n${replaceUserCharTags(currentGreeting, charName)}` +
+            `${personaBlock}${memoryBlock}\n` +
+            `[CHẾ ĐỘ HÀNH VĂN]: ${modeObj.prompt}\n` +
+            `${extraRule}\n` +
+            `[QUY TẮC TÊN]: Tuyệt đối KHÔNG viết nguyên văn chữ "{{user}}" hay "{{char}}" trong câu trả lời; luôn gọi đúng tên người chơi là "${playerName}" và tên nhân vật là "${charName}".`;
+
+        const contents = list.map(m => {
+            const raw = Array.isArray(m.rawParts) && m.rawParts.length ? m.rawParts : [{ text: m.text || "" }];
+            return {
+                role: m.role === "user" ? "user" : "model",
+                parts: raw.map(pt => pt.text ? { ...pt, text: replaceUserCharTags(pt.text, charName) } : pt)
+            };
+        });
+
+        return await callGeminiDirect(rpModelSelect.value, {
+            systemInstruction: { parts: [{ text: sys }] },
+            contents
+        });
+    };
+
+    /* 5. Đồng bộ Hồ sơ Người Chơi lên Cloud (khi đã đăng nhập) & cập nhật ngay vào phòng chat */
+    async function pushPersonaToCloud(pObj) {
+        if (!currentUser || currentUser.username === "guest") return;
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        if (!base) return;
+        const avt = (localStorage.getItem(`khuVuon_userAvatar_${currentUser.username}`) || "").trim();
+        try {
+            await fetch(`${base}/khuVuonEconomy/personas/${safeKey(currentUser.username)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: pObj?.name || "",
+                    gender: pObj?.gender || "",
+                    bio: pObj?.bio || "",
+                    avatar: avt.length < 180000 ? avt : "",
+                    updatedAt: Date.now()
+                })
+            });
+        } catch {}
+    }
+
+    async function pullPersonaFromCloud() {
+        if (!currentUser || currentUser.username === "guest") return;
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        if (!base) return;
+        try {
+            const r = await fetch(`${base}/khuVuonEconomy/personas/${safeKey(currentUser.username)}.json?t=${Date.now()}`);
+            if (!r.ok) return;
+            const d = await r.json();
+            if (!d || typeof d !== "object") return;
+            localStorage.setItem(`khuVuon_persona_${currentUser.username}`, JSON.stringify({
+                name: d.name || "",
+                gender: d.gender || "",
+                bio: d.bio || ""
+            }));
+            if (d.avatar) localStorage.setItem(`khuVuon_userAvatar_${currentUser.username}`, d.avatar);
+            if (typeof window._syncAllFrameViews === "function") window._syncAllFrameViews();
+            if (typeof activeRpChar !== "undefined" && activeRpChar && typeof renderRpMessages === "function") {
+                renderRpMessages();
+            }
+        } catch {}
+    }
+
+    if (typeof savePersona === "function") {
+        const _origSavePersona = savePersona;
+        savePersona = function(p) {
+            _origSavePersona(p);
+            pushPersonaToCloud(p);
+            if (typeof activeRpChar !== "undefined" && activeRpChar && typeof renderRpMessages === "function") {
+                renderRpMessages();
+            }
+        };
+    }
+
+    const _prevEcoAuthPersona = window._onEcoAuthChange;
+    window._onEcoAuthChange = function() {
+        if (typeof _prevEcoAuthPersona === "function") _prevEcoAuthPersona();
+        pullPersonaFromCloud();
+    };
+
+    if (typeof activeRpChar !== "undefined" && activeRpChar && typeof renderRpMessages === "function") {
+        renderRpMessages();
+    }
+    pullPersonaFromCloud();
+})();
+</script>
 </body>                   
 </html>
