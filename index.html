@@ -5701,19 +5701,102 @@ pullGardenFromCloud(true);
     if (typeof syncKeyButtonsUI === "function") syncKeyButtonsUI();
 })();
 </script>
-    <script>
-/* === CHECK PHONE PRO + ICON MỚI + GỘP CHUNG NÚT HỘP QUÀ & CHECK PHONE === */
-(function initCheckPhoneProMerged() {
+ <script>
+/* === CHECK PHONE PRO (CHUẨN PC + MOBILE) + FIX 503 + ĐỒNG BỘ LỊCH SỬ LÊN CLOUD === */
+(function initCheckPhoneAndCloudHistorySync() {
     let PHONE_ICON_URL = "https://i.postimg.cc/SN6Xd8rh/tai-xuong-(10).png";
 
     document.getElementById("rpPhoneBtn")?.remove();
     document.getElementById("menuPhoneTile")?.remove();
     document.getElementById("rpPhoneModal")?.remove();
     document.getElementById("rpGiftPhoneModal")?.remove();
+    document.getElementById("syncHistoryCloudBtn")?.remove();
 
+    /* =========================================================================
+       PHẦN A: NÂNG CẤP GOOGLE AI FALLBACK (TỰ ĐỔI MODEL KHI GẶP 503 HIGH DEMAND)
+       ========================================================================= */
+    callGeminiDirect = async function(model, payload) {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) throw new Error("NO_GOOGLE_KEY");
+
+        const safePayload = {
+            ...payload,
+            safetySettings: payload.safetySettings || [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+            ]
+        };
+
+        const isPaid = ["gemini-4-neon", "gemini-4-carbon"].includes(model);
+        const freePool = [
+            model,
+            "gemini-2.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-2.0-flash"
+        ];
+        const tryList = isPaid
+            ? [model, model, "gemini-2.5-flash"]
+            : Array.from(new Set(freePool));
+
+        let lastErr = "Lỗi kết nối Google AI Studio.";
+        for (let i = 0; i < tryList.length; i++) {
+            const m = tryList[i];
+            try {
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(safePayload)
+                });
+                const data = await resp.json().catch(() => ({}));
+
+                if (resp.ok && !data.error) {
+                    if (safePayload.systemInstruction && data?.usageMetadata && activeRpChar) {
+                        const u = data.usageMetadata;
+                        const total = Number(u.totalTokenCount || ((u.promptTokenCount || 0) + (u.candidatesTokenCount || 0)));
+                        const subEl = document.getElementById("rpCharSub");
+                        if (total > 0 && subEl) {
+                            const icon = total >= 45000 ? "🔴" : (total >= 20000 ? "🟡" : "🟢");
+                            subEl.innerHTML = `${icon} <b>${total.toLocaleString("en-US")} tokens</b> • ${escapeHtml(currentUser.name)}`;
+                        }
+                    }
+                    const rawParts = data?.candidates?.[0]?.content?.parts || [];
+                    const reply = rawParts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+                    if (!reply) throw new Error("Google AI trả về câu trả lời rỗng (có thể do bị bộ lọc nội dung).");
+                    return { reply, rawParts };
+                }
+
+                const gMsg = data?.error?.message || "";
+                const isOverloaded = [404, 429, 500, 502, 503, 504].includes(resp.status) || /high demand|overloaded|unavailable|try again/i.test(gMsg);
+                if (isOverloaded && i < tryList.length - 1) {
+                    lastErr = `${m}: ${gMsg || resp.status}`;
+                    await new Promise(r => setTimeout(r, 450));
+                    continue;
+                }
+                if (resp.status === 429) throw new Error(isPaid ? "Model Neon/Carbon cần Key trả phí (Paid Tier), hoặc đã quá lượt!" : `Hết lượt miễn phí (${gMsg || "429"}). Đợi ~1 phút hoặc đổi sang Gmail khác lấy Key mới nhé!`);
+                if (resp.status === 400 || resp.status === 401 || resp.status === 403) throw new Error(`Key bị từ chối (${resp.status}): ${gMsg || "Kiểm tra lại Key Google AI!"}`);
+                throw new Error(gMsg || `Lỗi Google AI (${resp.status})`);
+            } catch (netErr) {
+                if (i < tryList.length - 1 && !/Key bị từ chối|NO_GOOGLE_KEY|Hết lượt/i.test(netErr.message)) {
+                    lastErr = netErr.message;
+                    continue;
+                }
+                throw netErr;
+            }
+        }
+        throw new Error(lastErr);
+    };
+
+    /* =========================================================================
+       PHẦN B: CSS RESPONSIVE CHUẨN CẢ PC & ĐIỆN THOẠI
+       ========================================================================= */
     const css = document.createElement("style");
     css.textContent = `
-        .rp-gift-btn { position: relative; overflow: visible !important; }
+        .rp-gift-btn { position: relative; overflow: visible !important; transition: transform 0.18s ease; }
+        .rp-gift-btn:hover { transform: scale(1.06); }
         .rp-gift-mini-badge {
             position: absolute; right: -4px; bottom: -3px; font-size: 12px; line-height: 1;
             filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); pointer-events: none;
@@ -5723,41 +5806,49 @@ pullGardenFromCloud(true);
         .rp-quickhub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
         .rp-quickhub-btn {
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-            padding: 16px 10px; border-radius: 18px; cursor: pointer; font-family: inherit;
+            padding: clamp(12px, 2.5vw, 18px) 10px; border-radius: 18px; cursor: pointer; font-family: inherit;
             border: 1.5px solid rgba(255,215,240,0.34); background: rgba(255,255,255,0.09); color: #fff3fc;
-            text-align: center; transition: 0.18s;
+            text-align: center; transition: 0.18s ease;
         }
         .rp-quickhub-btn:hover { border-color: #ff9fd4; background: rgba(243,154,203,0.24); transform: translateY(-2px); }
-        .rp-quickhub-btn strong { font-size: 13.5px; }
+        .rp-quickhub-btn strong { font-size: clamp(12.5px, 2vw, 14px); }
         .rp-quickhub-btn small { font-size: 11px; opacity: 0.82; line-height: 1.35; }
 
+        #rpPhoneModal .modal-card {
+            width: min(440px, 96vw);
+            padding: clamp(10px, 2vw, 15px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
         .phone-device {
-            width: 100%; border-radius: 28px; overflow: hidden;
+            width: 100%; border-radius: clamp(22px, 4vw, 28px); overflow: hidden;
             border: 2px solid rgba(255,220,245,0.55);
             background: linear-gradient(165deg, rgba(31,20,58,0.97), rgba(58,32,84,0.97));
             box-shadow: 0 16px 40px rgba(8,4,20,0.6); color: #fff3fc;
+            display: flex; flex-direction: column; min-height: 0;
         }
         body.hub-light .phone-device {
             background: linear-gradient(165deg, #fff7fc, #efe6ff);
             border-color: #dfa9d8; color: #5b2d56;
         }
         .phone-notch {
-            width: 96px; height: 14px; margin: 0 auto; border-radius: 0 0 12px 12px;
-            background: rgba(15,10,30,0.65);
+            width: 92px; height: 13px; margin: 0 auto; border-radius: 0 0 12px 12px;
+            background: rgba(15,10,30,0.65); flex-shrink: 0;
         }
         body.hub-light .phone-notch { background: rgba(215,165,210,0.45); }
         .phone-statusbar {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
             padding: 6px 14px 8px; font-size: 11px; font-weight: 700;
-            border-bottom: 1px solid rgba(255,255,255,0.12);
+            border-bottom: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
         }
         body.hub-light .phone-statusbar { border-bottom-color: rgba(215,170,220,0.45); }
         .phone-hero {
-            padding: 10px 14px 12px; text-align: center;
+            padding: 10px 14px 11px; text-align: center; flex-shrink: 0;
             background: radial-gradient(circle at top, rgba(243,154,203,0.24), transparent 72%);
             border-bottom: 1px solid rgba(255,255,255,0.1);
         }
-        .phone-title { font-size: 15.5px; font-weight: 700; margin-bottom: 3px; }
+        .phone-title { font-size: clamp(14.5px, 2.5vw, 16px); font-weight: 700; margin-bottom: 3px; }
         .phone-mood { font-size: 12px; opacity: 0.92; font-style: italic; }
         .phone-meta-row {
             margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; font-size: 10.8px;
@@ -5770,32 +5861,48 @@ pullGardenFromCloud(true);
 
         .phone-tabs {
             display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
-            padding: 9px 9px 6px;
+            padding: 8px 9px 6px; flex-shrink: 0;
         }
         .phone-tab-btn {
-            padding: 7px 2px; border-radius: 12px; border: 1px solid rgba(255,215,240,0.26);
-            background: rgba(255,255,255,0.07); color: inherit;
-            font-family: inherit; font-size: 10.8px; font-weight: 700; cursor: pointer; white-space: nowrap;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+            padding: 6px 2px; border-radius: 12px; border: 1px solid rgba(255,215,240,0.28);
+            background: rgba(255,255,255,0.08); color: inherit;
+            font-family: inherit; font-size: 10.2px; font-weight: 700; line-height: 1.15;
+            cursor: pointer; overflow: hidden; transition: 0.16s ease;
         }
-        .phone-tab-btn.active {
-            background: linear-gradient(135deg, #f39acb, #d874b4);
-            border-color: #ffd9ef; color: #fff;
+        .phone-tab-btn:hover:not(.active) { border-color: #ff9fd4; background: rgba(243,154,203,0.18); }
+        body.hub-light .phone-tab-btn {
+            background: rgba(255,255,255,0.9); border-color: #e4bce0; color: #6b3d64;
         }
-        body.hub-light .phone-tab-btn { background: rgba(255,255,255,0.85); border-color: #e4bce0; }
-        body.hub-light .phone-tab-btn.active { color: #fff; }
+        body.hub-light .phone-tab-btn:hover:not(.active) { background: #ffeaf5; }
+        .phone-tab-btn.active,
+        body.hub-light .phone-tab-btn.active {
+            background: linear-gradient(135deg, #f39acb, #d874b4) !important;
+            border-color: #ffd9ef !important;
+            color: #fff !important;
+            box-shadow: 0 3px 10px rgba(216,116,180,0.4);
+        }
 
         .phone-screen-body {
-            padding: 8px 11px 14px; max-height: 45dvh; overflow-y: auto;
+            padding: 8px clamp(9px, 2vw, 13px) 14px;
+            max-height: clamp(220px, 44dvh, 430px);
+            overflow-y: auto; overscroll-behavior: contain;
             display: flex; flex-direction: column; gap: 8px;
+            scrollbar-width: thin; scrollbar-color: rgba(243,154,203,0.45) transparent;
         }
+        .phone-screen-body::-webkit-scrollbar { width: 5px; }
+        .phone-screen-body::-webkit-scrollbar-thumb { background: rgba(243,154,203,0.45); border-radius: 999px; }
+
         .phone-card-item {
             padding: 10px 12px; border-radius: 16px; text-align: left;
             background: rgba(255,255,255,0.09); border: 1px solid rgba(255,215,240,0.22);
+            transition: border-color 0.16s ease;
         }
-        body.hub-light .phone-card-item { background: rgba(255,255,255,0.9); border-color: #eac7e6; }
+        .phone-card-item:hover { border-color: rgba(255,185,228,0.6); }
+        body.hub-light .phone-card-item { background: rgba(255,255,255,0.92); border-color: #eac7e6; }
         .phone-card-top {
             display: flex; align-items: center; justify-content: space-between; gap: 6px;
-            font-size: 12.5px; font-weight: 700; margin-bottom: 4px;
+            font-size: 12.5px; font-weight: 700; margin-bottom: 4px; flex-wrap: wrap;
         }
         .phone-unread-dot {
             display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px;
@@ -5806,14 +5913,15 @@ pullGardenFromCloud(true);
             background: rgba(163,247,203,0.24); border: 1px solid rgba(163,247,203,0.55); color: #bbfde0;
         }
         body.hub-light .phone-reinc-badge { background: #dcfce7; color: #166534; border-color: #4ade80; }
-        .phone-card-text { font-size: 12.6px; line-height: 1.5; opacity: 0.94; white-space: pre-wrap; word-break: break-word; }
+        .phone-card-text { font-size: clamp(12.4px, 1.8vw, 13.2px); line-height: 1.5; opacity: 0.94; white-space: pre-wrap; word-break: break-word; }
         .phone-card-sub { font-size: 11px; opacity: 0.74; margin-top: 3px; }
         .phone-ask-row { display: flex; justify-content: flex-end; margin-top: 6px; }
         .phone-ask-btn {
-            padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,210,238,0.45);
+            padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,210,238,0.45);
             background: rgba(255,255,255,0.12); color: inherit; font-family: inherit;
-            font-size: 10.8px; font-weight: 700; cursor: pointer;
+            font-size: 10.8px; font-weight: 700; cursor: pointer; transition: 0.15s ease;
         }
+        .phone-ask-btn:hover { background: rgba(243,154,203,0.28); border-color: #ff9fd4; }
         .phone-wallet-box {
             padding: 12px 14px; border-radius: 18px; text-align: center;
             background: linear-gradient(135deg, rgba(255,210,120,0.22), rgba(243,154,203,0.22));
@@ -5822,7 +5930,20 @@ pullGardenFromCloud(true);
         .phone-wallet-amt { font-size: 18px; font-weight: 700; color: #ffe79e; margin: 3px 0; }
         body.hub-light .phone-wallet-amt { color: #8c5412; }
         .phone-sec-label { font-size: 11.5px; font-weight: 700; opacity: 0.85; margin: 4px 2px 0; text-align: left; }
-        .phone-loading { text-align: center; padding: 32px 14px; font-size: 13.5px; line-height: 1.6; opacity: 0.9; }
+        .phone-loading { text-align: center; padding: 30px 14px; font-size: 13.5px; line-height: 1.6; opacity: 0.9; }
+
+        @media (min-width: 768px) {
+            .phone-tab-btn { font-size: 11.2px; padding: 7px 4px; }
+        }
+        @media (max-width: 380px) {
+            .phone-tabs { gap: 3px; padding: 7px 6px 5px; }
+            .phone-tab-btn { font-size: 9.5px; padding: 5px 1px; }
+            .phone-statusbar { padding: 5px 10px 7px; font-size: 10.5px; }
+        }
+        @media (max-height: 680px) {
+            .phone-hero { padding: 7px 10px 8px; }
+            .phone-screen-body { max-height: 36dvh; }
+        }
     `;
     document.head.appendChild(css);
 
@@ -5832,7 +5953,6 @@ pullGardenFromCloud(true);
         });
     }
 
-    /* Tự lọc nền trắng nếu ảnh PNG chưa trong suốt */
     (function cleanPhoneIconIfWhiteBg() {
         function processImg(im) {
             const W = im.width, H = im.height;
@@ -5842,8 +5962,7 @@ pullGardenFromCloud(true);
             const ctx = cv.getContext("2d");
             ctx.drawImage(im, 0, 0);
             const id = ctx.getImageData(0, 0, W, H), d = id.data;
-            const cornerA = d[3];
-            if (cornerA < 40) return; // Đã trong suốt sẵn rồi thì giữ nguyên
+            if (d[3] < 40) return;
             const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
             const isW = i => {
                 const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
@@ -5879,7 +5998,200 @@ pullGardenFromCloud(true);
         im.src = PHONE_ICON_URL;
     })();
 
-    /* 1. Gộp chung Hộp Quà + Check Phone vào 1 nút #rpGiftBtn duy nhất */
+    /* =========================================================================
+       PHẦN C: ĐỒNG BỘ LỊCH SỬ CHAT + KÝ ỨC + HỒ SƠ + CHECK PHONE LÊN CLOUD
+       ========================================================================= */
+    const safeUserKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+    let _isApplyingCloudUserSync = false;
+    let _pushUserSyncTimer = null;
+
+    function collectLocalUserBundle(username) {
+        const prefixMem = `khuVuon_rpMemory_${username}_`;
+        const prefixPh = `khuVuon_charPhone_${username}_`;
+        const prefixPhH = `khuVuon_charPhoneHist_${username}_`;
+        const memories = {}, phones = {}, phoneHists = {};
+
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k) continue;
+            if (k.startsWith(prefixMem)) memories[k.slice(prefixMem.length)] = localStorage.getItem(k) || "";
+            else if (k.startsWith(prefixPh)) { try { phones[k.slice(prefixPh.length)] = JSON.parse(localStorage.getItem(k) || "null"); } catch {} }
+            else if (k.startsWith(prefixPhH)) { try { phoneHists[k.slice(prefixPhH.length)] = JSON.parse(localStorage.getItem(k) || "[]"); } catch {} }
+        }
+        let sessions = [];
+        try { sessions = JSON.parse(localStorage.getItem(`khuVuon_historySessions_${username}`) || "[]") || []; } catch {}
+        let persona = null;
+        try { persona = JSON.parse(localStorage.getItem(`khuVuon_persona_${username}`) || "null"); } catch {}
+        const avatar = localStorage.getItem(`khuVuon_userAvatar_${username}`) || "";
+
+        return { username, sessions, memories, persona, avatar, phones, phoneHists, updatedAt: Date.now() };
+    }
+
+    async function pushUserSyncToCloud(silent = true) {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        const uname = currentUser?.username;
+        if (!base || !uname || uname === "guest" || _isApplyingCloudUserSync) return false;
+        try {
+            const bundle = collectLocalUserBundle(uname);
+            const r = await fetch(`${base}/khuVuonUserSync/${safeUserKey(uname)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(bundle)
+            });
+            if (!r.ok) { if (!silent) showToast(`⚠️ Không đồng bộ được lên Cloud (${r.status})`); return false; }
+            if (!silent) showToast("☁️ Đã lưu toàn bộ lịch sử chat lên Cloud!");
+            return true;
+        } catch {
+            if (!silent) showToast("⚠️ Lỗi mạng khi đồng bộ Cloud!");
+            return false;
+        }
+    }
+
+    function schedulePushUserSync() {
+        clearTimeout(_pushUserSyncTimer);
+        _pushUserSyncTimer = setTimeout(() => pushUserSyncToCloud(true), 350);
+    }
+
+    async function pullUserSyncFromCloud(silent = true) {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        const uname = currentUser?.username;
+        if (!base || !uname || uname === "guest") return false;
+        try {
+            const r = await fetch(`${base}/khuVuonUserSync/${safeUserKey(uname)}.json?t=${Date.now()}`);
+            if (!r.ok) return false;
+            const cloud = await r.json();
+            const localBundle = collectLocalUserBundle(uname);
+
+            if (!cloud || (!Array.isArray(cloud.sessions) && !cloud.memories && !cloud.persona)) {
+                if (localBundle.sessions.length || Object.keys(localBundle.memories).length) {
+                    await pushUserSyncToCloud(true);
+                }
+                if (!silent) showToast("☁️ Đã đồng bộ dữ liệu lên Cloud!");
+                return true;
+            }
+
+            _isApplyingCloudUserSync = true;
+            try {
+                const cloudSess = Array.isArray(cloud.sessions) ? cloud.sessions : [];
+                let finalSess = [];
+                if (!localBundle.sessions.length) {
+                    finalSess = cloudSess;
+                } else {
+                    const map = new Map();
+                    cloudSess.forEach(s => { if (s?.charName) map.set(s.charName, s); });
+                    localBundle.sessions.forEach(ls => {
+                        if (!ls?.charName) return;
+                        const cs = map.get(ls.charName);
+                        if (!cs) map.set(ls.charName, ls);
+                        else {
+                            const lt = Number(ls.updatedTs || 0), ct = Number(cs.updatedTs || 0);
+                            if (lt > ct || (lt === ct && (ls.messages?.length || 0) >= (cs.messages?.length || 0))) {
+                                map.set(ls.charName, ls);
+                            }
+                        }
+                    });
+                    finalSess = Array.from(map.values()).sort((a, b) => Number(b.updatedTs || 0) - Number(a.updatedTs || 0));
+                }
+                localStorage.setItem(`khuVuon_historySessions_${uname}`, JSON.stringify(finalSess));
+
+                if (cloud.memories && typeof cloud.memories === "object") {
+                    Object.entries(cloud.memories).forEach(([cName, mem]) => {
+                        if (mem && !localStorage.getItem(`khuVuon_rpMemory_${uname}_${cName}`)) {
+                            localStorage.setItem(`khuVuon_rpMemory_${uname}_${cName}`, mem);
+                        }
+                    });
+                }
+                if (cloud.persona && !localStorage.getItem(`khuVuon_persona_${uname}`)) {
+                    localStorage.setItem(`khuVuon_persona_${uname}`, JSON.stringify(cloud.persona));
+                }
+                if (cloud.avatar && !localStorage.getItem(`khuVuon_userAvatar_${uname}`)) {
+                    localStorage.setItem(`khuVuon_userAvatar_${uname}`, cloud.avatar);
+                }
+                if (cloud.phones && typeof cloud.phones === "object") {
+                    Object.entries(cloud.phones).forEach(([cName, ph]) => {
+                        if (ph && !localStorage.getItem(`khuVuon_charPhone_${uname}_${cName}`)) {
+                            localStorage.setItem(`khuVuon_charPhone_${uname}_${cName}`, JSON.stringify(ph));
+                        }
+                    });
+                }
+                if (cloud.phoneHists && typeof cloud.phoneHists === "object") {
+                    Object.entries(cloud.phoneHists).forEach(([cName, phh]) => {
+                        if (Array.isArray(phh) && phh.length && !localStorage.getItem(`khuVuon_charPhoneHist_${uname}_${cName}`)) {
+                            localStorage.setItem(`khuVuon_charPhoneHist_${uname}_${cName}`, JSON.stringify(phh));
+                        }
+                    });
+                }
+            } finally {
+                _isApplyingCloudUserSync = false;
+            }
+
+            if (document.getElementById("historyScreen")?.classList.contains("active") && typeof renderHistoryScreen === "function") {
+                renderHistoryScreen();
+            }
+            if (typeof window._refreshPersonaHero === "function") window._refreshPersonaHero();
+            if (!silent) showToast("☁️ Đã đồng bộ Lịch sử chat từ Cloud!");
+            return true;
+        } catch {
+            if (!silent) showToast("⚠️ Chưa tải được lịch sử từ Cloud!");
+            return false;
+        }
+    }
+
+    const histNav = document.querySelector("#historyScreen .nav-actions");
+    if (histNav) {
+        const sBtn = document.createElement("button");
+        sBtn.type = "button"; sBtn.id = "syncHistoryCloudBtn"; sBtn.className = "nav-pill-btn";
+        sBtn.textContent = "☁️ Đồng bộ";
+        sBtn.addEventListener("click", async () => {
+            if (!currentUser || currentUser.username === "guest") return showToast("Hãy Đăng nhập tài khoản để đồng bộ giữa các máy nhé!");
+            sBtn.disabled = true; sBtn.textContent = "⏳ Đang đồng bộ...";
+            await pullUserSyncFromCloud(false);
+            await pushUserSyncToCloud(true);
+            if (typeof renderHistoryScreen === "function") renderHistoryScreen();
+            sBtn.disabled = false; sBtn.textContent = "☁️ Đồng bộ";
+        });
+        histNav.insertBefore(sBtn, histNav.firstChild);
+    }
+
+    const _origRecord = recordSessionChat;
+    recordSessionChat = function(charName, messages, modeName) {
+        _origRecord(charName, messages, modeName);
+        if (!currentUser || currentUser.username === "guest") return;
+        const list = getUserSessions();
+        if (list[0] && list[0].charName === charName) {
+            list[0].updatedTs = Date.now();
+            localStorage.setItem(`khuVuon_historySessions_${currentUser.username}`, JSON.stringify(list));
+        }
+        schedulePushUserSync();
+    };
+
+    const _origSavePersona = savePersona;
+    savePersona = function(p) {
+        _origSavePersona(p);
+        schedulePushUserSync();
+    };
+
+    const _origSetRpMem = setRpMemory;
+    setRpMemory = function(c, t) {
+        _origSetRpMem(c, t);
+        schedulePushUserSync();
+    };
+
+    const _origUpdateAuth = updateAuthUI;
+    updateAuthUI = function() {
+        _origUpdateAuth();
+        pullUserSyncFromCloud(true);
+    };
+
+    const _origRenderHist = renderHistoryScreen;
+    renderHistoryScreen = function() {
+        _origRenderHist();
+        pullUserSyncFromCloud(true);
+    };
+
+    /* =========================================================================
+       PHẦN D: GỘP NÚT HỘP QUÀ + CHECK PHONE & LOGIC CHECK PHONE PRO
+       ========================================================================= */
     const giftBtn = document.getElementById("rpGiftBtn");
     let bypassToGiftBag = false;
 
@@ -5888,7 +6200,7 @@ pullGardenFromCloud(true);
     quickModal.id = "rpGiftPhoneModal";
     quickModal.style.zIndex = "62";
     quickModal.innerHTML = `
-        <div class="modal-card" style="width:min(400px,100%);">
+        <div class="modal-card" style="width:min(400px,94vw);">
             <h3>✨ Tương Tác Với Nhân Vật</h3>
             <p class="subnote">Chọn tặng quà đồ ăn hoặc lén xem điện thoại của nhân vật:</p>
             <div class="rp-quickhub-grid">
@@ -5934,7 +6246,6 @@ pullGardenFromCloud(true);
         openPhoneModal(false);
     });
 
-    /* Thêm mục Check Phone trong ⚙️ Menu với icon mới */
     const menuGrid = document.querySelector("#rpControlModal .rp-menu-grid");
     if (menuGrid) {
         const tile = document.createElement("button");
@@ -5949,13 +6260,12 @@ pullGardenFromCloud(true);
         });
     }
 
-    /* 2. Modal Điện Thoại Pro */
     const phoneModal = document.createElement("div");
     phoneModal.className = "modal-backdrop";
     phoneModal.id = "rpPhoneModal";
     phoneModal.style.zIndex = "65";
     phoneModal.innerHTML = `
-        <div class="modal-card" style="padding:13px;">
+        <div class="modal-card">
             <div class="phone-device">
                 <div class="phone-notch"></div>
                 <div class="phone-statusbar">
@@ -5969,15 +6279,15 @@ pullGardenFromCloud(true);
                     <div class="phone-meta-row" id="phMetaRow"></div>
                 </div>
                 <div class="phone-tabs" id="phTabRow">
-                    <button type="button" class="phone-tab-btn active" data-ptab="chats">💬 Nhắn</button>
-                    <button type="button" class="phone-tab-btn" data-ptab="calls">📞 Gọi/Ví</button>
-                    <button type="button" class="phone-tab-btn" data-ptab="notes">📝 Bí mật</button>
-                    <button type="button" class="phone-tab-btn" data-ptab="search">🔍 Ảnh/Tìm</button>
-                    <button type="button" class="phone-tab-btn" data-ptab="archive">🕰 Lịch sử</button>
+                    <button type="button" class="phone-tab-btn active" data-ptab="chats"><span>💬</span><span>Nhắn</span></button>
+                    <button type="button" class="phone-tab-btn" data-ptab="calls"><span>📞</span><span>Gọi/Ví</span></button>
+                    <button type="button" class="phone-tab-btn" data-ptab="notes"><span>📝</span><span>Bí mật</span></button>
+                    <button type="button" class="phone-tab-btn" data-ptab="search"><span>🔍</span><span>Ảnh/Tìm</span></button>
+                    <button type="button" class="phone-tab-btn" data-ptab="archive"><span>🕰</span><span>Lịch sử</span></button>
                 </div>
                 <div class="phone-screen-body" id="phScreenBody"></div>
             </div>
-            <div class="actions">
+            <div class="actions" style="flex-shrink:0;">
                 <button type="button" class="btn sm" id="phRefreshBtn">🔄 Check mới nhất</button>
                 <button type="button" class="btn secondary sm" id="phCloseBtn">Đóng</button>
             </div>
@@ -5987,33 +6297,27 @@ pullGardenFromCloud(true);
     phoneModal.addEventListener("click", e => { if (e.target === phoneModal) phoneModal.classList.remove("open"); });
     document.getElementById("phCloseBtn").addEventListener("click", () => phoneModal.classList.remove("open"));
 
-    let currentPhoneTab = "chats";
-    let currentPhoneData = null;
-    let viewingArchiveIdx = -1;
-    let isCheckingPhone = false;
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+            phoneModal.classList.remove("open");
+            quickModal.classList.remove("open");
+        }
+    });
+
+    let currentPhoneTab = "chats", currentPhoneData = null, viewingArchiveIdx = -1, isCheckingPhone = false;
 
     const getCurKey = charName => `khuVuon_charPhone_${currentUser.username}_${charName}`;
     const getHistKey = charName => `khuVuon_charPhoneHist_${currentUser.username}_${charName}`;
 
-    function loadCurPhone(charName) {
-        try { return JSON.parse(localStorage.getItem(getCurKey(charName)) || "null"); } catch { return null; }
-    }
-    function loadPhoneHist(charName) {
-        try {
-            const arr = JSON.parse(localStorage.getItem(getHistKey(charName)) || "[]");
-            return Array.isArray(arr) ? arr : [];
-        } catch { return []; }
-    }
+    function loadCurPhone(charName) { try { return JSON.parse(localStorage.getItem(getCurKey(charName)) || "null"); } catch { return null; } }
+    function loadPhoneHist(charName) { try { const a = JSON.parse(localStorage.getItem(getHistKey(charName)) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
     function savePhoneSnapshot(charName, data, isReincarnated) {
         try {
             localStorage.setItem(getCurKey(charName), JSON.stringify(data));
             const hist = loadPhoneHist(charName);
-            hist.unshift({
-                savedAt: new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }),
-                reincarnated: Boolean(isReincarnated),
-                data
-            });
+            hist.unshift({ savedAt: new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }), reincarnated: Boolean(isReincarnated), data });
             localStorage.setItem(getHistKey(charName), JSON.stringify(hist.slice(0, 10)));
+            schedulePushUserSync();
         } catch {}
     }
 
@@ -6021,24 +6325,17 @@ pullGardenFromCloud(true);
         if (!charName) return;
         localStorage.removeItem(getCurKey(charName));
         localStorage.removeItem(getHistKey(charName));
-        if (activeRpChar && activeRpChar.name === charName) {
-            currentPhoneData = null;
-            viewingArchiveIdx = -1;
-        }
+        if (activeRpChar && activeRpChar.name === charName) { currentPhoneData = null; viewingArchiveIdx = -1; }
+        schedulePushUserSync();
     }
 
     function markPhoneReincarnated(charName) {
         if (!charName) return;
         const hist = loadPhoneHist(charName);
-        if (hist.length) {
-            hist.forEach(item => { item.reincarnated = true; });
-            localStorage.setItem(getHistKey(charName), JSON.stringify(hist));
-        }
+        if (hist.length) { hist.forEach(item => { item.reincarnated = true; }); localStorage.setItem(getHistKey(charName), JSON.stringify(hist)); }
         const cur = loadCurPhone(charName);
-        if (cur) {
-            cur._reincarnated = true;
-            localStorage.setItem(getCurKey(charName), JSON.stringify(cur));
-        }
+        if (cur) { cur._reincarnated = true; localStorage.setItem(getCurKey(charName), JSON.stringify(cur)); }
+        schedulePushUserSync();
     }
 
     function askCharFromPhone(promptLine) {
@@ -6052,63 +6349,33 @@ pullGardenFromCloud(true);
     }
 
     function makeAskBtn(line) {
-        const row = document.createElement("div");
-        row.className = "phone-ask-row";
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "phone-ask-btn";
-        b.textContent = "💬 Hỏi char về điều này";
+        const row = document.createElement("div"); row.className = "phone-ask-row";
+        const b = document.createElement("button"); b.type = "button"; b.className = "phone-ask-btn"; b.textContent = "💬 Hỏi char về điều này";
         b.addEventListener("click", () => askCharFromPhone(line));
-        row.appendChild(b);
-        return row;
+        row.appendChild(b); return row;
     }
 
     function parsePhoneJson(rawText) {
         const cleaned = String(rawText || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
         try { return JSON.parse(cleaned); } catch {}
-        const first = cleaned.indexOf("{");
-        const last = cleaned.lastIndexOf("}");
-        if (first !== -1 && last > first) {
-            try { return JSON.parse(cleaned.slice(first, last + 1)); } catch {}
-        }
+        const first = cleaned.indexOf("{"), last = cleaned.lastIndexOf("}");
+        if (first !== -1 && last > first) { try { return JSON.parse(cleaned.slice(first, last + 1)); } catch {} }
         return null;
     }
 
     function renderPhoneUI() {
         const body = document.getElementById("phScreenBody");
         const charName = activeRpChar ? activeRpChar.name : "Nhân vật";
-
-        document.querySelectorAll("#phTabRow .phone-tab-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.ptab === currentPhoneTab);
-        });
+        document.querySelectorAll("#phTabRow .phone-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.ptab === currentPhoneTab));
 
         if (currentPhoneTab === "archive") {
-            const hist = loadPhoneHist(charName);
-            body.innerHTML = "";
-            if (!hist.length) {
-                body.innerHTML = `<div class="phone-loading">Chưa có lịch sử Check Phone nào.<br>Khi <b>Chuyển sinh</b>, lịch sử máy cũ sẽ được giữ lại tại đây; khi bấm <b>Đoạn chat mới</b> sẽ tự động reset.</div>`;
-                return;
-            }
+            const hist = loadPhoneHist(charName); body.innerHTML = "";
+            if (!hist.length) { body.innerHTML = `<div class="phone-loading">Chưa có lịch sử Check Phone nào.<br>Khi <b>Chuyển sinh</b>, lịch sử máy cũ sẽ được giữ lại tại đây; khi bấm <b>Đoạn chat mới</b> sẽ tự động reset.</div>`; return; }
             hist.forEach((h, idx) => {
-                const card = document.createElement("div");
-                card.className = "phone-card-item";
-                card.style.cursor = "pointer";
+                const card = document.createElement("div"); card.className = "phone-card-item"; card.style.cursor = "pointer";
                 const isViewing = (viewingArchiveIdx === idx) || (viewingArchiveIdx === -1 && idx === 0);
-                card.innerHTML = `
-                    <div class="phone-card-top">
-                        <span style="display:inline-flex;align-items:center;gap:5px;"><img class="js-phone-custom-ico" src="${PHONE_ICON_URL}" style="width:16px;height:16px;" alt=""> ${escapeHtml(h.data?.deviceTitle || charName)} ${isViewing ? '<span class="phone-unread-dot">Đang xem</span>' : ''}</span>
-                        <span>${h.reincarnated ? '<span class="phone-reinc-badge">🌱 Lưu qua chuyển sinh</span>' : ''}</span>
-                    </div>
-                    <div class="phone-card-text">🕒 ${escapeHtml(h.savedAt)} • "${escapeHtml(h.data?.moodStatus || "...")}"</div>
-                    <div class="phone-card-sub">Bấm để mở lại bản check này</div>
-                `;
-                card.addEventListener("click", () => {
-                    currentPhoneData = h.data;
-                    viewingArchiveIdx = idx;
-                    currentPhoneTab = "chats";
-                    renderPhoneUI();
-                    showToast(`Đã mở lại bản Check Phone lúc ${h.savedAt}`);
-                });
+                card.innerHTML = `<div class="phone-card-top"><span style="display:inline-flex;align-items:center;gap:5px;"><img class="js-phone-custom-ico" src="${PHONE_ICON_URL}" style="width:16px;height:16px;" alt=""> ${escapeHtml(h.data?.deviceTitle || charName)} ${isViewing ? '<span class="phone-unread-dot">Đang xem</span>' : ''}</span><span>${h.reincarnated ? '<span class="phone-reinc-badge">🌱 Lưu qua chuyển sinh</span>' : ''}</span></div><div class="phone-card-text">🕒 ${escapeHtml(h.savedAt)} • "${escapeHtml(h.data?.moodStatus || "...")}"</div><div class="phone-card-sub">Bấm để mở lại bản check này</div>`;
+                card.addEventListener("click", () => { currentPhoneData = h.data; viewingArchiveIdx = idx; currentPhoneTab = "chats"; renderPhoneUI(); showToast(`Đã mở lại bản lúc ${h.savedAt}`); });
                 body.appendChild(card);
             });
             return;
@@ -6136,59 +6403,36 @@ pullGardenFromCloud(true);
         document.getElementById("phMetaRow").innerHTML = metaChips.join("");
 
         body.innerHTML = "";
-
         if (currentPhoneTab === "chats") {
             const list = Array.isArray(d.chats) ? d.chats : [];
             if (!list.length) { body.innerHTML = `<div class="phone-loading">Không có tin nhắn nào.</div>`; return; }
             list.forEach(c => {
-                const el = document.createElement("div");
-                el.className = "phone-card-item";
-                el.innerHTML = `
-                    <div class="phone-card-top">
-                        <span>💬 ${escapeHtml(c.sender || "Ẩn danh")}${c.relation ? ` <small style="opacity:0.75">(${escapeHtml(c.relation)})</small>` : ""}${c.unread ? `<span class="phone-unread-dot">Mới</span>` : ""}</span>
-                        <span style="font-size:11px;opacity:0.72;">${escapeHtml(c.time || "")}</span>
-                    </div>
-                    <div class="phone-card-text">${escapeHtml(c.preview || "")}</div>
-                `;
+                const el = document.createElement("div"); el.className = "phone-card-item";
+                el.innerHTML = `<div class="phone-card-top"><span>💬 ${escapeHtml(c.sender || "Ẩn danh")}${c.relation ? ` <small style="opacity:0.75">(${escapeHtml(c.relation)})</small>` : ""}${c.unread ? `<span class="phone-unread-dot">Mới</span>` : ""}</span><span style="font-size:11px;opacity:0.72;">${escapeHtml(c.time || "")}</span></div><div class="phone-card-text">${escapeHtml(c.preview || "")}</div>`;
                 el.appendChild(makeAskBtn(`*Bạn liếc thấy tin nhắn của ${c.sender || "ai đó"} trong máy ${charName}, khẽ nhướng mày hỏi:* "Vừa rồi ${c.sender || "người đó"} nhắn gì cho ngươi vậy?"`));
                 body.appendChild(el);
             });
         } else if (currentPhoneTab === "calls") {
             if (d.wallet) {
-                const wBox = document.createElement("div");
-                wBox.className = "phone-wallet-box";
-                wBox.innerHTML = `
-                    <div style="font-size:11.5px;font-weight:700;opacity:0.88;">💳 ${escapeHtml(d.wallet.name || "Ví / Tài sản")}</div>
-                    <div class="phone-wallet-amt">${escapeHtml(d.wallet.balance || "Ẩn số dư")}</div>
-                    ${d.wallet.recent ? `<div style="font-size:11.5px;opacity:0.88;">${escapeHtml(d.wallet.recent)}</div>` : ""}
-                `;
+                const wBox = document.createElement("div"); wBox.className = "phone-wallet-box";
+                wBox.innerHTML = `<div style="font-size:11.5px;font-weight:700;opacity:0.88;">💳 ${escapeHtml(d.wallet.name || "Ví / Tài sản")}</div><div class="phone-wallet-amt">${escapeHtml(d.wallet.balance || "Ẩn số dư")}</div>${d.wallet.recent ? `<div style="font-size:11.5px;opacity:0.88;">${escapeHtml(d.wallet.recent)}</div>` : ""}`;
                 body.appendChild(wBox);
             }
             const calls = Array.isArray(d.calls) ? d.calls : [];
             if (calls.length) {
-                const lbl = document.createElement("div"); lbl.className = "phone-sec-label"; lbl.textContent = "📞 Nhật ký cuộc gọi gần đây:";
-                body.appendChild(lbl);
+                const lbl = document.createElement("div"); lbl.className = "phone-sec-label"; lbl.textContent = "📞 Nhật ký cuộc gọi gần đây:"; body.appendChild(lbl);
                 calls.forEach(cl => {
-                    const el = document.createElement("div");
-                    el.className = "phone-card-item";
+                    const el = document.createElement("div"); el.className = "phone-card-item";
                     const ico = cl.type === "missed" ? "📵" : (cl.type === "outgoing" ? "📲" : "📞");
-                    el.innerHTML = `
-                        <div class="phone-card-top">
-                            <span>${ico} ${escapeHtml(cl.contact || "Không rõ")}</span>
-                            <span style="font-size:11px;opacity:0.75;">${escapeHtml(cl.time || "")}</span>
-                        </div>
-                        <div class="phone-card-sub">${escapeHtml(cl.status || "")}</div>
-                    `;
+                    el.innerHTML = `<div class="phone-card-top"><span>${ico} ${escapeHtml(cl.contact || "Không rõ")}</span><span style="font-size:11px;opacity:0.75;">${escapeHtml(cl.time || "")}</span></div><div class="phone-card-sub">${escapeHtml(cl.status || "")}</div>`;
                     body.appendChild(el);
                 });
             }
             const alerts = Array.isArray(d.alerts) ? d.alerts : [];
             if (alerts.length) {
-                const lbl2 = document.createElement("div"); lbl2.className = "phone-sec-label"; lbl2.textContent = "🔔 Thông báo hệ thống / Ứng dụng:";
-                body.appendChild(lbl2);
+                const lbl2 = document.createElement("div"); lbl2.className = "phone-sec-label"; lbl2.textContent = "🔔 Thông báo hệ thống / Ứng dụng:"; body.appendChild(lbl2);
                 alerts.forEach(a => {
-                    const el = document.createElement("div");
-                    el.className = "phone-card-item";
+                    const el = document.createElement("div"); el.className = "phone-card-item";
                     el.innerHTML = `<div class="phone-card-top"><span>🔔 ${escapeHtml(a.app || "Thông báo")}</span></div><div class="phone-card-text">${escapeHtml(a.text || "")}</div>`;
                     body.appendChild(el);
                 });
@@ -6197,49 +6441,27 @@ pullGardenFromCloud(true);
             const list = Array.isArray(d.notes) ? d.notes : [];
             if (!list.length) { body.innerHTML = `<div class="phone-loading">Chưa có ghi chú bí mật nào.</div>`; return; }
             list.forEach(n => {
-                const el = document.createElement("div");
-                el.className = "phone-card-item";
-                el.innerHTML = `
-                    <div class="phone-card-top">
-                        <span>📝 ${escapeHtml(n.title || "Ghi chú")}</span>
-                        <span style="font-size:11px;opacity:0.72;">${escapeHtml(n.time || "")}</span>
-                    </div>
-                    <div class="phone-card-text">${escapeHtml(n.content || "")}</div>
-                `;
+                const el = document.createElement("div"); el.className = "phone-card-item";
+                el.innerHTML = `<div class="phone-card-top"><span>📝 ${escapeHtml(n.title || "Ghi chú")}</span><span style="font-size:11px;opacity:0.72;">${escapeHtml(n.time || "")}</span></div><div class="phone-card-text">${escapeHtml(n.content || "")}</div>`;
                 el.appendChild(makeAskBtn(`*Bạn vô tình đọc được dòng ghi chú "${n.title || "bí mật"}" của ${charName}, khẽ mỉm cười trêu chọc:* "Này, chuyện trong ghi chú này là thật sao?"`));
                 body.appendChild(el);
             });
         } else if (currentPhoneTab === "search") {
-            const searches = Array.isArray(d.searches) ? d.searches : [];
-            const gallery = Array.isArray(d.gallery) ? d.gallery : [];
+            const searches = Array.isArray(d.searches) ? d.searches : [], gallery = Array.isArray(d.gallery) ? d.gallery : [];
             if (searches.length) {
-                const lbl = document.createElement("div"); lbl.className = "phone-sec-label"; lbl.textContent = "🔍 Lịch sử tìm kiếm:";
-                body.appendChild(lbl);
+                const lbl = document.createElement("div"); lbl.className = "phone-sec-label"; lbl.textContent = "🔍 Lịch sử tìm kiếm:"; body.appendChild(lbl);
                 searches.forEach(s => {
-                    const el = document.createElement("div");
-                    el.className = "phone-card-item";
-                    el.innerHTML = `
-                        <div class="phone-card-top">
-                            <span>🔍 ${escapeHtml(s.query || "")}</span>
-                            <span style="font-size:11px;opacity:0.72;">${escapeHtml(s.time || "")}</span>
-                        </div>
-                        ${s.reason ? `<div class="phone-card-sub">💭 ${escapeHtml(s.reason)}</div>` : ""}
-                    `;
+                    const el = document.createElement("div"); el.className = "phone-card-item";
+                    el.innerHTML = `<div class="phone-card-top"><span>🔍 ${escapeHtml(s.query || "")}</span><span style="font-size:11px;opacity:0.72;">${escapeHtml(s.time || "")}</span></div>${s.reason ? `<div class="phone-card-sub">💭 ${escapeHtml(s.reason)}</div>` : ""}`;
                     el.appendChild(makeAskBtn(`*Bạn thấy lịch sử tìm kiếm "${s.query || ""}" trong máy ${charName}, bật cười hỏi:* "Sao tự dưng lại đi tra cái này thế?"`));
                     body.appendChild(el);
                 });
             }
             if (gallery.length) {
-                const lbl2 = document.createElement("div"); lbl2.className = "phone-sec-label"; lbl2.textContent = "🖼 Ảnh đã lưu / Chụp gần đây:";
-                body.appendChild(lbl2);
+                const lbl2 = document.createElement("div"); lbl2.className = "phone-sec-label"; lbl2.textContent = "🖼 Ảnh đã lưu / Chụp gần đây:"; body.appendChild(lbl2);
                 gallery.forEach(g => {
-                    const el = document.createElement("div");
-                    el.className = "phone-card-item";
-                    el.innerHTML = `
-                        <div class="phone-card-top"><span>🖼 ${escapeHtml(g.title || "Ảnh")}</span></div>
-                        <div class="phone-card-text">${escapeHtml(g.desc || "")}</div>
-                        ${g.caption ? `<div class="phone-card-sub">“${escapeHtml(g.caption)}”</div>` : ""}
-                    `;
+                    const el = document.createElement("div"); el.className = "phone-card-item";
+                    el.innerHTML = `<div class="phone-card-top"><span>🖼 ${escapeHtml(g.title || "Ảnh")}</span></div><div class="phone-card-text">${escapeHtml(g.desc || "")}</div>${g.caption ? `<div class="phone-card-sub">“${escapeHtml(g.caption)}”</div>` : ""}`;
                     body.appendChild(el);
                 });
             }
@@ -6258,8 +6480,7 @@ pullGardenFromCloud(true);
 
         isCheckingPhone = true;
         const refreshBtn = document.getElementById("phRefreshBtn");
-        refreshBtn.disabled = true;
-        refreshBtn.textContent = "⏳ Đang mở khóa...";
+        refreshBtn.disabled = true; refreshBtn.textContent = "⏳ Đang mở khóa...";
 
         document.getElementById("phOwnerTitle").textContent = `Đang đọc dữ liệu của ${activeRpChar.name}...`;
         document.getElementById("phMoodQuote").textContent = "Đang đồng bộ System Prompt & tình tiết truyện ✨";
@@ -6331,7 +6552,7 @@ ${recentChat || "(Mới bắt đầu gặp gỡ)"}
 }
 Tạo 3-4 chats, 2-3 calls, 2-3 notes, 3 searches, 2 gallery, 2 alerts.`;
 
-            const model = rpModelSelect ? rpModelSelect.value : "gemini-3.8-flash";
+            const model = rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash";
             const { reply } = await callGeminiDirect(model, {
                 contents: [{ role: "user", parts: [{ text: phonePrompt }] }]
             });
@@ -6378,7 +6599,6 @@ Tạo 3-4 chats, 2-3 calls, 2-3 notes, 3 searches, 2 gallery, 2 alerts.`;
     });
     document.getElementById("phRefreshBtn").addEventListener("click", () => fetchPhoneFromAi());
 
-    /* === LOGIC CHUYỂN SINH = NHỚ LỊCH SỬ / ĐOẠN CHAT MỚI = RESET === */
     document.getElementById("reincarnateBtn")?.addEventListener("click", () => {
         if (!activeRpChar) return;
         const mem = document.getElementById("rpMemoryTextarea")?.value?.trim();
@@ -6410,14 +6630,19 @@ Tạo 3-4 chats, 2-3 calls, 2-3 notes, 3 searches, 2 gallery, 2 alerts.`;
     saveUserSessions = function(newSessions) {
         const oldSessions = typeof getUserSessions === "function" ? getUserSessions() : [];
         _origSaveSessions(newSessions);
-        if (Array.isArray(oldSessions) && Array.isArray(newSessions)) {
-            const kept = new Set(newSessions.map(s => s.charName));
-            oldSessions.forEach(s => {
-                if (s?.charName && !kept.has(s.charName)) resetPhoneForChar(s.charName);
-            });
+        if (!_isApplyingCloudUserSync) {
+            if (Array.isArray(oldSessions) && Array.isArray(newSessions)) {
+                const kept = new Set(newSessions.map(s => s.charName));
+                oldSessions.forEach(s => {
+                    if (s?.charName && !kept.has(s.charName)) resetPhoneForChar(s.charName);
+                });
+            }
+            schedulePushUserSync();
         }
     };
+
+    pullUserSyncFromCloud(true);
 })();
-</script>
+</script>        
 </body>
 </html>
