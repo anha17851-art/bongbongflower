@@ -7879,5 +7879,45 @@ CHỈ trả về DUY NHẤT 1 JSON:
     };
 })();
 </script>
+    <script>
+/* === ADD-ON MỚI: CHAR KHÔNG ĐĂNG/CMT LIÊN TỤC + ĐÚNG 100% SYSTEM PROMPT === */
+(function refineSocialCharRealism() {
+    const _prevCallGemini = callGeminiDirect;
+    callGeminiDirect = async function(model, payload) {
+        try {
+            const parts = payload?.contents?.[0]?.parts;
+            let raw = parts?.[0]?.text;
+            if (typeof raw === "string" && raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]")) {
+                const charShouldPost = Math.random() < 0.42; // ~42% cơ hội Char có hứng đăng bài, còn lại toàn NPC
+                const charShouldCmt = Math.random() < 0.55;  // ~55% cơ hội Char lướt thấy & cmt bài của user
+
+                if (raw.includes("3 bài đăng")) {
+                    if (!charShouldPost) {
+                        raw = raw
+                            .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào cả!\n- Bài 1, 2, 3:")
+                            .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
+                    }
+                }
+
+                if (raw.includes("[SỰ KIỆN]: Người chơi") && !charShouldCmt) {
+                    raw = raw
+                        .replace(/Hãy sinh ra phản ứng của[\s\S]*?CÙNG/, "Lần này nhân vật chính đang bận/chưa lướt thấy bài nên KHÔNG bình luận. Hãy CHỈ sinh phản ứng của")
+                        .replace(/\{ "role": "char"[\s\S]*?\},\s*/m, "");
+                }
+
+                const strictRule =
+`\n\n[QUY TẮC CHỐNG OOC & TỰ NHIÊN NHƯ NGƯỜI THẬT]:
+1. KHÔNG bắt buộc lúc nào nhân vật chính (char) cũng phải đăng bài hay trả lời bình luận. Nếu char trong System Prompt thuộc kiểu lạnh lùng, bận rộn, ít nói, ít dùng MXH hoặc đang giận/không quan tâm -> cứ để dàn NPC tự tương tác với nhau, không cần nhét char vào cho gượng!
+2. Khi char CÓ đăng bài hoặc bình luận ("role": "char"): BẮT BUỘC giữ đúng 100% tính cách, khẩu khí, cách xưng hô, độ dài câu chữ và thói quen dùng/không dùng icon y hệt trong [THÂN PHẬN & SYSTEM PROMPT CỦA CHAR].
+3. Nội dung bài viết của char phải gắn với công việc, sở thích, thói quen, địa điểm hoặc tâm trạng thực tế trong Prompt & đoạn chat gần đây.
+4. Nếu người chơi bình luận dưới bài của NPC (không phải bài của char), ưu tiên để NPC chủ bài và các NPC khác trả lời thôi, không cần kéo char vào trừ khi có nhắc trực tiếp tới char.`;
+
+                parts[0].text = raw + strictRule;
+            }
+        } catch {}
+        return await _prevCallGemini(model, payload);
+    };
+})();
+</script>
 </body>                   
 </html>
