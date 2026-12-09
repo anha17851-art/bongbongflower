@@ -5700,14 +5700,12 @@ pullGardenFromCloud(true);
     if (typeof syncKeyButtonsUI === "function") syncKeyButtonsUI();
 })();
 </script>
-
 <script>
-/* === CHECK PHONE PASTEL HỒNG + KHUNG MÈO 3-SLICE TỰ ÔM VIỀN (PC & MOBILE) + CLOUD SYNC === */
-(function initCatFrameCheckPhone() {
+/* === CHECK PHONE PASTEL HỒNG + FIX KHUNG MÈO CHUẨN PIXEL + BẤM XEM TỪNG CUỘC TRÒ CHUYỆN === */
+(function initCatFrameCheckPhoneFixed() {
     let PHONE_ICON_URL = "https://i.postimg.cc/SN6Xd8rh/tai-xuong-(10).png";
     const CAT_FRAME_URL = "https://i.postimg.cc/05w1J1G5/tai-xuong-(12).png";
 
-    // Dọn sạch các bản cũ (kể cả nút Căn viền nếu còn sót)
     ["rpPhoneBtn", "menuPhoneTile", "rpPhoneModal", "rpGiftPhoneModal", "syncHistoryCloudBtn", "historyViewerModal", "catFrameAlignModal"].forEach(id => {
         document.getElementById(id)?.remove();
     });
@@ -5782,7 +5780,7 @@ pullGardenFromCloud(true);
     };
 
     /* =========================================================================
-       PHẦN B: CSS KHUNG MÈO 3-SLICE TỰ ÔM KHÍT + PASTEL HỒNG CUTE
+       PHẦN B: CSS KHUNG MÈO 3-SLICE ÔM KHÍT + PASTEL HỒNG CUTE
        ========================================================================= */
     const css = document.createElement("style");
     css.textContent = `
@@ -5816,7 +5814,6 @@ pullGardenFromCloud(true);
         .hv-scroll::-webkit-scrollbar { width: 5px; }
         .hv-scroll::-webkit-scrollbar-thumb { background: rgba(243,154,203,0.45); border-radius: 999px; }
 
-        /* KHUNG NGOÀI CHỨA MÈO 3-SLICE */
         #rpPhoneModal { padding: 8px; }
         #rpPhoneModal .modal-card {
             width: min(460px, 97vw); max-height: 96dvh;
@@ -5829,7 +5826,7 @@ pullGardenFromCloud(true);
         }
         .cat-slice-top {
             width: 100%; height: auto; display: none; pointer-events: none;
-            position: relative; z-index: 6; margin-bottom: -14px;
+            position: relative; z-index: 6; margin-bottom: -10px;
             filter: drop-shadow(0 4px 10px rgba(155,65,115,0.25));
         }
         .cat-slice-mid {
@@ -5845,7 +5842,6 @@ pullGardenFromCloud(true);
         .cat-phone-stage.has-cat-frame .cat-slice-top,
         .cat-phone-stage.has-cat-frame .cat-slice-bot { display: block; }
 
-        /* MÀN HÌNH ĐIỆN THOẠI NẰM GỌN BÊN TRONG BỤNG KHUNG MÈO */
         .phone-screen {
             position: relative; z-index: 3;
             border-radius: 26px; overflow: hidden;
@@ -5861,9 +5857,10 @@ pullGardenFromCloud(true);
             box-shadow: 0 12px 30px rgba(95,25,65,0.32);
         }
         .cat-phone-stage.has-cat-frame .phone-screen {
-            border-radius: 18px;
+            border-radius: 16px;
             border: none;
             box-shadow: none;
+            padding-top: 8px;
         }
         body:not(.hub-light) .phone-screen {
             background:
@@ -5875,10 +5872,10 @@ pullGardenFromCloud(true);
 
         .phone-topbar {
             display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-            padding: 8px 12px 5px; font-size: 10.5px; font-weight: 700; flex-shrink: 0;
+            padding: 6px 12px 5px; font-size: 10.5px; font-weight: 700; flex-shrink: 0;
         }
         .phone-island {
-            width: 68px; height: 16px; border-radius: 999px;
+            width: 66px; height: 15px; border-radius: 999px;
             background: linear-gradient(135deg, #7e4362, #572b44); margin: 0 auto;
             display: flex; align-items: center; justify-content: space-between; padding: 0 7px;
             box-shadow: inset 0 0 0 1px rgba(255,220,240,0.35);
@@ -5890,7 +5887,7 @@ pullGardenFromCloud(true);
         .phone-scroll {
             flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
             padding: 5px 10px 10px;
-            max-height: clamp(220px, 44dvh, 420px);
+            max-height: clamp(210px, 42dvh, 400px);
             display: flex; flex-direction: column; gap: 8px;
             scrollbar-width: thin; scrollbar-color: rgba(242,132,188,0.5) transparent;
         }
@@ -6013,7 +6010,10 @@ pullGardenFromCloud(true);
         .phone-card-item {
             padding: 9px 10px; border-radius: 16px; text-align: left;
             background: rgba(255,255,255,0.92); border: 1.5px solid #ffd5e8;
+            transition: border-color 0.16s ease, transform 0.14s ease;
         }
+        .phone-card-item.is-clickable { cursor: pointer; }
+        .phone-card-item.is-clickable:hover { border-color: #f06aa8; transform: translateY(-1px); }
         body:not(.hub-light) .phone-card-item {
             background: rgba(255,215,240,0.1); border-color: rgba(255,190,228,0.26);
         }
@@ -6132,7 +6132,7 @@ pullGardenFromCloud(true);
         im.src = PHONE_ICON_URL;
     })();
 
-    /* === TỰ ĐỘNG TÁCH NỀN + CẮT KHUNG MÈO THÀNH 3 PHẦN (ĐẦU / VIỀN GIỮA / ĐUÔI) === */
+    /* === TÁCH SẠCH MẢNG XÁM/TRẮNG & TỰ ĐO LỖ GIỮA BỤNG MÈO === */
     function build3SliceCatFrame(onReady) {
         function processCatImg(im) {
             const rawW = im.width, rawH = im.height;
@@ -6143,24 +6143,25 @@ pullGardenFromCloud(true);
             const ctx = cv.getContext("2d"); ctx.drawImage(im, 0, 0, rawW, rawH, 0, 0, W, H);
             const id = ctx.getImageData(0, 0, W, H), d = id.data;
 
-            // 1. Lọc bỏ nền trắng / xám nhạt ở viền ngoài & lỗ giữa (không đụng phần mèo hồng)
+            // 1. Quét xóa sạch mọi nền trắng hoặc xám trung tính (kể cả mảng xám sẫm mn > 65 ở trên cùng!)
             const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
-            const isBg = i => {
+            const isNeutralBg = i => {
                 const p = i * 4, r = d[p], g = d[p+1], b = d[p+2], a = d[p+3];
                 if (a < 25) return true;
                 const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
-                return df < 22 && mn > 125; // trắng hoặc xám trung tính không có sắc hồng
+                // Mèo có viền nâu-hồng ấm (r > b + 12) & nơ hồng; mảng xám/trắng thì R≈G≈B (df < 26)
+                return df < 26 && mn > 65;
             };
             let hd = 0, tl = 0;
             const ps = (x, y) => {
                 if (x < 0 || x >= W || y < 0 || y >= H) return;
                 const idx = y * W + x;
-                if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; }
+                if (!vis[idx] && isNeutralBg(idx)) { vis[idx] = 1; q[tl++] = idx; }
             };
-            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
-            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
-            const cx = Math.floor(W / 2), cy = Math.floor(H * 0.52);
-            for (let dy = -12; dy <= 12; dy += 4) for (let dx = -12; dx <= 12; dx += 4) ps(cx + dx, cy + dy);
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, 4); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(4, y); ps(W - 1, y); ps(W - 5, y); }
+            const cx = Math.floor(W / 2), cy = Math.floor(H * 0.58);
+            for (let dy = -16; dy <= 16; dy += 4) for (let dx = -16; dx <= 16; dx += 4) ps(cx + dx, cy + dy);
             while (hd < tl) {
                 const c = q[hd++]; d[c * 4 + 3] = 0;
                 const x = c % W, y = (c - x) / W;
@@ -6169,7 +6170,7 @@ pullGardenFromCloud(true);
             }
             ctx.putImageData(id, 0, 0);
 
-            // 2. Cắt sát phần khung (bỏ khoảng trống thừa xung quanh)
+            // 2. Cắt sát phần khung mèo (bỏ viền trống)
             let minX = W, maxX = 0, minY = H, maxY = 0;
             for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
                 if (d[(y * W + x) * 4 + 3] > 28) {
@@ -6186,51 +6187,50 @@ pullGardenFromCloud(true);
             const cd = cCtx.getImageData(0, 0, cW, cH).data;
             const alphaAt = (x, y) => cd[(y * cW + x) * 4 + 3];
 
-            // 3. Tự dò mép dưới 2 tay mèo (pawsBottom) & mép trên đuôi mèo (tailTop)
-            const midY = Math.floor(cH * 0.56);
-            let pawsBottom = Math.floor(cH * 0.36);
-            for (let y = midY; y >= Math.floor(cH * 0.12); y--) {
-                let hit = false;
-                for (let x = Math.floor(cW * 0.28); x <= Math.floor(cW * 0.72); x++) {
-                    if (alphaAt(x, y) > 35) { hit = true; break; }
-                }
-                if (hit) { pawsBottom = y; break; }
+            // 3. Tìm hàng y có khoảng trống trong suốt RỘNG NHẤT đi qua tâm x = cW/2 (chính là giữa bụng mèo)
+            const halfX = Math.floor(cW * 0.5);
+            let holeY = Math.floor(cH * 0.60), bestSpan = -1;
+            const spanInfo = new Array(cH);
+            for (let y = Math.floor(cH * 0.25); y < Math.floor(cH * 0.88); y++) {
+                if (alphaAt(halfX, y) > 30) { spanInfo[y] = null; continue; }
+                let lx = halfX, rx = halfX;
+                while (lx > 0 && alphaAt(lx - 1, y) <= 30) lx--;
+                while (rx < cW - 1 && alphaAt(rx + 1, y) <= 30) rx++;
+                const sp = rx - lx;
+                spanInfo[y] = { lx, rx, sp };
+                if (sp > bestSpan) { bestSpan = sp; holeY = y; }
             }
 
-            let tailTop = Math.floor(cH * 0.82);
-            for (let y = midY; y < cH - 4; y++) {
-                let hit = false;
-                for (let x = Math.floor(cW * 0.28); x <= Math.floor(cW * 0.72); x++) {
-                    if (alphaAt(x, y) > 35) { hit = true; break; }
-                }
-                if (hit) { tailTop = y; break; }
+            // 4. Từ holeY quét lên để tìm mép dưới 2 bàn chân mèo, quét xuống tìm mép trên đuôi mèo
+            let pawsBottom = Math.floor(cH * 0.38);
+            for (let y = holeY; y >= 2; y--) {
+                const info = spanInfo[y];
+                if (!info || info.sp < bestSpan * 0.52) { pawsBottom = y; break; }
+            }
+            let tailTop = Math.floor(cH * 0.84);
+            for (let y = holeY; y < cH - 2; y++) {
+                const info = spanInfo[y];
+                if (!info || info.sp < bestSpan * 0.52) { tailTop = y; break; }
             }
 
-            // 4. Tự dò viền trái/phải của khoảng trống giữa bụng mèo
-            const scanY = Math.floor((pawsBottom + tailTop) / 2);
-            let innerLeft = Math.floor(cW * 0.14), innerRight = Math.floor(cW * 0.86);
-            for (let x = Math.floor(cW * 0.5); x >= 0; x--) {
-                if (alphaAt(x, scanY) > 40) { innerLeft = x; break; }
-            }
-            for (let x = Math.floor(cW * 0.5); x < cW; x++) {
-                if (alphaAt(x, scanY) > 40) { innerRight = x; break; }
-            }
+            const holeInfo = spanInfo[holeY] || { lx: Math.floor(cW * 0.14), rx: Math.floor(cW * 0.86) };
+            let innerLeft = holeInfo.lx, innerRight = holeInfo.rx;
+
             if (pawsBottom >= tailTop - 25 || innerRight - innerLeft < cW * 0.35) {
-                pawsBottom = Math.floor(cH * 0.36);
-                tailTop = Math.floor(cH * 0.82);
+                pawsBottom = Math.floor(cH * 0.38);
+                tailTop = Math.floor(cH * 0.84);
                 innerLeft = Math.floor(cW * 0.14);
                 innerRight = Math.floor(cW * 0.86);
             }
 
-            // 5. Xuất 3 mảnh ảnh PNG trong suốt
             function slicePng(sy, sh) {
                 const sc = document.createElement("canvas"); sc.width = cW; sc.height = Math.max(2, sh);
                 sc.getContext("2d").drawImage(cropCv, 0, sy, cW, Math.max(2, sh), 0, 0, cW, Math.max(2, sh));
                 return sc.toDataURL("image/png");
             }
-            const topH = Math.min(cH, pawsBottom + 3);
-            const midSliceY = Math.max(topH, Math.min(tailTop - 22, scanY - 10));
-            const botY = Math.max(midSliceY + 10, tailTop - 3);
+            const topH = Math.min(cH, pawsBottom + 4);
+            const midSliceY = Math.max(topH, Math.min(tailTop - 22, holeY - 10));
+            const botY = Math.max(midSliceY + 10, tailTop - 4);
 
             onReady({
                 topUrl: slicePng(0, topH),
@@ -6250,7 +6250,7 @@ pullGardenFromCloud(true);
             triedProxy = true;
             im.src = `https://wsrv.nl/?url=${encodeURIComponent(CAT_FRAME_URL)}&w=700&output=png`;
         };
-        im.src = CAT_FRAME_URL + (CAT_FRAME_URL.includes("?") ? "&" : "?") + "v=cat3";
+        im.src = CAT_FRAME_URL + (CAT_FRAME_URL.includes("?") ? "&" : "?") + "v=cat4";
     }
 
     /* =========================================================================
@@ -6414,7 +6414,7 @@ pullGardenFromCloud(true);
     const _origRenderHist = renderHistoryScreen; renderHistoryScreen = function() { _origRenderHist(); enhanceHistoryCardsClickable(); if (Date.now() - _lastUserPullTs > 5000) pullUserSyncFromCloud(true); };
 
     /* =========================================================================
-       PHẦN D: GỘP NÚT HỘP QUÀ + CHECK PHONE & KHUNG MÈO ÔM VIỀN
+       PHẦN D: GỘP NÚT HỘP QUÀ + CHECK PHONE & XEM TỪNG CUỘC TRÒ CHUYỆN
        ========================================================================= */
     const giftBtn = document.getElementById("rpGiftBtn");
     let bypassToGiftBag = false;
@@ -6504,19 +6504,18 @@ pullGardenFromCloud(true);
         if (e.key === "Escape") { phoneModal.classList.remove("open"); quickModal.classList.remove("open"); historyViewerModal.classList.remove("open"); }
     });
 
-    // Áp dụng khung mèo 3-slice tự căn khớp ngay khi load xong
     build3SliceCatFrame(res => {
         const stage = document.getElementById("catPhoneStage");
         if (!stage) return;
         document.getElementById("catSliceTop").src = res.topUrl;
         document.getElementById("catSliceMid").style.backgroundImage = `url("${res.midUrl}")`;
         document.getElementById("catSliceBot").src = res.botUrl;
-        stage.style.setProperty("--cat-ml", (res.leftPct + 0.6).toFixed(2) + "%");
-        stage.style.setProperty("--cat-mr", (res.rightPct + 0.6).toFixed(2) + "%");
+        stage.style.setProperty("--cat-ml", (res.leftPct + 0.5).toFixed(2) + "%");
+        stage.style.setProperty("--cat-mr", (res.rightPct + 0.5).toFixed(2) + "%");
         stage.classList.add("has-cat-frame");
     });
 
-    let currentApp = "home", currentPhoneData = null, viewingArchiveIdx = -1, viewingUserThread = false, isCheckingPhone = false, musicPaused = false;
+    let currentApp = "home", currentPhoneData = null, viewingArchiveIdx = -1, viewingThreadTarget = null, isCheckingPhone = false, musicPaused = false;
 
     const getCurKey = c => `khuVuon_charPhone_${currentUser.username}_${c}`;
     const getHistKey = c => `khuVuon_charPhoneHist_${currentUser.username}_${c}`;
@@ -6534,7 +6533,7 @@ pullGardenFromCloud(true);
     function resetPhoneForChar(c) {
         if (!c) return;
         localStorage.removeItem(getCurKey(c)); localStorage.removeItem(getHistKey(c));
-        if (activeRpChar && activeRpChar.name === c) { currentPhoneData = null; viewingArchiveIdx = -1; viewingUserThread = false; currentApp = "home"; }
+        if (activeRpChar && activeRpChar.name === c) { currentPhoneData = null; viewingArchiveIdx = -1; viewingThreadTarget = null; currentApp = "home"; }
         schedulePushUserSync();
     }
     function markPhoneReincarnated(c) {
@@ -6577,7 +6576,7 @@ pullGardenFromCloud(true);
     function addSubHeader(container, titleText) {
         const hd = document.createElement("div"); hd.className = "ph-sub-header";
         hd.innerHTML = `<button type="button" class="ph-back-pill">‹ Trang chủ</button><span style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(titleText)}</span>`;
-        hd.querySelector(".ph-back-pill").addEventListener("click", () => { currentApp = "home"; viewingUserThread = false; renderPhoneUI(); });
+        hd.querySelector(".ph-back-pill").addEventListener("click", () => { currentApp = "home"; viewingThreadTarget = null; renderPhoneUI(); });
         container.appendChild(hd);
     }
 
@@ -6585,7 +6584,7 @@ pullGardenFromCloud(true);
         area.innerHTML = "";
         const hd = document.createElement("div"); hd.className = "ph-sub-header";
         hd.innerHTML = `<button type="button" class="ph-back-pill">‹ Tin nhắn</button><span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${escapeHtml(playerName)} ↔ ${escapeHtml(charName)}</span>`;
-        hd.querySelector(".ph-back-pill").addEventListener("click", () => { viewingUserThread = false; renderPhoneUI(); });
+        hd.querySelector(".ph-back-pill").addEventListener("click", () => { viewingThreadTarget = null; renderPhoneUI(); });
         area.appendChild(hd);
 
         if (currentRpMemory) {
@@ -6601,6 +6600,32 @@ pullGardenFromCloud(true);
             listEl.appendChild(b);
         });
         area.appendChild(listEl);
+        setTimeout(() => { area.scrollTop = area.scrollHeight; }, 10);
+    }
+
+    /* MÀN HÌNH CHI TIẾT TỪNG CUỘC TRÒ CHUYỆN VỚI NPC */
+    function renderNpcThread(area, npcObj, charName) {
+        area.innerHTML = "";
+        const sender = npcObj.sender || "Ẩn danh";
+        const hd = document.createElement("div"); hd.className = "ph-sub-header";
+        hd.innerHTML = `<button type="button" class="ph-back-pill">‹ Tin nhắn</button><span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${escapeHtml(sender)}${npcObj.relation ? ` (${escapeHtml(npcObj.relation)})` : ""}</span>`;
+        hd.querySelector(".ph-back-pill").addEventListener("click", () => { viewingThreadTarget = null; renderPhoneUI(); });
+        area.appendChild(hd);
+
+        const listEl = document.createElement("div"); listEl.className = "phone-thread-list";
+        const thread = Array.isArray(npcObj.thread) && npcObj.thread.length
+            ? npcObj.thread
+            : [{ from: "npc", text: npcObj.preview || "..." }];
+
+        thread.forEach(msg => {
+            const isChar = msg.from === "char";
+            const b = document.createElement("div");
+            b.className = `phone-msg-bubble ${isChar ? "from-user" : "from-char"}`;
+            b.innerHTML = `<div class="phone-msg-sender">${escapeHtml(isChar ? charName : sender)}${msg.time ? ` • ${escapeHtml(msg.time)}` : ""}</div><div>${escapeHtml(msg.text || "")}</div>`;
+            listEl.appendChild(b);
+        });
+        area.appendChild(listEl);
+        area.appendChild(makeAskBtn(`*Bạn vừa lén đọc đoạn tin nhắn giữa ${charName} và ${sender}, khẽ nhướng mày hỏi:* "Vừa rồi ${sender} nhắn cho ngươi chuyện này là sao?"`));
         setTimeout(() => { area.scrollTop = area.scrollHeight; }, 10);
     }
 
@@ -6642,10 +6667,23 @@ pullGardenFromCloud(true);
         });
     }
 
-    function createNpcChatCard(c, charName) {
-        const el = document.createElement("div"); el.className = "phone-card-item";
-        el.innerHTML = `<div class="phone-card-top"><span>💬 ${escapeHtml(c.sender || "Ẩn danh")}${c.relation ? ` <small style="opacity:0.75">(${escapeHtml(c.relation)})</small>` : ""}${c.unread ? `<span class="phone-unread-dot">Mới</span>` : ""}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(c.time || "")}</span></div><div class="phone-card-text">${escapeHtml(c.preview || "")}</div>`;
+    function createNpcChatCard(c, idx, charName) {
+        const el = document.createElement("div");
+        el.className = "phone-card-item is-clickable";
+        const count = Array.isArray(c.thread) && c.thread.length ? c.thread.length : 1;
+        el.innerHTML = `
+            <div class="phone-card-top">
+                <span>💬 ${escapeHtml(c.sender || "Ẩn danh")}${c.relation ? ` <small style="opacity:0.75">(${escapeHtml(c.relation)})</small>` : ""}${c.unread ? `<span class="phone-unread-dot">Mới</span>` : ""}</span>
+                <span style="font-size:10.5px;opacity:0.8;">${escapeHtml(c.time || "")} • Xem ›</span>
+            </div>
+            <div class="phone-card-text">${escapeHtml(c.preview || (c.thread?.[c.thread.length - 1]?.text || ""))}</div>
+            <div class="phone-card-sub">👆 Bấm để xem đoạn chat (${count} tin)</div>
+        `;
         el.appendChild(makeAskBtn(`*Bạn liếc thấy tin nhắn của ${c.sender || "ai đó"} trong máy ${charName}, khẽ nhướng mày hỏi:* "Vừa rồi ${c.sender || "người đó"} nhắn gì cho ngươi vậy?"`));
+        el.addEventListener("click", () => {
+            viewingThreadTarget = { type: "npc", index: idx };
+            renderPhoneUI();
+        });
         return el;
     }
 
@@ -6685,7 +6723,7 @@ pullGardenFromCloud(true);
         area.innerHTML = "";
 
         if (currentApp === "home") {
-            viewingUserThread = false;
+            viewingThreadTarget = null;
             const wWidget = document.createElement("div"); wWidget.className = "ph-weather-widget";
             wWidget.innerHTML = `
                 <div class="ph-w-top">
@@ -6725,7 +6763,7 @@ pullGardenFromCloud(true);
             apps.forEach(a => {
                 const btn = document.createElement("button"); btn.type = "button"; btn.className = "ph-app-btn";
                 btn.innerHTML = `<div class="ph-app-ico ${a.cls}"><span>${a.ico}</span>${a.badge ? `<span class="ph-app-badge ${a.bCls}">${escapeHtml(a.badge)}</span>` : ""}</div><span class="ph-app-label">${escapeHtml(a.label)}</span>`;
-                btn.addEventListener("click", () => { currentApp = a.id; viewingUserThread = false; renderPhoneUI(); });
+                btn.addEventListener("click", () => { currentApp = a.id; viewingThreadTarget = null; renderPhoneUI(); });
                 grid.appendChild(btn);
             });
             area.appendChild(grid);
@@ -6739,11 +6777,15 @@ pullGardenFromCloud(true);
         }
 
         if (currentApp === "chats") {
-            if (viewingUserThread && realChat.hasUserSent) {
+            if (viewingThreadTarget?.type === "user" && realChat.hasUserSent) {
                 renderUserRealThread(area, charName, playerName, realChat.messages);
                 return;
             }
-            viewingUserThread = false;
+            if (viewingThreadTarget?.type === "npc" && npcList[viewingThreadTarget.index]) {
+                renderNpcThread(area, npcList[viewingThreadTarget.index], charName);
+                return;
+            }
+            viewingThreadTarget = null;
             addSubHeader(area, "💬 Tin nhắn");
 
             if (!npcList.length && !realChat.hasUserSent) {
@@ -6751,8 +6793,9 @@ pullGardenFromCloud(true);
                 return;
             }
 
-            const unreadNpcs = npcList.filter(c => c.unread);
-            const readNpcs = npcList.filter(c => !c.unread);
+            const indexedNpcs = npcList.map((c, i) => ({ c, i }));
+            const unreadNpcs = indexedNpcs.filter(x => x.c.unread);
+            const readNpcs = indexedNpcs.filter(x => !x.c.unread);
             let userCard = null;
 
             if (realChat.hasUserSent) {
@@ -6768,18 +6811,18 @@ pullGardenFromCloud(true);
                     <div class="phone-card-text">${escapeHtml((lastMsg?.role === "user" ? "Bạn: " : `${charName}: `) + preview)}</div>
                     <div class="phone-card-sub">👆 Bấm vào để xem toàn bộ lịch sử trò chuyện thật</div>
                 `;
-                userCard.addEventListener("click", () => { viewingUserThread = true; renderPhoneUI(); });
+                userCard.addEventListener("click", () => { viewingThreadTarget = { type: "user" }; renderPhoneUI(); });
             }
 
             const userJustChatted = realChat.messages.length > Number(d._msgCountAtCheck || 0);
             if (userCard && (userJustChatted || unreadNpcs.length === 0)) {
                 area.appendChild(userCard);
-                unreadNpcs.forEach(c => area.appendChild(createNpcChatCard(c, charName)));
-                readNpcs.forEach(c => area.appendChild(createNpcChatCard(c, charName)));
+                unreadNpcs.forEach(x => area.appendChild(createNpcChatCard(x.c, x.i, charName)));
+                readNpcs.forEach(x => area.appendChild(createNpcChatCard(x.c, x.i, charName)));
             } else {
-                unreadNpcs.forEach(c => area.appendChild(createNpcChatCard(c, charName)));
+                unreadNpcs.forEach(x => area.appendChild(createNpcChatCard(x.c, x.i, charName)));
                 if (userCard) area.appendChild(userCard);
-                readNpcs.forEach(c => area.appendChild(createNpcChatCard(c, charName)));
+                readNpcs.forEach(x => area.appendChild(createNpcChatCard(x.c, x.i, charName)));
             }
             return;
         }
@@ -6863,7 +6906,7 @@ pullGardenFromCloud(true);
                 area.innerHTML += `<div class="phone-loading" style="padding:14px;">Chưa có lịch sử cũ.</div>`;
             } else {
                 hist.forEach((h, idx) => {
-                    const card = document.createElement("div"); card.className = "phone-card-item"; card.style.cursor = "pointer";
+                    const card = document.createElement("div"); card.className = "phone-card-item is-clickable";
                     const isViewing = (viewingArchiveIdx === idx) || (viewingArchiveIdx === -1 && idx === 0);
                     card.innerHTML = `<div class="phone-card-top"><span>🎀 ${escapeHtml(h.savedAt)} ${isViewing ? '<span class="phone-unread-dot">Đang xem</span>' : ''}</span><span>${h.reincarnated ? '<span class="phone-reinc-badge">🌱 Lưu qua chuyển sinh</span>' : ''}</span></div><div class="phone-card-text">${escapeHtml(h.data?.mood || "...")}</div><div class="phone-card-sub">👆 Bấm để mở lại toàn bộ máy lúc này</div>`;
                     card.addEventListener("click", () => { currentPhoneData = h.data; viewingArchiveIdx = idx; currentApp = "home"; renderPhoneUI(); showToast(`Đã mở lại bản lúc ${h.savedAt}`); });
@@ -6883,7 +6926,7 @@ pullGardenFromCloud(true);
         }
 
         isCheckingPhone = true;
-        viewingUserThread = false;
+        viewingThreadTarget = null;
         const refreshBtn = document.getElementById("phRefreshBtn");
         refreshBtn.disabled = true; refreshBtn.textContent = "⏳ Đang mở khóa...";
 
@@ -6919,7 +6962,7 @@ ${recentChat || "(Mới bắt đầu gặp gỡ)"}
 
 [QUY TẮC BẮT BUỘC]:
 1. Mạng xã hội (social1, social2) và bookApp PHẢI chọn đúng nền tảng phù hợp nhất với System Prompt của nhân vật (VD: sinh viên thì dùng Instagram/Facebook + Confession trường; tổng tài dùng Weibo/X + Tin tài chính; idol/streamer dùng TikTok/Instagram; cổ phong/tu tiên dùng Truyền Âm Các/Thiên Cơ Lâu + Giang Hồ Bảng...).
-2. Trong mục "chats", CHỈ tạo tin nhắn với người quen/nhân vật phụ trong System Prompt (KHÔNG tự bịa tin nhắn với ${playerName}, vì hệ thống tự gắn lịch sử chat thật của ${playerName} nếu có). Chỉ đánh dấu "unread": true cho 1-2 tin thực sự mới chưa đọc, còn lại để false.
+2. Trong mục "chats", CHỈ tạo tin nhắn với người quen/nhân vật phụ trong System Prompt (KHÔNG tự bịa tin nhắn với ${playerName}, vì hệ thống tự gắn lịch sử chat thật của ${playerName} nếu có). Chỉ đánh dấu "unread": true cho 1-2 tin thực sự mới chưa đọc, còn lại để false. Mỗi người hãy tạo kèm "thread" gồm 3-5 tin nhắn qua lại ("from": "npc" hoặc "char") để khi bấm vào xem được cả đoạn hội thoại!
 3. CHỈ trả về DUY NHẤT 1 JSON hợp lệ (không giải thích ngoài JSON):
 {
   "timeText": "VD: 10:48",
@@ -6960,7 +7003,18 @@ ${recentChat || "(Mới bắt đầu gặp gỡ)"}
     ]
   },
   "chats": [
-    { "sender": "Tên người nhắn (KHÔNG phải ${playerName})", "relation": "Quan hệ", "time": "10:15", "unread": true, "preview": "Nội dung tin nhắn 1-3 câu" }
+    {
+      "sender": "Tên người nhắn (KHÔNG phải ${playerName})",
+      "relation": "Quan hệ",
+      "time": "10:15",
+      "unread": true,
+      "preview": "Tin nhắn mới nhất ngắn gọn",
+      "thread": [
+        { "from": "npc", "time": "10:10", "text": "Tin nhắn mở đầu của người đó" },
+        { "from": "char", "time": "10:12", "text": "Tin nhắn trả lời của ${activeRpChar.name}" },
+        { "from": "npc", "time": "10:15", "text": "Tin nhắn mới nhất" }
+      ]
+    }
   ],
   "searches": [
     { "query": "Từ khóa tìm kiếm", "time": "15 phút trước", "reason": "Lý do ngắn" }
@@ -6980,7 +7034,7 @@ ${recentChat || "(Mới bắt đầu gặp gỡ)"}
     { "title": "Tên ảnh", "desc": "Mô tả bức ảnh", "caption": "Chú thích nhỏ" }
   ]
 }
-Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats, 3 searches, 2-3 notes, 2-3 calls, 2 gallery.`;
+Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats (mỗi chat có 3-5 tin trong thread), 3 searches, 2-3 notes, 2-3 calls, 2 gallery.`;
 
             const model = rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash";
             const { reply } = await callGeminiDirect(model, {
@@ -7013,7 +7067,7 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats, 3 sear
 
     function openPhoneModal(forceRefresh = false) {
         if (!activeRpChar) return showToast("Hãy chọn một bông hoa để trò chuyện trước nhé!");
-        viewingUserThread = false;
+        viewingThreadTarget = null;
         currentApp = "home";
         phoneModal.classList.add("open");
         const cached = loadCurPhone(activeRpChar.name);
@@ -7030,7 +7084,7 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats, 3 sear
         const btn = e.target.closest(".ph-dock-btn");
         if (!btn) return;
         currentApp = btn.dataset.app || "home";
-        viewingUserThread = false;
+        viewingThreadTarget = null;
         renderPhoneUI();
     });
     document.getElementById("phRefreshBtn").addEventListener("click", () => fetchPhoneFromAi());
@@ -7077,5 +7131,7 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats, 3 sear
     pullUserSyncFromCloud(true);
 })();
 </script>
+
+           
 </body>                   
 </html>
