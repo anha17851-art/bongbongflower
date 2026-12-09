@@ -7919,5 +7919,186 @@ CHỈ trả về DUY NHẤT 1 JSON:
     };
 })();
 </script>
+    <script>
+/* === ADD-ON: XÓA BỎ ĐÓNG NGOẶC (THÂN PHẬN) Ở CẢ MXH & CHECK PHONE + LỆNH XÓA + CHAR TỰ NHIÊN === */
+(function removeRoleParensAndAddClearCmds() {
+    const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+
+    function cleanPhoneObj(d) {
+        if (!d || typeof d !== "object") return d;
+        if (Array.isArray(d.chats)) {
+            d.chats.forEach(c => {
+                if (!c) return;
+                c.sender = stripParens(c.sender) || c.sender;
+                c.relation = "";
+            });
+        }
+        if (Array.isArray(d.calls)) d.calls.forEach(cl => { if (cl) cl.contact = stripParens(cl.contact) || cl.contact; });
+        if (Array.isArray(d.social1?.posts)) d.social1.posts.forEach(pt => { if (pt) pt.author = stripParens(pt.author) || pt.author; });
+        if (Array.isArray(d.social2?.posts)) d.social2.posts.forEach(pt => { if (pt) pt.author = stripParens(pt.author) || pt.author; });
+        return d;
+    }
+
+    function cleanSocialArray(arr) {
+        if (!Array.isArray(arr)) return arr;
+        arr.forEach(pt => {
+            if (!pt) return;
+            pt.author = stripParens(pt.author) || pt.author;
+            if (Array.isArray(pt.comments)) {
+                pt.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; });
+            }
+        });
+        return arr;
+    }
+
+    /* 1. Dọn sạch toàn bộ đóng ngoặc (thân phận) đang lưu sẵn trong máy */
+    function cleanAllStoredData() {
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k) continue;
+            try {
+                if (k.startsWith("khuVuon_socialFeed_")) {
+                    const arr = JSON.parse(localStorage.getItem(k) || "[]");
+                    localStorage.setItem(k, JSON.stringify(cleanSocialArray(arr)));
+                } else if (k.startsWith("khuVuon_charPhone_")) {
+                    const obj = JSON.parse(localStorage.getItem(k) || "null");
+                    if (obj) localStorage.setItem(k, JSON.stringify(cleanPhoneObj(obj)));
+                } else if (k.startsWith("khuVuon_charPhoneHist_")) {
+                    const hist = JSON.parse(localStorage.getItem(k) || "[]");
+                    if (Array.isArray(hist)) {
+                        hist.forEach(h => { if (h?.data) cleanPhoneObj(h.data); });
+                        localStorage.setItem(k, JSON.stringify(hist));
+                    }
+                }
+            } catch {}
+        }
+    }
+    cleanAllStoredData();
+
+    /* 2. Ép AI không ghi (thân phận) + tự lọc đầu ra JSON + giữ logic Char tự nhiên */
+    const _prevCallGemini = callGeminiDirect;
+    callGeminiDirect = async function(model, payload) {
+        let isSocOrPhone = false;
+        try {
+            const parts = payload?.contents?.[0]?.parts;
+            let raw = parts?.[0]?.text;
+            if (typeof raw === "string") {
+                const isSoc = raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]");
+                const isPhone = raw.includes("mô phỏng thiết bị cá nhân") || raw.includes("hệ điều hành mô phỏng điện thoại");
+                if (isSoc || isPhone) {
+                    isSocOrPhone = true;
+                    raw = raw
+                        .replace(/Ghi vai trò của từng NPC trong ngoặc[\s\S]*?\./g, "")
+                        .replace(/Tên \(Vai trò\)/g, "Tên tự nhiên")
+                        .replace(/"relation":\s*"[^"]*"/g, `"relation": ""`);
+
+                    if (isSoc) {
+                        const charShouldPost = Math.random() < 0.42;
+                        const charShouldCmt = Math.random() < 0.55;
+                        if (raw.includes("3 bài đăng") && !charShouldPost) {
+                            raw = raw
+                                .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào!\n- Bài 1, 2, 3:")
+                                .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
+                        }
+                        if (raw.includes("[SỰ KIỆN]: Người chơi") && !charShouldCmt) {
+                            raw = raw
+                                .replace(/Hãy sinh ra phản ứng của[\s\S]*?CÙNG/, "Lần này nhân vật chính đang bận/chưa lướt thấy bài nên KHÔNG bình luận. Hãy CHỈ sinh phản ứng của")
+                                .replace(/\{ "role": "char"[\s\S]*?\},\s*/m, "");
+                        }
+                    }
+
+                    raw += `\n\n[QUY TẮC BẮT BUỘC — TÊN TỰ NHIÊN NHƯ NGƯỜI THẬT & CHỐNG OOC]:
+1. TUYỆT ĐỐI KHÔNG ghi chú thân phận, vai trò hay quan hệ trong dấu ngoặc đơn sau tên (CẤM viết kiểu "(Lớp trưởng)", "(Bạn thân)", "(Thích thầm)", "(Bạn cùng phòng)", "(Học sinh)"...). Chỉ ghi đúng Tên hoặc Biệt danh tự nhiên như người thật!
+2. Để trống "relation": "" trong tin nhắn điện thoại.
+3. KHÔNG bắt buộc lúc nào char cũng phải đăng bài hay trả lời bình luận; nếu char có đăng/cmt thì giữ 100% khẩu khí, độ dài chữ & tính cách trong System Prompt.`;
+                    parts[0].text = raw;
+                }
+            }
+        } catch {}
+
+        const res = await _prevCallGemini(model, payload);
+        if (isSocOrPhone && res && typeof res.reply === "string") {
+            try {
+                const cleaned = res.reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+                const obj = JSON.parse(cleaned);
+                if (obj) {
+                    cleanPhoneObj(obj);
+                    if (Array.isArray(obj.posts)) cleanSocialArray(obj.posts);
+                    if (Array.isArray(obj.comments)) obj.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; });
+                    if (Array.isArray(obj.replies)) obj.replies.forEach(r => { if (r) r.author = stripParens(r.author) || r.author; });
+                    res.reply = JSON.stringify(obj);
+                }
+            } catch {}
+        }
+        return res;
+    };
+
+    /* 3. LỆNH XÓA TRÊN TRANG MẠNG XÃ HỘI & TRONG CHECK PHONE */
+    const socFilterBar = document.querySelector("#socialScreen .soc-filter-bar");
+    if (socFilterBar && !document.getElementById("socClearAllBtn")) {
+        const clrBtn = document.createElement("button");
+        clrBtn.type = "button";
+        clrBtn.id = "socClearAllBtn";
+        clrBtn.className = "soc-pill";
+        clrBtn.style.cssText = "border-color:#ff7b9f;color:#ffc2d4;background:rgba(255,80,120,0.2);";
+        clrBtn.textContent = "🗑 Xóa hết bài";
+        clrBtn.addEventListener("click", async () => {
+            if (!activeRpChar) return;
+            if (!confirm(`Xóa sạch toàn bộ bài đăng MXH của ${activeRpChar.name}?`)) return;
+            const uname = currentUser.username, cname = activeRpChar.name;
+            localStorage.removeItem(`khuVuon_socialFeed_${uname}_${cname}`);
+            localStorage.removeItem(`khuVuon_socSeeded_${uname}_${cname}`);
+            const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+            if (base && uname && uname !== "guest") {
+                try {
+                    const sk = String(uname).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+                    const ck = String(cname).replace(/[.#$\[\]\/]/g, "_");
+                    await fetch(`${base}/khuVuonUserSync/${sk}/socialFeeds/${encodeURIComponent(ck)}.json`, { method: "DELETE" });
+                } catch {}
+            }
+            document.querySelector("#socFilterPills .soc-pill.active")?.click();
+            showToast("🗑 Đã xóa sạch bảng tin! Bấm '🎲 Char/NPC đăng bài' để tạo mới nhé.");
+        });
+        socFilterBar.appendChild(clrBtn);
+    }
+
+    const phoneActions = document.querySelector("#rpPhoneModal .actions");
+    if (phoneActions && !document.getElementById("phWipeBtn")) {
+        const wipeBtn = document.createElement("button");
+        wipeBtn.type = "button";
+        wipeBtn.id = "phWipeBtn";
+        wipeBtn.className = "btn sm secondary";
+        wipeBtn.textContent = "🗑 Xóa máy";
+        const closeBtn = document.getElementById("phCloseBtn");
+        if (closeBtn) phoneActions.insertBefore(wipeBtn, closeBtn);
+        else phoneActions.appendChild(wipeBtn);
+
+        wipeBtn.addEventListener("click", () => {
+            if (!activeRpChar) return;
+            if (!confirm(`Xóa sạch dữ liệu Check Phone của ${activeRpChar.name}?`)) return;
+            const uname = currentUser.username, cname = activeRpChar.name;
+            localStorage.removeItem(`khuVuon_charPhone_${uname}_${cname}`);
+            localStorage.removeItem(`khuVuon_charPhoneHist_${uname}_${cname}`);
+            document.getElementById("rpPhoneModal")?.classList.remove("open");
+            showToast("🗑 Đã xóa sạch dữ liệu điện thoại cũ!");
+        });
+    }
+
+    /* 4. Ẩn nốt mọi (...) còn lọt trong DOM khi mở Check Phone hoặc MXH */
+    const hideParensInDom = root => {
+        if (!root) return;
+        root.querySelectorAll(".phone-card-top small").forEach(sm => {
+            if (!sm.textContent.includes("(Bạn)")) sm.style.display = "none";
+        });
+    };
+    const phScroll = document.getElementById("phScrollArea");
+    if (phScroll) new MutationObserver(() => hideParensInDom(phScroll)).observe(phScroll, { childList: true, subtree: true });
+
+    // Cập nhật lại giao diện ngay nếu đang đứng ở trang MXH
+    if (document.getElementById("socialScreen")?.classList.contains("active")) {
+        document.querySelector("#socFilterPills .soc-pill.active")?.click();
+    }
+})();
+</script>
 </body>                   
 </html>
