@@ -9775,13 +9775,13 @@ CHỈ trả về DUY NHẤT 1 JSON:
 })();
 </script>
 <script>
-/* === FIX CHUẨN: TÁCH NỀN KHUNG AVATAR + TAI MÈO ĐUÔI MÈO ĐÚNG VỊ TRÍ + CHẠM TIN NHẮN === */
-(function fixFrameAndCuteCatChat() {
+/* === FIX CHUẨN V2: ĐUÔI MÈO ÔM TRỌN NGOÀI KHUNG + TAI MÈO LIỀN MẠCH + KHUNG AVATAR + CHẠM TIN NHẮN === */
+(function fixFrameAndCuteCatChatV2() {
     const FRAME_URL = "https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg";
     const CAT_KEY = "khuVuon_catBubbleMode";
     let catEnabled = localStorage.getItem(CAT_KEY) !== "0";
 
-    /* --- PHẦN 1: FIX ẢNH & TÁCH NỀN TRẮNG KHUNG 18 MẪU --- */
+    /* --- PHẦN 1: FIX ẢNH & TÁCH NỀN KHUNG 18 MẪU --- */
     let frameSt = document.getElementById("kvUltimateFrameFixCss");
     if (!frameSt) {
         frameSt = document.createElement("style");
@@ -9798,9 +9798,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
             opacity: 1 !important;
             visibility: visible !important;
         }
-        .framed-avatar-ring {
-            mix-blend-mode: multiply !important;
-        }
+        .framed-avatar-ring { mix-blend-mode: multiply !important; }
     `;
 
     if (typeof buildFramedAvatarHtml === "function") {
@@ -9855,8 +9853,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
                     const idx = y * W + x;
                     if (vis[idx]) return;
                     if (isWhite(idx)) {
-                        vis[idx] = 1;
-                        q[tl++] = idx;
+                        vis[idx] = 1; q[tl++] = idx;
                     } else {
                         const p = idx * 4, r = d[p], g = d[p + 1], b = d[p + 2];
                         const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
@@ -9921,7 +9918,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
     }
     setTimeout(runFrameCutout, 450);
 
-    /* --- PHẦN 2: TAI MÈO & ĐUÔI MÈO XINH + CHẠM BONG BÓNG HIỆN NÚT --- */
+    /* --- PHẦN 2: TAI MÈO & ĐUÔI MÈO ÔM KHUNG + CHẠM TIN NHẮN --- */
     const oldCatCss = document.getElementById("kvCatTapComboCss");
     if (oldCatCss) oldCatCss.remove();
     const catCss = document.createElement("style");
@@ -9945,12 +9942,15 @@ CHỈ trả về DUY NHẤT 1 JSON:
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* Chừa khoảng trống đều 2 bên cho Đuôi Mèo ôm trọn góc ngoài */
         body.cat-chat-on #rpMessages {
-            padding: 24px 34px 20px 30px !important;
+            padding: 26px 40px 24px 40px !important;
         }
         body.cat-chat-on #rpMessages .rp-bubble {
-            margin-top: 18px !important;
-            max-width: calc(100% - 26px) !important;
+            margin-top: 20px !important;
+            margin-bottom: 10px !important;
+            max-width: calc(100% - 14px) !important;
+            isolation: isolate !important;
             overflow: visible !important;
         }
 
@@ -9958,7 +9958,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
             display: none;
             position: absolute;
             pointer-events: none;
-            z-index: 3;
+            z-index: -1;
             user-select: none;
             white-space: normal !important;
             line-height: 0 !important;
@@ -9966,36 +9966,40 @@ CHỈ trả về DUY NHẤT 1 JSON:
         }
         body.cat-chat-on .cat-deco { display: block; }
 
+        /* 2 Tai mèo mọc liền từ mép đỉnh trên khung */
         .cat-ear-l, .cat-ear-r {
-            width: 30px;
-            height: 24px;
-            top: -17px;
+            width: 32px;
+            height: 26px;
+            top: -16px;
         }
-        .cat-ear-l { left: 18px; transform: rotate(-12deg); }
-        .cat-ear-r { right: 18px; transform: rotate(12deg) scaleX(-1); }
+        .cat-ear-l { left: 18px; transform: rotate(-10deg); }
+        .cat-ear-r { right: 18px; transform: rotate(10deg) scaleX(-1); }
 
+        /* Đuôi mèo ôm cong từ dưới đáy vòng ra ngoài bên hông khung */
         .cat-tail {
-            width: 38px;
-            height: 36px;
-            bottom: 4px;
-            transform-origin: 4px 26px;
-            animation: kvTailWag 2.6s ease-in-out infinite;
+            width: 58px;
+            height: 58px;
+            bottom: -12px;
         }
-        .rp-bubble.model .cat-tail { right: -30px; }
+        .rp-bubble.model .cat-tail {
+            right: -34px;
+            transform-origin: 18px 44px;
+            animation: kvTailHugRight 2.8s ease-in-out infinite;
+        }
         .rp-bubble.user .cat-tail {
-            left: -30px;
-            transform-origin: 34px 26px;
-            animation: kvTailWagLeft 2.6s ease-in-out infinite;
+            left: -34px;
+            transform-origin: 40px 44px;
+            animation: kvTailHugLeft 2.8s ease-in-out infinite;
         }
         body.anti-lag .cat-tail { animation: none !important; }
 
-        @keyframes kvTailWag {
+        @keyframes kvTailHugRight {
             0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(10deg); }
+            50% { transform: rotate(6deg); }
         }
-        @keyframes kvTailWagLeft {
-            0%, 100% { transform: scaleX(-1) rotate(0deg); }
-            50% { transform: scaleX(-1) rotate(10deg); }
+        @keyframes kvTailHugLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-6deg); }
         }
 
         .rp-bubble.user { --cat-outer: #eb7cb9; --cat-inner: #ffd6ec; --cat-stroke: #fff5fb; }
@@ -10011,20 +10015,22 @@ CHỈ trả về DUY NHẤT 1 JSON:
     document.head.appendChild(catCss);
 
     const EAR_SVG = '<svg viewBox="0 0 40 32" width="100%" height="100%"><path d="M4,30 C4,16 8,4 15,3 C22,2 30,13 36,28 C25,31 14,31 4,30 Z" fill="var(--cat-outer,#f39acb)" stroke="var(--cat-stroke,#fff)" stroke-width="2.4" stroke-linejoin="round"/><path d="M11,26 C11,17 13.5,10 16.5,9.5 C20,9.5 24.5,15 28,25 C22,26.5 16,26.5 11,26 Z" fill="var(--cat-inner,#ffd6ec)"/></svg>';
-    const TAIL_SVG = '<svg viewBox="0 0 42 38" width="100%" height="100%"><path d="M2,28 C14,33 27,29 31,19 C34,11 28,5 23,8 C19,10 21,15 25,14" fill="none" stroke="var(--cat-stroke,#fff)" stroke-width="9.5" stroke-linecap="round"/><path d="M2,28 C14,33 27,29 31,19 C34,11 28,5 23,8 C19,10 21,15 25,14" fill="none" stroke="var(--cat-outer,#f39acb)" stroke-width="5.8" stroke-linecap="round"/><circle cx="24.5" cy="12" r="3" fill="var(--cat-inner,#ffd6ec)"/></svg>';
+    const TAIL_RIGHT_SVG = '<svg viewBox="0 0 60 60" width="100%" height="100%"><path d="M6,42 C24,52 46,48 50,28 C53,15 44,7 36,12 C31,15 34,21 39,19" fill="none" stroke="var(--cat-stroke,#fff)" stroke-width="10.5" stroke-linecap="round"/><path d="M6,42 C24,52 46,48 50,28 C53,15 44,7 36,12 C31,15 34,21 39,19" fill="none" stroke="var(--cat-outer,#f39acb)" stroke-width="6.5" stroke-linecap="round"/><circle cx="38.5" cy="18.2" r="3.4" fill="var(--cat-inner,#ffd6ec)"/></svg>';
+    const TAIL_LEFT_SVG = '<svg viewBox="0 0 60 60" width="100%" height="100%"><path d="M54,42 C36,52 14,48 10,28 C7,15 16,7 24,12 C29,15 26,21 21,19" fill="none" stroke="var(--cat-stroke,#fff)" stroke-width="10.5" stroke-linecap="round"/><path d="M54,42 C36,52 14,48 10,28 C7,15 16,7 24,12 C29,15 26,21 21,19" fill="none" stroke="var(--cat-outer,#f39acb)" stroke-width="6.5" stroke-linecap="round"/><circle cx="21.5" cy="18.2" r="3.4" fill="var(--cat-inner,#ffd6ec)"/></svg>';
 
     function decorateCatBubbles() {
         document.querySelectorAll("#rpMessages .rp-bubble").forEach(b => {
             b.querySelectorAll(".cat-deco").forEach(old => {
-                if (old.dataset.v2 !== "1") old.remove();
+                if (old.dataset.v3 !== "1") old.remove();
             });
-            if (b.querySelector('.cat-ear-l[data-v2="1"]')) return;
+            if (b.querySelector('.cat-ear-l[data-v3="1"]')) return;
             const eL = document.createElement("span");
-            eL.className = "cat-deco cat-ear-l"; eL.dataset.v2 = "1"; eL.setAttribute("aria-hidden", "true"); eL.innerHTML = EAR_SVG;
+            eL.className = "cat-deco cat-ear-l"; eL.dataset.v3 = "1"; eL.setAttribute("aria-hidden", "true"); eL.innerHTML = EAR_SVG;
             const eR = document.createElement("span");
-            eR.className = "cat-deco cat-ear-r"; eR.dataset.v2 = "1"; eR.setAttribute("aria-hidden", "true"); eR.innerHTML = EAR_SVG;
+            eR.className = "cat-deco cat-ear-r"; eR.dataset.v3 = "1"; eR.setAttribute("aria-hidden", "true"); eR.innerHTML = EAR_SVG;
             const tl = document.createElement("span");
-            tl.className = "cat-deco cat-tail"; tl.dataset.v2 = "1"; tl.setAttribute("aria-hidden", "true"); tl.innerHTML = TAIL_SVG;
+            tl.className = "cat-deco cat-tail"; tl.dataset.v3 = "1"; tl.setAttribute("aria-hidden", "true");
+            tl.innerHTML = b.classList.contains("user") ? TAIL_LEFT_SVG : TAIL_RIGHT_SVG;
             b.appendChild(eL); b.appendChild(eR); b.appendChild(tl);
         });
     }
@@ -10093,5 +10099,143 @@ CHỈ trả về DUY NHẤT 1 JSON:
     syncCatState();
 })();
 </script>   
+<script>
+/* === FIX CHECK PHONE MÀN HÌNH TÍM IPHONE + FIX NÚT BẢNG TIN MỚI + CHỐNG NGHẼN 503 === */
+(function fixPhoneBlankAndSocialRandom() {
+    /* 1. Fix lỗi Safari iPhone sập/tím màn hình khi mở Check Phone */
+    const css = document.createElement("style");
+    css.textContent = `
+        #rpPhoneModal {
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 10px !important;
+        }
+        #rpPhoneModal .modal-card {
+            width: min(400px, 94vw) !important;
+            max-height: 92dvh !important;
+            height: auto !important;
+            padding: 24px 6px 8px !important;
+            display: block !important;
+            overflow: visible !important;
+        }
+        #rpPhoneModal .cat-bezel-wrap,
+        #rpPhoneModal .phone-bezel {
+            flex: none !important;
+            height: auto !important;
+            min-height: 0 !important;
+            display: block !important;
+        }
+        #rpPhoneModal .phone-screen {
+            flex: none !important;
+            height: auto !important;
+            max-height: 76dvh !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        #rpPhoneModal .phone-scroll {
+            flex: none !important;
+            height: 48dvh !important;
+            max-height: 430px !important;
+            min-height: 220px !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* Tạm ẩn lớp GIF nền nặng phía sau lúc đang mở Phone để iPhone không bao giờ lag/đen màn */
+        body.kv-phone-lite .hub-starfall,
+        body.kv-phone-lite .rp-weather-layer {
+            display: none !important;
+        }
+    `;
+    document.head.appendChild(css);
+
+    const phoneModal = document.getElementById("rpPhoneModal");
+    if (phoneModal) {
+        new MutationObserver(() => {
+            document.body.classList.toggle("kv-phone-lite", phoneModal.classList.contains("open"));
+        }).observe(phoneModal, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    /* 2. Đổi chữ "Char/NPC đăng bài" -> "Bảng tin mới" */
+    const feedList = document.getElementById("socFeedList");
+    function fixSocialEmptyText() {
+        if (!feedList) return;
+        const walker = document.createTreeWalker(feedList, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+            if (node.nodeValue && /Char\s*\/\s*NPC\s*đăng\s*bài/i.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(/Char\s*\/\s*NPC\s*đăng\s*bài/gi, "Bảng tin mới");
+            }
+        }
+    }
+    if (feedList) {
+        new MutationObserver(fixSocialEmptyText).observe(feedList, { childList: true, subtree: true });
+        fixSocialEmptyText();
+    }
+
+    /* 3. Khôi phục chống nghẽn 503 + sửa định dạng JSON cho Mạng Xã Hội & Check Phone */
+    const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    if (typeof callGeminiDirect === "function") {
+        const _baseCall = callGeminiDirect;
+        callGeminiDirect = async function(model, payload) {
+            let isSocialPostsPrompt = false;
+            try {
+                const raw = payload?.contents?.[0]?.parts?.[0]?.text || "";
+                if (raw.includes('"posts":') || raw.includes("bài đăng")) isSocialPostsPrompt = true;
+            } catch {}
+
+            const sel = document.getElementById("rpModelSelect");
+            const dynOpts = sel ? Array.from(sel.options).map(o => o.value).filter(v => v && !/banana/i.test(v)) : [];
+            const tryModels = [
+                model,
+                "gemini-2.5-flash",
+                "gemini-flash-latest",
+                "gemini-3.7-flash",
+                "gemini-3.6-flash",
+                "gemini-3.5-flash",
+                "gemini-3.8-flash",
+                "gemini-flash-lite-latest",
+                ...dynOpts
+            ].filter((v, i, a) => v && !/banana/i.test(v) && a.indexOf(v) === i);
+
+            let lastErr = null;
+            for (let i = 0; i < tryModels.length; i++) {
+                const m = tryModels[i];
+                try {
+                    const res = await _baseCall(m, payload);
+                    if (isSocialPostsPrompt && res && typeof res.reply === "string") {
+                        const txt = res.reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+                        if (txt.startsWith("[")) {
+                            try {
+                                const arr = JSON.parse(txt);
+                                if (Array.isArray(arr)) res.reply = JSON.stringify({ posts: arr });
+                            } catch {}
+                        }
+                        try {
+                            const obj = JSON.parse(res.reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim());
+                            if (obj && Array.isArray(obj.posts)) {
+                                obj.posts.forEach(pt => {
+                                    if (!pt) return;
+                                    pt.author = stripParens(pt.author) || pt.author;
+                                    if (Array.isArray(pt.comments)) pt.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; });
+                                });
+                                res.reply = JSON.stringify(obj);
+                            }
+                        } catch {}
+                    }
+                    return res;
+                } catch (err) {
+                    lastErr = err;
+                    const msg = String(err?.message || "");
+                    if (!/high demand|overloaded|unavailable|503|404|not found|try again later|no longer available/i.test(msg)) {
+                        throw err;
+                    }
+                    await new Promise(r => setTimeout(r, 350));
+                }
+            }
+            throw lastErr || new Error("Google AI đang quá tải tạm thời, bạn thử bấm lại sau vài giây nhé!");
+        };
+    }
+})();
+</script>    
 </body>                   
 </html>
