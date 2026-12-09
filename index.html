@@ -7021,6 +7021,840 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats (mỗi 
     pullUserSyncFromCloud(true);
 })();
 </script>
-           
+  <script>
+/* === CODE MỚI ĐỘC LẬP: TẠO TRANG MẠNG XÃ HỘI RIÊNG (NHIỀU NPC THEO THÂN PHẬN & CHỦ ĐỀ + GỬI BÀI VÀO CHAT) === */
+(function initStandaloneSocialPage() {
+    ["socialScreen", "socialSharePromptModal", "menuSocialTile", "qhOpenSocialBtn", "phGoSocialBtn"].forEach(id => {
+        document.getElementById(id)?.remove();
+    });
+
+    /* 1. CSS RIÊNG CHO TRANG MẠNG XÃ HỘI (PC & MOBILE, NỀN SÁNG & TỐI) */
+    const css = document.createElement("style");
+    css.textContent = `
+        #socialScreen {
+            display: none; position: relative; overflow-x: hidden; flex-direction: column;
+            align-items: center; justify-content: flex-start; padding: 0 0 92px; color: #f6eeff;
+            background: radial-gradient(circle at 20% 20%, #3d2a66 0%, #261b44 45%, #1d1536 100%);
+        }
+        #socialScreen.active { display: flex; }
+        body.hub-light #socialScreen {
+            background: linear-gradient(135deg, #bfe9ff 0%, #ead6ff 48%, #ffc8e4 100%) !important;
+            color: #6b2d55 !important;
+        }
+        .social-shell {
+            position: relative; z-index: 2; width: min(680px, 94vw);
+            margin-top: clamp(12px, 2.5vw, 22px); display: flex; flex-direction: column; gap: 14px;
+        }
+        .soc-box {
+            padding: 16px; border-radius: 24px;
+            background: rgba(46,36,78,0.86); border: 1.5px solid rgba(255,215,240,0.28);
+            box-shadow: 0 10px 28px rgba(10,4,24,0.28);
+        }
+        body.hub-light .soc-box {
+            background: rgba(255,248,253,0.92); border-color: #f4bed9;
+            box-shadow: 0 8px 22px rgba(215,120,175,0.16);
+        }
+        .soc-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .soc-title {
+            font-family: "Dancing Script", cursive; font-size: clamp(26px, 4.8vw, 34px); font-weight: 700;
+            background: linear-gradient(180deg, #ff85c0 0%, #ffd5ec 60%, #fff0c7 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        body.hub-light .soc-title {
+            background: linear-gradient(180deg, #d63f86 0%, #ef77b0 60%, #ffb7d8 100%);
+            -webkit-background-clip: text; background-clip: text;
+        }
+        .soc-composer-textarea {
+            width: 100%; min-height: 74px; resize: vertical; padding: 11px 14px; border-radius: 18px;
+            border: 1.5px solid rgba(255,210,238,0.34); background: rgba(255,255,255,0.08); color: inherit;
+            font-family: inherit; font-size: 14px; line-height: 1.48; outline: none; margin-bottom: 8px;
+        }
+        body.hub-light .soc-composer-textarea { background: #fff; border-color: #f4bed9; color: #5e2445; }
+        .soc-composer-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .soc-composer-input {
+            flex: 1; min-width: 160px; padding: 9px 13px; border-radius: 999px;
+            border: 1.5px solid rgba(255,210,238,0.3); background: rgba(255,255,255,0.08); color: inherit;
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        body.hub-light .soc-composer-input { background: #fff; border-color: #f4bed9; color: #5e2445; }
+
+        .soc-filter-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between; }
+        .soc-filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .soc-pill {
+            padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(255,215,240,0.32);
+            background: rgba(255,255,255,0.08); color: inherit; font-family: inherit;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .soc-pill.active { background: linear-gradient(135deg, #f39acb, #d874b4); border-color: #ffd9ef; color: #fff; }
+        body.hub-light .soc-pill { background: rgba(255,255,255,0.9); border-color: #e8bedc; color: #702c52; }
+        body.hub-light .soc-pill.active { color: #fff; }
+
+        .soc-post-card {
+            padding: 15px 16px; border-radius: 22px;
+            background: rgba(46,36,78,0.88); border: 1.5px solid rgba(255,215,240,0.28);
+            box-shadow: 0 8px 22px rgba(10,4,24,0.22);
+            display: flex; flex-direction: column; gap: 8px; text-align: left;
+        }
+        body.hub-light .soc-post-card {
+            background: rgba(255,250,254,0.95); border-color: #f4c2dc;
+            box-shadow: 0 6px 18px rgba(220,125,175,0.14);
+        }
+        .soc-post-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .soc-author-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .soc-avt-circle {
+            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+            background: linear-gradient(135deg, #ffb4d5, #c892f5); color: #fff;
+            border: 2px solid rgba(255,255,255,0.88); overflow: hidden;
+        }
+        .soc-avt-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .soc-role-tag {
+            font-size: 10.5px; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+            background: rgba(243,154,203,0.24); border: 1px solid rgba(255,195,230,0.5);
+        }
+        body.hub-light .soc-role-tag { background: #ffeaf5; border-color: #f5b3d4; color: #8c2e5e; }
+        .soc-post-content { font-size: 13.8px; line-height: 1.58; white-space: pre-wrap; word-break: break-word; }
+        .soc-imgbox {
+            margin: 2px 0; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-style: italic;
+            background: rgba(255,255,255,0.08); border: 1px dashed rgba(255,210,238,0.38);
+        }
+        body.hub-light .soc-imgbox { background: #fff4fa; border-color: #f2a9ce; color: #7a2d55; }
+        .soc-post-actions {
+            display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+            padding-top: 8px; border-top: 1px dashed rgba(255,205,235,0.28);
+        }
+        body.hub-light .soc-post-actions { border-top-color: #f3c4dc; }
+        .soc-act-btn {
+            padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,215,240,0.35);
+            background: rgba(255,255,255,0.09); color: inherit; font-family: inherit;
+            font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .soc-act-btn.liked { background: rgba(255,105,165,0.28); border-color: #ff85b8; color: #ffadd2; }
+        .soc-act-btn.send-chat { background: linear-gradient(135deg, #f39acb, #d874b4); border-color: #ffd9ef; color: #fff; }
+        body.hub-light .soc-act-btn { background: #fff4fa; border-color: #f2bdd8; color: #7b2d57; }
+        body.hub-light .soc-act-btn.liked { background: #ffe0ef; border-color: #f06aa8; color: #c4296f; }
+        body.hub-light .soc-act-btn.send-chat { color: #fff; }
+
+        .soc-comments-wrap {
+            display: flex; flex-direction: column; gap: 6px;
+            padding: 9px 11px; border-radius: 16px;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,215,240,0.16);
+        }
+        body.hub-light .soc-comments-wrap { background: #fff5fa; border-color: #f7cde2; }
+        .soc-cmt-item { font-size: 12.6px; line-height: 1.48; word-break: break-word; }
+        .soc-cmt-author { font-weight: 700; margin-right: 4px; }
+        .soc-cmt-form { display: flex; gap: 6px; margin-top: 4px; }
+        .soc-cmt-input {
+            flex: 1; min-width: 0; padding: 7px 12px; border-radius: 999px;
+            border: 1px solid rgba(255,215,240,0.3); background: rgba(255,255,255,0.08); color: inherit;
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        body.hub-light .soc-cmt-input { background: #fff; border-color: #f2bdd8; color: #5e2445; }
+
+        #rpGiftPhoneModal .rp-quickhub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        @media (max-width: 440px) {
+            #rpGiftPhoneModal .rp-quickhub-grid { grid-template-columns: 1fr !important; }
+            .soc-composer-input, .soc-cmt-input { font-size: 16px; }
+        }
+    `;
+    document.head.appendChild(css);
+
+    /* 2. TẠO TRANG RIÊNG #socialScreen + MODAL GỬI BÀI VÀO ĐOẠN CHAT */
+    const socialScreen = document.createElement("section");
+    socialScreen.className = "screen";
+    socialScreen.id = "socialScreen";
+    socialScreen.innerHTML = `
+        <div class="hub-starfall" aria-hidden="true"></div>
+        <header class="hub-navbar">
+            <div class="hub-navbar-inner">
+                <div class="hub-brand">
+                    <button type="button" class="rp-back-btn" id="socBackBtn">← Phòng Chat</button>
+                    <span class="hub-brand-title" id="socNavTitle">Mạng Xã Hội 🌸</span>
+                </div>
+                <div class="nav-actions">
+                    <button type="button" class="nav-pill-btn" id="socGenNewBtn">🎲 Char/NPC đăng bài</button>
+                    <button type="button" class="nav-circle-btn" id="socThemeBtn" title="Đổi Sáng / Tối">
+                        <img class="nav-circle-img" src="https://i.postimg.cc/2VYZ8Tz6/IMG-5482.jpg" alt="Sáng/Tối">
+                    </button>
+                </div>
+            </div>
+        </header>
+        <div class="social-shell">
+            <div class="soc-box">
+                <div class="soc-banner-head">
+                    <div>
+                        <div class="soc-title" id="socPlatformTitle">Mạng Xã Hội Khu Vườn</div>
+                        <div style="font-size:12px;opacity:0.86;" id="socPlatformSub">Nơi bạn, nhân vật & đông đảo NPC đúng thân phận vào đăng bài, bình luận như người thật ♡</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="soc-box">
+                <div class="field-label" style="margin-top:0;">✍️ Đăng bài mới của bạn:</div>
+                <textarea id="socPostText" class="soc-composer-textarea" placeholder="Hôm nay bạn muốn đăng gì lên mạng xã hội? (Char & dàn NPC sẽ ùa vào thả tim và bình luận ngay!)"></textarea>
+                <div class="soc-composer-row">
+                    <input type="text" id="socPostImgDesc" class="soc-composer-input" placeholder="🖼 Mô tả ảnh / Địa điểm đính kèm (tuỳ chọn)...">
+                    <button type="button" class="btn sm" id="socPublishBtn">✨ Đăng bài</button>
+                </div>
+            </div>
+
+            <div class="soc-filter-bar">
+                <div class="soc-filter-pills" id="socFilterPills">
+                    <button type="button" class="soc-pill active" data-sf="all">Tất cả</button>
+                    <button type="button" class="soc-pill" data-sf="char">🌸 Char</button>
+                    <button type="button" class="soc-pill" data-sf="npc">👤 NPC</button>
+                    <button type="button" class="soc-pill" data-sf="user">💖 Bạn</button>
+                </div>
+                <span style="font-size:11.5px;opacity:0.8;" id="socPostCountLabel">0 bài viết</span>
+            </div>
+
+            <div id="socFeedList" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+    `;
+    const playEl = document.getElementById("playRoom");
+    if (playEl && playEl.parentNode) playEl.parentNode.insertBefore(socialScreen, playEl.nextSibling);
+    else document.body.appendChild(socialScreen);
+
+    const sharePromptModal = document.createElement("div");
+    sharePromptModal.className = "modal-backdrop";
+    sharePromptModal.id = "socialSharePromptModal";
+    sharePromptModal.style.zIndex = "72";
+    sharePromptModal.innerHTML = `
+        <div class="modal-card" style="width:min(460px,95vw);">
+            <h3>📩 Gửi Bài Viết Cho Char Xem</h3>
+            <p class="subnote" id="spPreviewNote">Char sẽ đọc được bài viết này và phản ứng ngay trong đoạn chat!</p>
+            <div class="field-label">Lời nhắn bạn muốn gửi kèm:</div>
+            <textarea id="spCaptionInput" class="modal-textarea" rows="3" placeholder="Ví dụ: Này, xem bài đăng này chưa nè =))"></textarea>
+            <div class="actions">
+                <button type="button" class="btn sm" id="spConfirmSendBtn">Gửi vào đoạn chat ✦</button>
+                <button type="button" class="btn secondary sm" id="spCancelBtn">Huỷ</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(sharePromptModal);
+    sharePromptModal.addEventListener("click", e => { if (e.target === sharePromptModal) sharePromptModal.classList.remove("open"); });
+    document.getElementById("spCancelBtn").addEventListener("click", () => sharePromptModal.classList.remove("open"));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") sharePromptModal.classList.remove("open"); });
+
+    /* 3. GẮN NÚT MỞ TRANG RIÊNG VÀO ⚙️ MENU, BẢNG TƯƠNG TÁC & CHECK PHONE */
+    const menuGrid = document.querySelector("#rpControlModal .rp-menu-grid");
+    if (menuGrid) {
+        const sTile = document.createElement("button");
+        sTile.type = "button"; sTile.className = "rp-menu-tile"; sTile.id = "menuSocialTile";
+        sTile.innerHTML = `<span class="rp-menu-ico">🌐</span><span><b>Mạng Xã Hội</b><small class="rp-menu-sub">Trang riêng đăng bài & NPC cmt</small></span>`;
+        menuGrid.insertBefore(sTile, menuGrid.firstChild);
+        sTile.addEventListener("click", () => {
+            document.getElementById("rpControlModal")?.classList.remove("open");
+            openSocialPage();
+        });
+    }
+
+    const qhGrid = document.querySelector("#rpGiftPhoneModal .rp-quickhub-grid");
+    if (qhGrid) {
+        const qBtn = document.createElement("button");
+        qBtn.type = "button"; qBtn.className = "rp-quickhub-btn"; qBtn.id = "qhOpenSocialBtn";
+        qBtn.innerHTML = `<span style="font-size:30px;line-height:1;">🌐</span><strong>Mạng Xã Hội</strong><small>Đăng bài & NPC cmt</small>`;
+        qhGrid.appendChild(qBtn);
+        qBtn.addEventListener("click", () => {
+            document.getElementById("rpGiftPhoneModal")?.classList.remove("open");
+            openSocialPage();
+        });
+    }
+
+    const phoneActions = document.querySelector("#rpPhoneModal .actions");
+    if (phoneActions) {
+        const pSocBtn = document.createElement("button");
+        pSocBtn.type = "button"; pSocBtn.className = "btn sm secondary"; pSocBtn.id = "phGoSocialBtn";
+        pSocBtn.textContent = "🌐 MXH Đăng bài";
+        const closeBtn = document.getElementById("phCloseBtn");
+        if (closeBtn) phoneActions.insertBefore(pSocBtn, closeBtn);
+        else phoneActions.appendChild(pSocBtn);
+        pSocBtn.addEventListener("click", () => {
+            document.getElementById("rpPhoneModal")?.classList.remove("open");
+            openSocialPage();
+        });
+    }
+
+    /* 4. TÍCH HỢP THẺ CHIA SẺ BÀI ĐĂNG VÀO KHUNG CHAT + ĐỂ CHAR ĐỌC HIỂU */
+    const _origCreateGiftCard = typeof _createGiftCardEl === "function" ? _createGiftCardEl : null;
+    _createGiftCardEl = function(gift) {
+        if (gift && gift.isSocialPost) {
+            const card = document.createElement("div");
+            card.className = "chat-gift-card";
+            card.style.cssText = "flex-direction:column;align-items:stretch;gap:4px;";
+            card.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;opacity:0.95;">
+                    <span>📩 Chia sẻ từ ${escapeHtml(gift.platform || "Mạng Xã Hội")}</span>
+                    <span>${escapeHtml(gift.time || "")}</span>
+                </div>
+                <div style="font-size:12.5px;font-weight:700;color:#fff;">👤 ${escapeHtml(gift.author || "Ẩn danh")}</div>
+                <div style="font-size:12px;line-height:1.45;color:#fff9fc;">${escapeHtml(gift.content || "")}</div>
+                ${gift.imageDesc ? `<div style="font-size:11px;font-style:italic;opacity:0.9;">🖼 [${escapeHtml(gift.imageDesc)}]</div>` : ""}
+                ${gift.topComments ? `<div style="font-size:11px;opacity:0.9;border-top:1px dashed rgba(255,255,255,0.45);padding-top:4px;margin-top:2px;">${escapeHtml(gift.topComments)}</div>` : ""}
+            `;
+            return card;
+        }
+        return _origCreateGiftCard ? _origCreateGiftCard(gift) : document.createElement("div");
+    };
+
+    const _origAiEngine = callAiEngine;
+    callAiEngine = async function(historyList) {
+        const enriched = (historyList || []).map(m => {
+            if (m.role === "user" && m.gift && m.gift.isSocialPost) {
+                const g = m.gift;
+                const info = `[NGƯỜI CHƠI VỪA CHỤP & GỬI BÀI VIẾT TỪ ${g.platform || "MẠNG XÃ HỘI"} QUA CHO BẠN XEM]:\n- Tác giả bài đăng: ${g.author}\n- Nội dung bài: ${g.content}\n${g.imageDesc ? `- Ảnh đính kèm: ${g.imageDesc}\n` : ""}${g.topComments ? `- Bình luận trên bài: ${g.topComments}\n` : ""}[LỜI NHẮN CỦA NGƯỜI CHƠI]: ${m.text}`;
+                return { ...m, text: info, rawParts: [{ text: info }] };
+            }
+            return m;
+        });
+        return await _origAiEngine(enriched);
+    };
+
+    /* 5. LƯU TRỮ, ĐỒNG BỘ CLOUD & XỬ LÝ TẠO BÀI + NHIỀU NPC */
+    const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+    const fbCharKey = c => String(c || "char").replace(/[.#$\[\]\/]/g, "_");
+    const getSocKey = c => `khuVuon_socialFeed_${currentUser.username}_${c}`;
+    const getSeedKey = c => `khuVuon_socSeeded_${currentUser.username}_${c}`;
+
+    let activeSocialFilter = "all", socialBusy = false, pendingSharePost = null;
+
+    function loadFeed(c) {
+        try { const a = JSON.parse(localStorage.getItem(getSocKey(c)) || "[]"); return Array.isArray(a) ? a : []; }
+        catch { return []; }
+    }
+    function saveFeed(c, list) {
+        try { localStorage.setItem(getSocKey(c), JSON.stringify(list.slice(0, 50))); } catch {}
+        pushSocialCloud(c, list.slice(0, 50));
+    }
+    async function pushSocialCloud(c, list) {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "", uname = currentUser?.username;
+        if (!base || !uname || uname === "guest") return;
+        try {
+            await fetch(`${base}/khuVuonUserSync/${safeKey(uname)}/socialFeeds/${encodeURIComponent(fbCharKey(c))}.json`, {
+                method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(list)
+            });
+        } catch {}
+    }
+    async function pullSocialCloud(c) {
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "", uname = currentUser?.username;
+        if (!base || !uname || uname === "guest") return;
+        try {
+            const r = await fetch(`${base}/khuVuonUserSync/${safeKey(uname)}/socialFeeds/${encodeURIComponent(fbCharKey(c))}.json?t=${Date.now()}`);
+            if (!r.ok) return;
+            const arr = await r.json();
+            if (Array.isArray(arr) && arr.length && !loadFeed(c).length) {
+                localStorage.setItem(getSocKey(c), JSON.stringify(arr));
+                localStorage.setItem(getSeedKey(c), "1");
+                if (socialScreen.classList.contains("active")) renderSocialFeed();
+            }
+        } catch {}
+    }
+
+    function parseJsonSafe(raw) {
+        const cleaned = String(raw || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+        try { return JSON.parse(cleaned); } catch {}
+        const f = cleaned.indexOf("{"), l = cleaned.lastIndexOf("}");
+        if (f !== -1 && l > f) { try { return JSON.parse(cleaned.slice(f, l + 1)); } catch {} }
+        return null;
+    }
+
+    function buildWorldContext() {
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const playerName = p.name || currentUser.name || "Người chơi";
+        const phone = (() => {
+            try { return JSON.parse(localStorage.getItem(`khuVuon_charPhone_${currentUser.username}_${activeRpChar.name}`) || "null"); }
+            catch { return null; }
+        })();
+        const recentChat = (rpHistory || [])
+            .filter(m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠")))
+            .slice(-10)
+            .map(m => `${m.role === "user" ? playerName : activeRpChar.name}: ${m.text}`)
+            .join("\n---\n");
+
+        return {
+            playerName,
+            p1: phone?.social1?.appName || "Mạng Xã Hội",
+            p2: phone?.social2?.appName || "Diễn Đàn / Cộng Đồng",
+            text:
+`[NHÂN VẬT CHÍNH]: ${activeRpChar.name}
+[CHỦ ĐỀ / TAGS / MÔ TẢ]: ${(activeRpChar.tags || []).join(", ")} | ${activeRpChar.desc || ""}
+[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]:
+${currentSystemPrompt}
+
+[THÂN PHẬN NGƯỜI CHƠI (PERSONA)]:
+- Tên: ${playerName}
+${p.gender ? `- Giới tính / Xưng hô: ${p.gender}\n` : ""}${p.bio ? `- Thân phận / Ngoại hình / Tính cách: ${p.bio}\n` : ""}
+${currentRpMemory ? `[KÝ ỨC CHUYỂN SINH]:\n${currentRpMemory}\n` : ""}
+[DIỄN BIẾN ĐOẠN CHAT GẦN ĐÂY]:
+${recentChat || "(Mới bắt đầu)"}`
+        };
+    }
+
+    function renderSocialFeed() {
+        if (!activeRpChar) return;
+        const charName = activeRpChar.name;
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const playerName = p.name || currentUser.name || "Bạn";
+        const phone = (() => { try { return JSON.parse(localStorage.getItem(`khuVuon_charPhone_${currentUser.username}_${charName}`) || "null"); } catch { return null; } })();
+        const platName = phone?.social1?.appName || "Mạng Xã Hội";
+
+        document.getElementById("socPlatformTitle").textContent = `${phone?.social1?.iconEmoji || "🌐"} ${platName} • ${charName}`;
+        document.getElementById("socNavTitle").textContent = `${platName} 🌸`;
+
+        const allPosts = loadFeed(charName);
+        const filtered = activeSocialFilter === "all" ? allPosts : allPosts.filter(pt => pt.role === activeSocialFilter);
+
+        document.querySelectorAll("#socFilterPills .soc-pill").forEach(b => b.classList.toggle("active", b.dataset.sf === activeSocialFilter));
+        document.getElementById("socPostCountLabel").textContent = `${filtered.length} bài viết`;
+
+        const listEl = document.getElementById("socFeedList");
+        listEl.innerHTML = "";
+        if (!filtered.length) {
+            listEl.innerHTML = `<div class="soc-box" style="text-align:center;padding:28px 16px;opacity:0.86;">Chưa có bài viết nào ở mục này 🌸<br>Hãy viết bài đăng ở trên hoặc bấm <b>🎲 Char/NPC đăng bài</b> nhé!</div>`;
+            return;
+        }
+
+        const userAvt = (localStorage.getItem(`khuVuon_userAvatar_${currentUser.username}`) || "").trim() || "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
+
+        filtered.forEach(post => {
+            const card = document.createElement("div");
+            card.className = "soc-post-card";
+            const roleBadge = post.role === "char" ? "🌸 Nhân vật" : (post.role === "user" ? "💖 Bạn" : "👤 NPC");
+            let avtHtml = `<span>${post.role === "char" ? "🌸" : "👤"}</span>`;
+            if (post.role === "char" && activeRpChar.image) avtHtml = `<img src="${activeRpChar.image}" alt="">`;
+            else if (post.role === "user") avtHtml = `<img src="${userAvt}" alt="">`;
+
+            const cmts = Array.isArray(post.comments) ? post.comments : [];
+            card.innerHTML = `
+                <div class="soc-post-head">
+                    <div class="soc-author-wrap">
+                        <div class="soc-avt-circle">${avtHtml}</div>
+                        <div>
+                            <div style="font-size:13.8px;font-weight:700;">${escapeHtml(post.author)} <span class="soc-role-tag">${roleBadge}</span></div>
+                            <div style="font-size:11px;opacity:0.75;">${escapeHtml(post.handle || "")} • ${escapeHtml(post.platform || platName)} • ${escapeHtml(post.time || "Vừa xong")}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="soc-act-btn js-soc-del" style="padding:3px 9px;font-size:11px;" title="Xoá bài">🗑</button>
+                </div>
+                <div class="soc-post-content">${escapeHtml(post.content || "")}</div>
+                ${post.imageDesc ? `<div class="soc-imgbox">🖼 [Ảnh đính kèm]: ${escapeHtml(post.imageDesc)}</div>` : ""}
+                <div class="soc-post-actions">
+                    <button type="button" class="soc-act-btn js-soc-like ${post.userLiked ? "liked" : ""}">${post.userLiked ? "💖" : "🤍"} ${Number(post.likes || 0)}</button>
+                    <button type="button" class="soc-act-btn js-soc-more">🔥 Gọi thêm NPC cmt</button>
+                    <button type="button" class="soc-act-btn send-chat js-soc-send">📩 Gửi cho ${escapeHtml(charName)} xem</button>
+                </div>
+            `;
+
+            const cmtBox = document.createElement("div");
+            cmtBox.className = "soc-comments-wrap";
+            if (!cmts.length) {
+                cmtBox.innerHTML = `<div style="font-size:11.5px;opacity:0.74;">${post._pendingCmt ? "🔥 Char & dàn NPC đang ùa vào bình luận..." : "Chưa có bình luận nào."}</div>`;
+            } else {
+                cmts.forEach(c => {
+                    const row = document.createElement("div"); row.className = "soc-cmt-item";
+                    const tag = c.role === "char" ? "🌸" : (c.role === "user" ? "💖" : "💬");
+                    row.innerHTML = `<span class="soc-cmt-author">${tag} ${escapeHtml(c.author || "Ẩn danh")}:</span><span>${escapeHtml(c.text || "")}</span>`;
+                    cmtBox.appendChild(row);
+                });
+                if (post._pendingCmt) {
+                    const w = document.createElement("div"); w.style.cssText = "font-size:11px;opacity:0.78;"; w.textContent = "⏳ Đang có người trả lời bình luận...";
+                    cmtBox.appendChild(w);
+                }
+            }
+
+            const cmtForm = document.createElement("form");
+            cmtForm.className = "soc-cmt-form";
+            cmtForm.innerHTML = `<input type="text" class="soc-cmt-input" placeholder="Bình luận với tư cách ${escapeHtml(playerName)}..."><button type="submit" class="btn sm" style="padding:5px 12px;font-size:12px;">Gửi</button>`;
+            cmtForm.addEventListener("submit", async e => {
+                e.preventDefault();
+                const inp = cmtForm.querySelector(".soc-cmt-input");
+                const txt = inp.value.trim();
+                if (!txt) return;
+                inp.value = "";
+                await handleUserComment(post.id, txt);
+            });
+            cmtBox.appendChild(cmtForm);
+            card.appendChild(cmtBox);
+
+            card.querySelector(".js-soc-like").addEventListener("click", () => {
+                const feed = loadFeed(charName), t = feed.find(x => x.id === post.id);
+                if (!t) return;
+                t.userLiked = !t.userLiked;
+                t.likes = Math.max(0, Number(t.likes || 0) + (t.userLiked ? 1 : -1));
+                saveFeed(charName, feed); renderSocialFeed();
+            });
+            card.querySelector(".js-soc-del").addEventListener("click", () => {
+                saveFeed(charName, loadFeed(charName).filter(x => x.id !== post.id));
+                renderSocialFeed(); showToast("Đã xoá bài viết!");
+            });
+            card.querySelector(".js-soc-more").addEventListener("click", e => summonMoreNpc(post.id, e.currentTarget));
+            card.querySelector(".js-soc-send").addEventListener("click", () => openShareDialog(post));
+
+            listEl.appendChild(card);
+        });
+    }
+
+    async function autoPopulateIfNeeded() {
+        if (!activeRpChar || socialBusy) return;
+        const charName = activeRpChar.name;
+        const feed = loadFeed(charName);
+        if (localStorage.getItem(getSeedKey(charName)) && feed.length >= 2) return;
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) return;
+
+        socialBusy = true;
+        const btn = document.getElementById("socGenNewBtn");
+        btn.disabled = true; btn.textContent = "⏳ Đang gọi NPC...";
+        if (!feed.length) {
+            document.getElementById("socFeedList").innerHTML = `<div class="soc-box" style="text-align:center;padding:28px 16px;">✨ Đang tạo bảng tin & dàn NPC tự động theo đúng thân phận, chủ đề của <b>${escapeHtml(charName)}</b>...</div>`;
+        }
+
+        try {
+            const ctx = buildWorldContext();
+            const prompt =
+`Bạn là hệ thống tạo mạng xã hội sống động với NHIỀU NPC đa dạng, khớp 100% THÂN PHẬN (của cả ${charName} lẫn ${ctx.playerName}) và CHỦ ĐỀ truyện.
+${ctx.text}
+
+Hãy tự động tạo ra **3 bài đăng** đang hot trên bảng tin (${ctx.p1} và ${ctx.p2}):
+- Bài 1: Của chính **${charName}** ("role": "char") — hợp thân phận, tâm trạng & chủ đề truyện.
+- Bài 2 & Bài 3: Của **2 NPC khác nhau** ("role": "npc") — tự nghĩ tên + vai trò thật tự nhiên khớp thế giới truyện (VD: bạn cùng lớp, đồng nghiệp, trợ lý, fan, đối thủ, sư muội, hàng xóm, trang Confession/hóng hớt...).
+- Mỗi bài có **4 đến 6 bình luận** từ nhiều NPC khác nhau & ${charName}, có thể **@tag trả lời chéo nhau** cho giống người thật!
+- Ghi vai trò của từng NPC trong ngoặc ở tên, ví dụ: "Miko (Bạn thân)", "Trần Phong (Bạn cùng phòng)".
+
+CHỈ trả về DUY NHẤT 1 JSON:
+{
+  "posts": [
+    {
+      "role": "char hoặc npc",
+      "author": "Tên (Vai trò)",
+      "handle": "@username",
+      "platform": "${ctx.p1} hoặc ${ctx.p2}",
+      "time": "10 phút trước",
+      "content": "Nội dung bài đăng sinh động",
+      "imageDesc": "Mô tả ảnh nếu có hoặc để trống",
+      "likes": 64,
+      "comments": [
+        { "role": "npc hoặc char", "author": "Tên (Vai trò)", "text": "Bình luận tự nhiên, có thể @tag người khác" }
+      ]
+    }
+  ]
+}`;
+            const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            });
+            const parsed = parseJsonSafe(reply);
+            if (parsed && Array.isArray(parsed.posts) && parsed.posts.length) {
+                const cur = loadFeed(charName);
+                parsed.posts.reverse().forEach((pt, idx) => {
+                    cur.unshift({
+                        id: `auto_${Date.now()}_${idx}`,
+                        role: pt.role === "char" ? "char" : "npc",
+                        author: pt.author || (pt.role === "char" ? charName : "NPC"),
+                        handle: pt.handle || "",
+                        platform: pt.platform || ctx.p1,
+                        time: pt.time || "Gần đây",
+                        content: pt.content || "",
+                        imageDesc: pt.imageDesc || "",
+                        likes: Number(pt.likes || 35),
+                        userLiked: false,
+                        comments: Array.isArray(pt.comments) ? pt.comments : []
+                    });
+                });
+                localStorage.setItem(getSeedKey(charName), "1");
+                saveFeed(charName, cur);
+                renderSocialFeed();
+            }
+        } catch {
+            renderSocialFeed();
+        } finally {
+            socialBusy = false;
+            btn.disabled = false; btn.textContent = "🎲 Char/NPC đăng bài";
+        }
+    }
+
+    async function handlePublishPost() {
+        if (!activeRpChar || socialBusy) return;
+        const txt = document.getElementById("socPostText").value.trim();
+        const imgDesc = document.getElementById("socPostImgDesc").value.trim();
+        if (!txt && !imgDesc) return showToast("Nhập nội dung bài viết nhé!");
+
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) { openPlayerKeyModal(); return showToast("Nhập Key Google AI để Char & dàn NPC vào bình luận nhé! 🔑"); }
+
+        const charName = activeRpChar.name, ctx = buildWorldContext(), postId = `u_${Date.now()}`;
+        const newPost = {
+            id: postId, role: "user", author: ctx.playerName,
+            handle: `@${safeKey(ctx.playerName)}`, platform: ctx.p1, time: "Vừa xong",
+            content: txt, imageDesc: imgDesc, likes: 1, userLiked: false, _pendingCmt: true, comments: []
+        };
+        document.getElementById("socPostText").value = "";
+        document.getElementById("socPostImgDesc").value = "";
+
+        const feed = loadFeed(charName);
+        feed.unshift(newPost);
+        saveFeed(charName, feed);
+        renderSocialFeed();
+
+        socialBusy = true;
+        try {
+            const prompt =
+`Bạn là bộ giả lập mạng xã hội cực kỳ náo nhiệt với nhiều NPC tự nhiên như người thật.
+${ctx.text}
+
+[SỰ KIỆN]: Người chơi (${ctx.playerName}) vừa đăng bài mới lên ${ctx.p1}:
+- Nội dung: "${txt}"
+${imgDesc ? `- Ảnh đính kèm: "${imgDesc}"\n` : ""}
+Hãy sinh ra phản ứng của **${charName}** (nếu hợp tình huống/quan hệ) CÙNG **5 đến 7 NPC đa dạng** phù hợp với THÂN PHẬN của ${ctx.playerName}, THÂN PHẬN của ${charName}, và CHỦ ĐỀ truyện!
+Các NPC phải có tên + vai trò rõ ràng (VD: "Hạ Vy (Bạn cùng lớp)", "Anh Khải (Tiền bối)", "Bé Mèo (Hóng hớt)") và hãy để các NPC **@tag trả lời qua lại với nhau hoặc trêu ${ctx.playerName} & ${charName}**!
+CHỈ trả về DUY NHẤT 1 JSON:
+{
+  "likes": 86,
+  "comments": [
+    { "role": "char", "author": "${charName}", "text": "Bình luận của nhân vật chính đúng tính cách" },
+    { "role": "npc", "author": "Tên NPC 1 (Vai trò)", "text": "Bình luận tự nhiên" },
+    { "role": "npc", "author": "Tên NPC 2 (Vai trò)", "text": "@Tên_NPC_1 hoặc @${ctx.playerName} bình luận tiếp nối" }
+  ]
+}`;
+            const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            });
+            const parsed = parseJsonSafe(reply), cur = loadFeed(charName), t = cur.find(x => x.id === postId);
+            if (t) {
+                t._pendingCmt = false;
+                if (parsed) { t.likes = Number(parsed.likes || 42); t.comments = Array.isArray(parsed.comments) ? parsed.comments : []; }
+                saveFeed(charName, cur);
+            }
+            renderSocialFeed();
+        } catch (err) {
+            const cur = loadFeed(charName), t = cur.find(x => x.id === postId);
+            if (t) { t._pendingCmt = false; saveFeed(charName, cur); }
+            renderSocialFeed(); showToast("⚠ " + err.message);
+        } finally { socialBusy = false; }
+    }
+
+    async function handleGenNewPosts() {
+        if (!activeRpChar || socialBusy) return;
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) { openPlayerKeyModal(); return showToast("Nhập Key Google AI trước nhé! 🔑"); }
+
+        const btn = document.getElementById("socGenNewBtn");
+        btn.disabled = true; btn.textContent = "⏳ Đang sinh NPC...";
+        socialBusy = true;
+
+        try {
+            const charName = activeRpChar.name, ctx = buildWorldContext();
+            const prompt =
+`Bạn là bộ giả lập mạng xã hội náo nhiệt theo đúng THÂN PHẬN & CHỦ ĐỀ truyện.
+${ctx.text}
+
+Hãy sinh thêm **3 bài đăng MỚI** (không trùng ý bài cũ):
+- 1 bài của **${charName}** ("role": "char")
+- 2 bài của **2 NPC mới khác nhau** ("role": "npc") có thân phận phù hợp với thế giới & chủ đề truyện (VD: đồng nghiệp, đàn em, đối thủ, bạn thân, diễn đàn/confession, hàng xóm, fanclub...).
+- Mỗi bài có sẵn **4 đến 6 bình luận** từ nhiều NPC khác nhau & ${charName} (có tương tác @tag qua lại như người thật).
+
+CHỈ trả về DUY NHẤT 1 JSON:
+{
+  "posts": [
+    {
+      "role": "char hoặc npc",
+      "author": "Tên (Vai trò)",
+      "handle": "@handle",
+      "platform": "${ctx.p1} hoặc ${ctx.p2}",
+      "time": "Vừa xong",
+      "content": "Nội dung bài viết",
+      "imageDesc": "Mô tả ảnh nếu có hoặc để trống",
+      "likes": 73,
+      "comments": [
+        { "role": "npc hoặc char", "author": "Tên (Vai trò)", "text": "Bình luận tự nhiên" }
+      ]
+    }
+  ]
+}`;
+            const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            });
+            const parsed = parseJsonSafe(reply);
+            if (parsed && Array.isArray(parsed.posts)) {
+                const feed = loadFeed(charName);
+                parsed.posts.reverse().forEach((pt, idx) => {
+                    feed.unshift({
+                        id: `gen_${Date.now()}_${idx}`,
+                        role: pt.role === "char" ? "char" : "npc",
+                        author: pt.author || (pt.role === "char" ? charName : "NPC"),
+                        handle: pt.handle || "", platform: pt.platform || ctx.p1, time: pt.time || "Vừa xong",
+                        content: pt.content || "", imageDesc: pt.imageDesc || "", likes: Number(pt.likes || 30),
+                        userLiked: false, comments: Array.isArray(pt.comments) ? pt.comments : []
+                    });
+                });
+                localStorage.setItem(getSeedKey(charName), "1");
+                saveFeed(charName, feed); renderSocialFeed();
+                showToast("✨ Đã sinh thêm 3 bài viết & dàn NPC mới!");
+            }
+        } catch (err) { showToast("⚠ " + err.message); }
+        finally { socialBusy = false; btn.disabled = false; btn.textContent = "🎲 Char/NPC đăng bài"; }
+    }
+
+    async function handleUserComment(postId, commentText) {
+        if (!activeRpChar) return;
+        const charName = activeRpChar.name, ctx = buildWorldContext();
+        const feed = loadFeed(charName), post = feed.find(x => x.id === postId);
+        if (!post) return;
+
+        post.comments = Array.isArray(post.comments) ? post.comments : [];
+        post.comments.push({ role: "user", author: ctx.playerName, text: commentText });
+        post._pendingCmt = true;
+        saveFeed(charName, feed); renderSocialFeed();
+
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) {
+            post._pendingCmt = false; saveFeed(charName, feed); renderSocialFeed();
+            return showToast("Nhập Key Google AI để mọi người trả lời bình luận nhé!");
+        }
+
+        try {
+            const cmtHist = post.comments.slice(-8).map(c => `${c.author}: ${c.text}`).join("\n");
+            const prompt =
+`Bạn là bộ giả lập mạng xã hội nhiều NPC tương tác như người thật.
+${ctx.text}
+
+[BÀI VIẾT]: Tác giả ${post.author} — "${post.content}"
+[CÁC BÌNH LUẬN HIỆN CÓ]:
+${cmtHist}
+
+Người chơi (${ctx.playerName}) vừa bình luận: "${commentText}".
+Hãy tạo **2 đến 4 câu trả lời** tự nhiên từ tác giả bài viết, ${charName} (nếu hợp ngữ cảnh), và 1-2 NPC khác đúng thân phận & chủ đề phản hồi trực tiếp lại bình luận của ${ctx.playerName} (có thể @tag ${ctx.playerName}).
+CHỈ trả về DUY NHẤT 1 JSON:
+{
+  "replies": [
+    { "role": "char hoặc npc", "author": "Tên (Vai trò)", "text": "Câu trả lời tự nhiên" }
+  ]
+}`;
+            const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            });
+            const parsed = parseJsonSafe(reply), cur = loadFeed(charName), t = cur.find(x => x.id === postId);
+            if (t) {
+                t._pendingCmt = false;
+                if (parsed && Array.isArray(parsed.replies)) {
+                    parsed.replies.forEach(r => t.comments.push({ role: r.role === "char" ? "char" : "npc", author: r.author || charName, text: r.text || "" }));
+                }
+                saveFeed(charName, cur);
+            }
+            renderSocialFeed();
+        } catch (err) {
+            const cur = loadFeed(charName), t = cur.find(x => x.id === postId);
+            if (t) { t._pendingCmt = false; saveFeed(charName, cur); }
+            renderSocialFeed(); showToast("⚠ " + err.message);
+        }
+    }
+
+    async function summonMoreNpc(postId, btnEl) {
+        if (!activeRpChar || socialBusy) return;
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) { openPlayerKeyModal(); return showToast("Nhập Key Google AI trước nhé! 🔑"); }
+
+        const charName = activeRpChar.name, feed = loadFeed(charName), post = feed.find(x => x.id === postId);
+        if (!post) return;
+        const ctx = buildWorldContext();
+        socialBusy = true; btnEl.disabled = true; btnEl.textContent = "⏳ Đang gọi NPC...";
+
+        try {
+            const cmtHist = (post.comments || []).slice(-10).map(c => `${c.author}: ${c.text}`).join("\n");
+            const prompt =
+`Bạn là bộ giả lập mạng xã hội cực xôm tụ đúng thân phận & chủ đề truyện.
+${ctx.text}
+
+[BÀI VIẾT]: Tác giả ${post.author} — "${post.content}"
+[BÌNH LUẬN ĐÃ CÓ]:
+${cmtHist || "(Chưa có)"}
+
+Hãy gọi thêm **3 đến 5 NPC mới** (đúng thân phận & chủ đề truyện, KHÔNG lặp lại ý đã có) vào bình luận rôm rả dưới bài này (có thể @tag nhau hoặc nhắc tới ${post.author} / ${charName} / ${ctx.playerName}).
+CHỈ trả về DUY NHẤT 1 JSON:
+{
+  "extraLikes": 18,
+  "comments": [
+    { "role": "npc hoặc char", "author": "Tên (Vai trò)", "text": "Bình luận tự nhiên" }
+  ]
+}`;
+            const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            });
+            const parsed = parseJsonSafe(reply), cur = loadFeed(charName), t = cur.find(x => x.id === postId);
+            if (t && parsed) {
+                t.likes = Number(t.likes || 0) + Number(parsed.extraLikes || 14);
+                t.comments = Array.isArray(t.comments) ? t.comments : [];
+                if (Array.isArray(parsed.comments)) {
+                    parsed.comments.forEach(c => t.comments.push({ role: c.role === "char" ? "char" : "npc", author: c.author || "NPC", text: c.text || "" }));
+                }
+                saveFeed(charName, cur);
+            }
+            renderSocialFeed(); showToast("🔥 Đã kéo thêm dàn NPC vào hóng!");
+        } catch (err) { showToast("⚠ " + err.message); }
+        finally { socialBusy = false; btnEl.disabled = false; btnEl.textContent = "🔥 Gọi thêm NPC cmt"; }
+    }
+
+    function openShareDialog(post) {
+        if (!activeRpChar) return;
+        pendingSharePost = post;
+        document.getElementById("spPreviewNote").textContent = `Gửi bài đăng của "${post.author}" trên ${post.platform || "MXH"} vào phòng chat để ${activeRpChar.name} xem:`;
+        document.getElementById("spCaptionInput").value = `*Bạn chụp màn hình bài đăng của ${post.author} rồi gửi sang cho ${activeRpChar.name} xem:* "Này, xem bài này chưa?"`;
+        sharePromptModal.classList.add("open");
+    }
+
+    document.getElementById("spConfirmSendBtn").addEventListener("click", () => {
+        if (!pendingSharePost || !activeRpChar) return;
+        if (rpIsSending) return showToast("Đợi nhân vật trả lời xong tin trước đã nhé!");
+        const caption = document.getElementById("spCaptionInput").value.trim() || `*Bạn gửi bài đăng của ${pendingSharePost.author} cho ${activeRpChar.name} xem.*`;
+        const topC = Array.isArray(pendingSharePost.comments) && pendingSharePost.comments.length
+            ? pendingSharePost.comments.slice(0, 3).map(c => `${c.author}: ${c.text}`).join(" | ")
+            : "";
+
+        const giftPayload = {
+            isSocialPost: true,
+            platform: pendingSharePost.platform || "Mạng Xã Hội",
+            author: pendingSharePost.author,
+            time: pendingSharePost.time || "Vừa xong",
+            content: pendingSharePost.content,
+            imageDesc: pendingSharePost.imageDesc || "",
+            topComments: topC
+        };
+        sharePromptModal.classList.remove("open");
+        showScreen("playRoom");
+        rpTextarea.value = caption;
+        submitRpMessage(giftPayload);
+    });
+
+    async function openSocialPage() {
+        if (!activeRpChar) return showToast("Hãy chọn một bông hoa để trò chuyện trước nhé!");
+        renderSocialFeed();
+        showScreen("socialScreen");
+        await pullSocialCloud(activeRpChar.name);
+        autoPopulateIfNeeded();
+    }
+
+    document.getElementById("socBackBtn").addEventListener("click", () => showScreen("playRoom"));
+    document.getElementById("socThemeBtn").addEventListener("click", toggleHubTheme);
+    document.getElementById("socPublishBtn").addEventListener("click", handlePublishPost);
+    document.getElementById("socGenNewBtn").addEventListener("click", handleGenNewPosts);
+    document.getElementById("socFilterPills").addEventListener("click", e => {
+        const b = e.target.closest(".soc-pill");
+        if (!b) return;
+        activeSocialFilter = b.dataset.sf || "all";
+        renderSocialFeed();
+    });
+
+    /* 6. ĐOẠN CHAT MỚI = RESET MXH / CHUYỂN SINH = GIỮ NGUYÊN */
+    const _prevReset = resetCurrentRpChat;
+    resetCurrentRpChat = function() {
+        const charName = activeRpChar?.name, prevLen = Array.isArray(rpHistory) ? rpHistory.length : 0, prevFirst = rpHistory?.[0]?.text;
+        _prevReset();
+        if (charName && (rpHistory.length === 1 && (prevLen > 1 || rpHistory[0]?.text !== prevFirst))) {
+            localStorage.removeItem(getSocKey(charName));
+            localStorage.removeItem(getSeedKey(charName));
+            pushSocialCloud(charName, []);
+        }
+    };
+})();
+</script>         
 </body>                   
 </html>
