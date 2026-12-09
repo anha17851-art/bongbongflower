@@ -5700,8 +5700,9 @@ pullGardenFromCloud(true);
     if (typeof syncKeyButtonsUI === "function") syncKeyButtonsUI();
 })();
 </script>
- <script>
-/* === CHECK PHONE PRO (CHUẨN PC + MOBILE) + FIX 503 + ĐỒNG BỘ LỊCH SỬ LÊN CLOUD === */
+
+<script>
+/* === CHECK PHONE PRO (PC + MOBILE) + FIX 503 + ĐỒNG BỘ LỊCH SỬ CLOUD (ĐÃ FIX LỖI CONST) === */
 (function initCheckPhoneAndCloudHistorySync() {
     let PHONE_ICON_URL = "https://i.postimg.cc/SN6Xd8rh/tai-xuong-(10).png";
 
@@ -6170,11 +6171,11 @@ pullGardenFromCloud(true);
         schedulePushUserSync();
     };
 
-    const _origSetRpMem = setRpMemory;
-    setRpMemory = function(c, t) {
-        _origSetRpMem(c, t);
-        schedulePushUserSync();
-    };
+    ["saveMemoryOnlyBtn", "clearMemoryBtn", "reincarnateBtn"].forEach(id => {
+        document.getElementById(id)?.addEventListener("click", () => {
+            setTimeout(() => schedulePushUserSync(), 50);
+        });
+    });
 
     const _origUpdateAuth = updateAuthUI;
     updateAuthUI = function() {
@@ -6625,23 +6626,31 @@ Tạo 3-4 chats, 2-3 calls, 2-3 notes, 3 searches, 2 gallery, 2 alerts.`;
         });
     }
 
-    const _origSaveSessions = saveUserSessions;
-    saveUserSessions = function(newSessions) {
-        const oldSessions = typeof getUserSessions === "function" ? getUserSessions() : [];
-        _origSaveSessions(newSessions);
-        if (!_isApplyingCloudUserSync) {
-            if (Array.isArray(oldSessions) && Array.isArray(newSessions)) {
-                const kept = new Set(newSessions.map(s => s.charName));
-                oldSessions.forEach(s => {
-                    if (s?.charName && !kept.has(s.charName)) resetPhoneForChar(s.charName);
-                });
-            }
+    document.getElementById("historyListContainer")?.addEventListener("click", e => {
+        if (!e.target.closest(".js-del-history")) return;
+        const before = typeof getUserSessions === "function" ? getUserSessions().map(s => s.charName) : [];
+        setTimeout(() => {
+            const after = new Set((typeof getUserSessions === "function" ? getUserSessions() : []).map(s => s.charName));
+            before.forEach(cName => { if (cName && !after.has(cName)) resetPhoneForChar(cName); });
             schedulePushUserSync();
-        }
-    };
+        }, 50);
+    }, true);
+
+    document.getElementById("clearAllHistoryBtn")?.addEventListener("click", () => {
+        const before = typeof getUserSessions === "function" ? getUserSessions().map(s => s.charName) : [];
+        setTimeout(() => {
+            const after = typeof getUserSessions === "function" ? getUserSessions() : [];
+            if (after.length === 0 && before.length > 0) {
+                before.forEach(cName => resetPhoneForChar(cName));
+                schedulePushUserSync();
+            }
+        }, 50);
+    });
 
     pullUserSyncFromCloud(true);
 })();
-</script>        
+</script>
+        
+    
 </body>
 </html>
