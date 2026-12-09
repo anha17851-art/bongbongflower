@@ -9037,368 +9037,516 @@ CHỈ trả về DUY NHẤT 1 JSON:
     pullPersonaFromCloud();
 })();
 </script>
-  <script>
-/* === THƯ TAY NỀN CÁNH HOA + ICON PHONG BÌ HOA TÁCH NỀN (KHÔNG DÙNG HỘP QUÀ) === */
-(function initPetalLetterWithCustomIconOnly() {
-    // Icon phong bì hoa của bạn
+ <script>
+/* === CODE THƯ TAY HOÀN CHỈNH + ĐỒNG BỘ ICON XU & QUÁN TRÀ TÁCH NỀN === */
+(function initStandaloneFlowerLetter() {
     const LETTER_ICON_URL = "https://i.postimg.cc/cLHXCHHS/ccb53fb39d99842c793aefa006c4cfc2.jpg";
-    // Nền cánh hoa bay
-    const PETAL_BG_URL = "https://i.postimg.cc/k47tV0s8/IMG-5604.jpg";
+    const XU_ICON_URL     = "https://i.postimg.cc/bYRBVggP/IMG-5578.jpg";
+    const SHOP_ICON_URL   = "https://i.postimg.cc/gJWGsr0x/5f4de5ef4d574fc1aa8c9afc10b6f95e.jpg";
 
-    const style = document.createElement("style");
-    style.textContent = `
-        .letter-paper-wrap {
-            position: relative; max-width: 440px; margin: 0 auto; padding: 30px 22px 22px;
-            background-color: #fffafc !important; color: #4e3244; border-radius: 22px;
-            border: 2px solid #f9c7d4; box-shadow: 0 14px 36px rgba(100,35,70,0.3);
-            font-family: "Quicksand", sans-serif; overflow: hidden;
-        }
-        .letter-petal-layer {
-            position: absolute; inset: 0; pointer-events: none; z-index: 1;
-            background-image: url("${PETAL_BG_URL}"); background-size: cover; background-position: center;
-            opacity: 0.38; mix-blend-mode: multiply;
-        }
-        body.hub-light .letter-petal-layer { opacity: 0.3; }
-        .letter-content-inner { position: relative; z-index: 2; }
-        
-        /* Con dấu niêm phong đầu thư bằng icon phong bì hoa */
-        .letter-wax-stamp {
-            position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
-            width: 48px; height: 48px; border-radius: 50%; background: #fff;
-            border: 2px solid #f9c7d4; box-shadow: 0 4px 12px rgba(220,100,150,0.35);
-            display: flex; align-items: center; justify-content: center; z-index: 3;
-            overflow: hidden; padding: 3px;
-        }
-        .letter-wax-stamp img { width: 100%; height: 100%; object-fit: contain; }
-        
-        .letter-stage-tag {
-            display: inline-block; padding: 2px 9px; border-radius: 999px;
-            background: rgba(244,114,182,0.18); border: 1px solid #f472b6;
-            color: #be185d; font-size: 11px; font-weight: 700; margin-top: 3px;
-        }
-        
-        /* Icon thư hoa thay thế cho hộp quà bên trong popup */
-        .letter-mini-ico {
-            width: 19px; height: 19px; object-fit: contain;
-            vertical-align: -3px; display: inline-block; margin-right: 4px;
-        }
-        
-        .letter-empty-box { text-align: center; padding: 22px 10px 14px; }
-        .letter-empty-icon img { width: 68px; height: 68px; object-fit: contain; margin-bottom: 8px; }
-        .letter-empty-title { font-size: 18px; font-weight: 700; color: #a53860; margin-bottom: 6px; }
-        .letter-empty-sub { font-size: 13.5px; opacity: 0.88; line-height: 1.6; color: #6d435a; }
+    /* Nền cánh hoa đào bay (SVG nhẹ mượt) */
+    const PETAL_SVG_BG = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+            <g opacity="0.55">
+                <path d="M310,30 C325,18 345,28 335,44 C328,56 312,50 310,30Z" fill="#f472b6"/>
+                <path d="M260,75 C278,55 292,70 280,92 C270,104 256,95 260,75Z" fill="#f9a8d4"/>
+                <path d="M335,95 C348,80 368,90 358,112 C348,125 330,115 335,95Z" fill="#ec4899"/>
+                <path d="M120,45 C135,35 145,48 134,58 C124,66 114,56 120,45Z" fill="#fbcfe8"/>
+                <path d="M210,125 C228,110 242,126 228,144 C216,156 202,140 210,125Z" fill="#f472b6"/>
+                <path d="M295,155 C312,138 326,154 312,175 C300,188 286,172 295,155Z" fill="#f9a8d4"/>
+                <path d="M75,160 C90,148 102,162 90,178 C80,188 68,174 75,160Z" fill="#fbcfe8"/>
+                <path d="M165,210 C182,195 194,210 180,228 C168,240 156,224 165,210Z" fill="#f472b6"/>
+                <path d="M250,230 C264,214 278,228 266,246 C254,258 242,244 250,230Z" fill="#f9a8d4"/>
+                <path d="M40,255 C54,242 68,255 56,272 C46,282 34,268 40,255Z" fill="#f472b6"/>
+                <path d="M195,300 C212,282 228,298 214,322 C202,336 188,318 195,300Z" fill="#ec4899"/>
+                <path d="M115,320 C130,306 144,320 132,338 C122,348 108,334 115,320Z" fill="#fbcfe8"/>
+                <path d="M285,325 C300,312 314,326 300,344 C290,354 278,340 285,325Z" fill="#f9a8d4"/>
+                <circle cx="240" cy="110" r="3.5" fill="#f9a8d4"/>
+                <circle cx="275" cy="135" r="2.5" fill="#f472b6"/>
+                <circle cx="155" cy="145" r="3" fill="#fbcfe8"/>
+                <circle cx="215" cy="255" r="3.2" fill="#f9a8d4"/>
+                <circle cx="145" cy="285" r="2.5" fill="#f472b6"/>
+            </g>
+        </svg>`
+    );
+
+    const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+    let cleanLetterUrl = LETTER_ICON_URL;
+    let cleanXuUrl     = XU_ICON_URL;
+    let cleanShopUrl   = SHOP_ICON_URL;
+
+    /* 1. CSS */
+    if (!document.getElementById("kvLetterStyles")) {
+        const st = document.createElement("style");
+        st.id = "kvLetterStyles";
+        st.textContent = `
+            .kv-letter-badge {
+                position: absolute; top: -3px; right: -3px; width: 9px; height: 9px;
+                background: #ff477e; border-radius: 50%; border: 1.5px solid #fff;
+                display: none;
+            }
+            .kv-letter-badge.has-unread { display: block; }
+            .kv-letter-paper {
+                position: relative; max-width: 440px; width: 100%; margin: 0 auto;
+                padding: 34px 20px 20px; background: #fffafc; color: #4e3244;
+                border-radius: 22px; border: 2px solid #f9c7d4;
+                box-shadow: 0 14px 38px rgba(90,25,65,0.34);
+                font-family: "Quicksand", sans-serif; overflow: visible; text-align: left;
+            }
+            .kv-letter-petal-bg {
+                position: absolute; inset: 0; border-radius: 20px; pointer-events: none; z-index: 1;
+                background-image: url("${PETAL_SVG_BG}"); background-size: cover; background-position: center;
+                opacity: 0.72;
+            }
+            .kv-letter-inner { position: relative; z-index: 2; }
+            .kv-letter-stamp {
+                position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+                width: 48px; height: 48px; border-radius: 50%; background: #fff;
+                border: 2px solid #f9c7d4; box-shadow: 0 4px 12px rgba(220,100,150,0.35);
+                display: flex; align-items: center; justify-content: center;
+                z-index: 4; padding: 4px; overflow: hidden;
+            }
+            .kv-letter-stamp img { width: 100%; height: 100%; object-fit: contain; }
+            .kv-letter-head {
+                display: flex; align-items: center; gap: 10px; padding-bottom: 10px;
+                margin-bottom: 12px; border-bottom: 1.5px dashed #f4acb7;
+            }
+            .kv-letter-title { font-size: 15.5px; font-weight: 700; color: #a53860; }
+            .kv-letter-sub { font-size: 11.5px; color: #7a4c64; margin-top: 2px; }
+            .kv-letter-stage {
+                display: inline-block; margin-top: 4px; padding: 2px 9px; border-radius: 999px;
+                background: rgba(244,114,182,0.16); border: 1px solid #f472b6;
+                color: #be185d; font-size: 11px; font-weight: 700;
+            }
+            .kv-letter-body {
+                font-size: 14px; line-height: 1.7; white-space: pre-wrap; margin-bottom: 14px;
+                color: #462639; font-style: italic;
+            }
+            .kv-letter-gift {
+                display: flex; align-items: center; justify-content: space-between; gap: 8px;
+                padding: 10px 12px; border-radius: 14px; margin-bottom: 12px;
+                background: rgba(255,182,193,0.22); border: 1px solid #ffb3c6;
+                font-size: 12.5px; font-weight: 700; color: #9d174d;
+            }
+            .kv-letter-claim {
+                padding: 6px 14px; border-radius: 999px; border: none; font-family: inherit;
+                background: linear-gradient(135deg, #ff758f, #ff4d6d); color: #fff;
+                font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+                display: inline-flex; align-items: center; gap: 4px;
+            }
+            .kv-letter-claim:disabled { opacity: 0.55; cursor: default; background: #b5a3ad; }
+            .kv-letter-empty { text-align: center; padding: 16px 8px 10px; }
+            .kv-letter-empty img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 8px; }
+            .kv-letter-empty-title { font-size: 17px; font-weight: 700; color: #a53860; margin-bottom: 6px; }
+            .kv-letter-empty-desc { font-size: 13px; line-height: 1.6; color: #6d435a; font-style: normal; }
+            .kv-letter-mini-ico { width: 19px; height: 19px; object-fit: contain; vertical-align: -4px; margin-right: 4px; }
+            .js-kv-xu-ico { width: 17px; height: 17px; object-fit: contain; vertical-align: -3px; display: inline-block; margin: 0 2px; border-radius: 50%; }
+        `;
+        document.head.appendChild(st);
+    }
+
+    /* 2. Dọn modal/nút thư cũ và tạo mới */
+    document.getElementById("dailyLetterModal")?.remove();
+    document.getElementById("dailyLetterHubPill")?.remove();
+    document.getElementById("dailyLetterNavBtn")?.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "dailyLetterModal";
+    modal.className = "modal-backdrop";
+    modal.style.zIndex = "88";
+    modal.innerHTML = `
+        <div class="modal-card" style="background:transparent;border:none;box-shadow:none;padding:24px 10px 10px;overflow:visible;">
+            <div class="kv-letter-paper">
+                <div class="kv-letter-petal-bg"></div>
+                <div class="kv-letter-stamp"><img class="js-kv-letter-ico" src="${cleanLetterUrl}" alt=""></div>
+                <div class="kv-letter-inner">
+                    <div class="kv-letter-head">
+                        <div id="kvLetterAvt"></div>
+                        <div style="min-width:0;flex:1;">
+                            <div class="kv-letter-title" id="kvLetterTitle">Hòm thư Khu Vườn</div>
+                            <div class="kv-letter-sub" id="kvLetterSub">Hôm nay</div>
+                        </div>
+                    </div>
+                    <div class="kv-letter-body" id="kvLetterBody">Đang kiểm tra hòm thư...</div>
+                    <div class="kv-letter-gift" id="kvLetterGift" style="display:none;">
+                        <span id="kvLetterGiftText"></span>
+                        <button type="button" class="kv-letter-claim" id="kvLetterClaimBtn">Nhận Xu</button>
+                    </div>
+                    <div class="actions" style="margin-top:8px;">
+                        <button type="button" class="btn sm" id="kvLetterCloseBtn">Gấp thư lại ♡</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     `;
-    document.head.appendChild(style);
+    document.body.appendChild(modal);
 
-    // Tự động tách sạch nền trắng cho icon phong bì hoa
-    let cleanIconUrl = LETTER_ICON_URL;
-    (function cutWhite() {
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+    document.getElementById("kvLetterCloseBtn").addEventListener("click", () => modal.classList.remove("open"));
+
+    /* 3. Tách nền trắng chung (có CORS proxy dự phòng cho iPhone/Safari) */
+    function cutWhiteBg(url, onDone) {
+        let triedProxy = false;
         const img = new Image();
         img.crossOrigin = "anonymous";
-        img.onload = function() {
-            try {
-                const cv = document.createElement("canvas");
-                cv.width = img.width; cv.height = img.height;
-                const ctx = cv.getContext("2d");
-                ctx.drawImage(img, 0, 0);
-                const id = ctx.getImageData(0, 0, img.width, img.height), d = id.data;
-                for (let i = 0; i < d.length; i += 4) {
-                    const mn = Math.min(d[i], d[i+1], d[i+2]), mx = Math.max(d[i], d[i+1], d[i+2]);
-                    if (mn > 220 && (mx - mn) < 28) d[i+3] = 0;
-                }
-                ctx.putImageData(id, 0, 0);
-                cleanIconUrl = cv.toDataURL("image/png");
-                document.querySelectorAll(".js-letter-icon-img").forEach(el => el.src = cleanIconUrl);
-            } catch {}
-        };
-        img.src = LETTER_ICON_URL;
-    })();
-
-    // Hàm tạo thẻ img icon phong bì hoa
-    function makeLetterIcoHtml() {
-        return `<img class="letter-mini-ico js-letter-icon-img" src="${cleanIconUrl}" alt="">`;
+        function runCut() {
+            const W = img.width, H = img.height;
+            const cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isW = i => {
+                const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
+                if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
+            }
+            ctx.putImageData(id, 0, 0);
+            onDone(cv.toDataURL("image/png"));
+        }
+        function retry() {
+            if (triedProxy) return;
+            triedProxy = true;
+            img.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=300&output=png`;
+        }
+        img.onload = () => { try { runCut(); } catch { retry(); } };
+        img.onerror = retry;
+        img.src = url + "?cors=1";
     }
 
-    // Cập nhật con dấu nắp thư
-    const stamp = document.querySelector("#dailyLetterModal .letter-wax-stamp");
-    if (stamp) {
-        stamp.innerHTML = `<img class="js-letter-icon-img" src="${LETTER_ICON_URL}" alt="">`;
-    }
+    cutWhiteBg(LETTER_ICON_URL, png => {
+        cleanLetterUrl = png;
+        document.querySelectorAll(".js-kv-letter-ico").forEach(el => { el.src = png; });
+    });
+    cutWhiteBg(XU_ICON_URL, png => {
+        cleanXuUrl = png;
+        document.querySelectorAll(".js-kv-xu-ico, .js-shop-xu-ico").forEach(el => { el.src = png; });
+    });
+    cutWhiteBg(SHOP_ICON_URL, png => {
+        cleanShopUrl = png;
+        syncShopTeaIcons();
+    });
 
-    // AI TỰ ĐỘNG XÁC ĐỊNH GIAI ĐOẠN DỰA THEO CHAT THỰC TẾ
-    async function analyzeStageAndContext(char, recentMsgsText, personaText) {
-        const prompt = 
-            `Dựa vào thiết lập nhân vật và đoạn hội thoại thực tế dưới đây giữa "${char.name}" và người chơi:\n` +
-            `[BỐI CẢNH VÀ CÁCH XƯNG HÔ CỦA NHÂN VẬT]:\n${char.systemPrompt || ""}\n\n` +
-            `[HỒ SƠ NGƯỜI CHƠI]:\n${personaText}\n\n` +
-            `[ĐOẠN CHAT GẦN ĐÂY]:\n${recentMsgsText || "(Hai người chưa nói chuyện nhiều)"}\n\n` +
-            `HÃY TRẢ LỜI ĐÚNG 1 SỐ TỪ 1 ĐẾN 4 để xác định giai đoạn tình cảm hiện tại:\n` +
-            `1: Mới quen, xa cách, khách sáo, đề phòng hoặc đối đầu.\n` +
-            `2: Quen biết, bạn bè, đồng nghiệp, tự nhiên, bình thường.\n` +
-            `3: Bắt đầu có rung động, mập mờ, để ý nhau, quan tâm nhưng ngại ngùng hoặc chưa tỏ rõ.\n` +
-            `4: Rất thân mật, yêu sâu đậm, thâm tình, gắn bó hoặc cưng chiều.\n` +
-            `Chỉ trả về duy nhất 1 con số (1, 2, 3 hoặc 4).`;
-
-        try {
-            const res = await callGeminiDirect("gemini-3.5-flash-lite", {
-                contents: [{ role: "user", parts: [{ text: prompt }] }]
-            });
-            const num = parseInt(res.reply.trim().match(/[1-4]/)?.[0] || "2");
-            return num >= 1 && num <= 4 ? num : 2;
-        } catch {
-            return 2;
+    /* Giữ nguyên icon Quán Trà & icon Xu ở nút Quán Quà + Tiêu đề Quán Trà */
+    function syncShopTeaIcons() {
+        const openBtn = document.getElementById("openShopHubBtn");
+        if (openBtn) {
+            if (openBtn.innerHTML.includes("🛍")) openBtn.innerHTML = openBtn.innerHTML.replace(/🛍\s*/g, "");
+            let ico = openBtn.querySelector(".js-shop-custom-ico");
+            if (!ico) {
+                ico = document.createElement("img");
+                ico.className = "pill-icon-img js-shop-custom-ico";
+                ico.alt = "";
+                openBtn.insertBefore(ico, openBtn.firstChild);
+            }
+            ico.src = cleanShopUrl;
+        }
+        const shopTitle = document.querySelector("#shopScreen .hub-brand-title");
+        if (shopTitle) {
+            let ico2 = shopTitle.querySelector(".js-shop-custom-ico");
+            if (!ico2) {
+                shopTitle.textContent = shopTitle.textContent.replace(/🎁/g, "").trim() + " ";
+                ico2 = document.createElement("img");
+                ico2.className = "nav-pill-icon js-shop-custom-ico";
+                ico2.alt = "";
+                shopTitle.appendChild(ico2);
+            }
+            ico2.src = cleanShopUrl;
+        }
+        const bagBtn = document.getElementById("bagGoShopBtn");
+        if (bagBtn) {
+            if (bagBtn.innerHTML.includes("🛍")) bagBtn.innerHTML = bagBtn.innerHTML.replace(/🛍\s*/g, "");
+            let ico3 = bagBtn.querySelector(".js-shop-custom-ico");
+            if (!ico3) {
+                ico3 = document.createElement("img");
+                ico3.className = "nav-pill-icon js-shop-custom-ico";
+                ico3.style.marginRight = "4px";
+                ico3.alt = "";
+                bagBtn.insertBefore(ico3, bagBtn.firstChild);
+            }
+            ico3.src = cleanShopUrl;
         }
     }
+    syncShopTeaIcons();
 
-    const STAGE_NAMES = {
+    function syncCoinBalanceViews(nextVal) {
+        const isAdm = typeof currentUser !== "undefined" && currentUser.isAdmin;
+        const labelTxt = isAdm ? "∞ Vô hạn Xu (Admin)" : `${nextVal} Xu`;
+        const b1 = document.getElementById("openShopHubBtn");
+        if (b1) {
+            const strong = b1.querySelector("strong");
+            if (strong) strong.textContent = labelTxt;
+            else b1.innerHTML = `<img class="pill-icon-img js-shop-custom-ico" src="${cleanShopUrl}" alt=""><span>Quán Quà & Nhiệm Vụ (<strong>${labelTxt}</strong>) ✨</span>`;
+            syncShopTeaIcons();
+        }
+        const sb = document.getElementById("shopScreenBal");
+        if (sb) sb.innerHTML = `<img class="js-kv-xu-ico" src="${cleanXuUrl}" alt="Xu"> Số dư: ${labelTxt}`;
+        const bb = document.getElementById("bagCoinBal");
+        if (bb) bb.innerHTML = `<img class="js-kv-xu-ico" src="${cleanXuUrl}" alt="Xu"> Số dư: ${labelTxt}`;
+    }
+
+    async function syncCoinsToCloud(nextVal) {
+        if (!currentUser || currentUser.username === "guest" || currentUser.isAdmin) return;
+        const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
+        if (!base) return;
+        try {
+            await fetch(`${base}/khuVuonEconomy/wallets/${safeKey(currentUser.username)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    name: currentUser.name,
+                    coins: nextVal,
+                    updatedAt: Date.now()
+                })
+            });
+        } catch {}
+    }
+
+    /* 4. Đọc tên {{user}} & phân tích 4 giai đoạn tình cảm */
+    function getPlayerName() {
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        if (p && p.name && p.name.trim()) return p.name.trim();
+        if (typeof currentUser !== "undefined" && currentUser && currentUser.name && currentUser.name !== "Khách") {
+            return currentUser.name;
+        }
+        return "bạn";
+    }
+
+    const STAGE_LABELS = {
         1: "🤍 Giai đoạn 1: Khách sáo & Mới quen",
-        2: "🌿 Giai đoạn 2: Quen thuộc & Thoải mái",
+        2: "🌿 Giai đoạn 2: Quen thuộc & Bạn bè",
         3: "🌸 Giai đoạn 3: Mập mờ & Rung động",
         4: "💖 Giai đoạn 4: Thâm tình & Gắn bó sâu đậm"
     };
 
-    // TẠO BỨC THƯ TAY TỰ NHIÊN ĐÚNG BỐI CẢNH (HIỆN ĐẠI/CỔ PHONG)
-    async function generateCustomLetter(char, stageNum) {
-        const uName = (typeof window.replaceUserCharTags === "function")
-            ? window.replaceUserCharTags("{{user}}")
-            : (currentUser?.name || "bạn");
-
-        const sessions = typeof getUserSessions === "function" ? getUserSessions() : [];
-        const sess = sessions.find(s => s.charName === char.name);
-        const recentMsgs = (sess?.messages || rpHistory || []).slice(-8).map(m => `${m.role === 'user' ? uName : char.name}: ${m.text}`).join("\n");
-        const mem = typeof getRpMemory === "function" ? getRpMemory(char.name) : "";
-        const p = typeof getPersona === "function" ? getPersona() : {};
-        const pDesc = `Tên: ${uName}, Giới tính/xưng hô: ${p.gender || "chưa rõ"}, Thân phận: ${p.bio || "chưa rõ"}`;
-
-        const letterPrompt = 
-            `Bạn đang nhập vai là "${char.name}". Hãy viết một bức thư tay hoặc lời nhắn ngắn (từ 2 đến 5 câu) gửi cho "${uName}".\n` +
-            `[BỐI CẢNH & TÍNH CÁCH BẮT BUỘC]:\n${char.systemPrompt || ""}\n\n` +
-            `[HỒ SƠ NGƯỜI CHƠI]:\n${pDesc}\n\n` +
-            `[GIAI ĐOẠN TÌNH CẢM HIỆN TẠI]: Giai đoạn ${stageNum} (${STAGE_NAMES[stageNum]}).\n` +
-            (recentMsgs ? `[ĐOẠN TRÒ CHUYỆN GẦN ĐÂY]:\n${recentMsgs}\n` : "") +
-            (mem ? `[KÝ ỨC CŨ]:\n${mem}\n` : "") +
-            `[QUY TẮC BẮT BUỘC ĐỂ KHÔNG BỊ GIẢ TRÂN]:\n` +
-            `- TUYỆT ĐỐI TUÂN THỦ bối cảnh của nhân vật: Nếu là hiện đại/học đường thì xưng hô hiện đại (anh/em, tôi/cậu, mày/tao,... tuỳ tính cách); nếu là cổ trang/tiên hiệp thì xưng hô cổ trang. TUYỆT ĐỐI KHÔNG tự tiện dùng từ cổ (nàng, viện, phủ) cho nhân vật hiện đại!\n` +
-            `- Phải phản ánh đúng thái độ của Giai đoạn ${stageNum} (không được vội vã tình tứ nếu chỉ mới ở giai đoạn 1 hay 2).\n` +
-            `- Nhắc khéo đến 1 chi tiết nhỏ trong các câu chuyện gần đây để bức thư mang tính riêng tư chân thực.\n` +
-            `- Chỉ viết đúng nội dung bức thư, không thêm ghi chú, không thêm tiêu đề.`;
-
-        try {
-            const res = await callGeminiDirect(rpModelSelect?.value || "gemini-3.8-flash", {
-                contents: [{ role: "user", parts: [{ text: letterPrompt }] }]
-            });
-            return res.reply.replace(/^(Bức thư:|Thư gửi .*?:|Lời nhắn:)/i, "").trim();
-        } catch {
-            return `Dạo này tôi bận chút việc, nhưng vô tình nhìn thấy món này lại nghĩ ngay đến ${uName}. Đừng để bản thân bị mệt mỏi quá đấy nhé.`;
+    async function analyzeStage(char, recentText, msgCount, personaText) {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (apiKey && (apiKey.startsWith("AIza") || apiKey.startsWith("AQ.")) && typeof callGeminiDirect === "function") {
+            try {
+                const prompt =
+                    `Dựa vào thiết lập nhân vật "${char.name}" và đoạn chat gần đây với người chơi:\n` +
+                    `[BỐI CẢNH]: ${char.systemPrompt || ""}\n` +
+                    `[HỒ SƠ NGƯỜI CHƠI]: ${personaText}\n` +
+                    `[CHAT GẦN ĐÂY]:\n${recentText || "(Chưa trò chuyện nhiều)"}\n\n` +
+                    `Trả về DUY NHẤT 1 CON SỐ (1, 2, 3 hoặc 4) chỉ giai đoạn tình cảm hiện tại:\n` +
+                    `1: Mới quen / xa cách / khách sáo\n2: Quen biết / bạn bè / tự nhiên\n3: Mập mờ / rung động / để ý nhau\n4: Yêu sâu đậm / thâm tình / gắn bó`;
+                const r = await callGeminiDirect("gemini-3.5-flash-lite", { contents: [{ role: "user", parts: [{ text: prompt }] }] });
+                const n = parseInt((r.reply || "").match(/[1-4]/)?.[0] || "0", 10);
+                if (n >= 1 && n <= 4) return n;
+            } catch {}
         }
+        if (msgCount < 6) return 1;
+        if (msgCount < 16) return 2;
+        if (msgCount < 32) return 3;
+        return 4;
     }
 
-    // KIỂM TRA HÔM NAY CÓ THƯ KHÔNG
-    async function checkLetterToday() {
+    async function generateLetterBody(char, stageNum, recentText, uName, pDesc) {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (apiKey && (apiKey.startsWith("AIza") || apiKey.startsWith("AQ.")) && typeof callGeminiDirect === "function") {
+            try {
+                const prompt =
+                    `Bạn đang nhập vai "${char.name}". Hãy viết MỘT lá thư hoặc lời nhắn tay ngắn (3–5 câu) gửi cho "${uName}".\n` +
+                    `[BỐI CẢNH & TÍNH CÁCH]: ${char.systemPrompt || ""}\n` +
+                    `[HỒ SƠ NGƯỜI CHƠI]: ${pDesc}\n` +
+                    `[GIAI ĐOẠN TÌNH CẢM]: Giai đoạn ${stageNum} (${STAGE_LABELS[stageNum]}).\n` +
+                    (recentText ? `[ĐOẠN CHAT GẦN NHẤT]:\n${recentText}\n` : "") +
+                    `[QUY TẮC BẮT BUỘC]:\n` +
+                    `- Tuân thủ 100% bối cảnh nhân vật (hiện đại thì xưng hô hiện đại anh/em, tôi/cậu, mày/tao...; cổ trang mới xưng hô cổ trang; tuyệt đối không tự tiện viết "nàng/phủ/viện" nếu nhân vật thuộc bối cảnh hiện đại!).\n` +
+                    `- Viết đúng thái độ của Giai đoạn ${stageNum}, không sến hoặc thân mật quá mức nếu mới ở Giai đoạn 1–2.\n` +
+                    `- Chỉ viết nội dung bức thư bằng tiếng Việt, không viết tiêu đề hay ghi chú.`;
+                const r = await callGeminiDirect(rpModelSelect?.value || "gemini-3.8-flash", { contents: [{ role: "user", parts: [{ text: prompt }] }] });
+                if (r.reply) return r.reply.replace(/^(Bức thư:|Thư gửi .*?:|Lời nhắn:)/i, "").trim();
+            } catch {}
+        }
+        const fb = {
+            1: `Hôm nay có chút việc rảnh tay, tôi tiện gửi qua cho ${uName} chút đồ nhỏ này. Đừng khách sáo, nhận lấy nhé.`,
+            2: `Tự nhiên nay lướt ngang qua lại nhớ tới chuyện lúc trước nói chuyện với ${uName}. Giữ sức khoẻ đừng để mệt quá đấy.`,
+            3: `Cả ngày hôm nay cứ thấy hơi bồn chồn, không hiểu sao lại nghĩ tới ${uName} đầu tiên. Có rảnh thì ghé nói chuyện với tôi một lát nhé.`,
+            4: `Vẫn luôn nhớ ${uName}. Gửi chút quà nhỏ này để nhắc rằng tôi lúc nào cũng ở ngay đây chờ bạn quay lại.`
+        };
+        return fb[stageNum] || fb[2];
+    }
+
+    async function checkOrBuildTodayLetter() {
         const uKey = typeof currentUser !== "undefined" ? currentUser.username : "guest";
         const todayStr = new Date().toDateString();
-        const storeKey = `khuVuon_letterData_${String(uKey).toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`;
+        const storeKey = `khuVuon_letterData_${safeKey(uKey)}`;
 
         let stored = null;
-        try { stored = JSON.parse(localStorage.getItem(storeKey)); } catch {}
+        try { stored = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch {}
         if (stored && stored.date === todayStr) return stored;
 
         const sessions = typeof getUserSessions === "function" ? getUserSessions() : [];
-        if (!sessions.length && (!activeRpChar || !rpHistory.length)) {
-            const noSess = { date: todayStr, hasLetter: false };
-            localStorage.setItem(storeKey, JSON.stringify(noSess));
-            return noSess;
+        const hasActive = typeof activeRpChar !== "undefined" && activeRpChar && Array.isArray(rpHistory) && rpHistory.length > 1;
+        if (!sessions.length && !hasActive) {
+            return {
+                date: todayStr,
+                hasLetter: false,
+                emptyNote: "Bạn chưa trò chuyện với nhân vật nào trong Khu Vườn cả — hãy vào nhắn vài câu để kết nối tình cảm nhé! ♡"
+            };
         }
 
-        const targetCharName = (activeRpChar && rpHistory.length > 3) ? activeRpChar.name : sessions[0].charName;
-        const targetChar = (typeof MY_CHARACTERS !== "undefined" && MY_CHARACTERS.find(c => c.name === targetCharName)) || activeRpChar;
+        const targetName = hasActive ? activeRpChar.name : sessions[0].charName;
+        const targetChar = (typeof MY_CHARACTERS !== "undefined" && MY_CHARACTERS.find(c => c.name === targetName))
+            || (hasActive ? activeRpChar : { name: targetName, image: sessions[0].charImage || "" });
 
-        const recentMsgs = (sessions.find(s => s.charName === targetChar.name)?.messages || rpHistory || []).slice(-8).map(m => m.text).join("\n");
+        const msgs = hasActive ? rpHistory : (sessions.find(s => s.charName === targetName)?.messages || []);
+        const uName = getPlayerName();
         const p = typeof getPersona === "function" ? getPersona() : {};
-        const stageNum = await analyzeStageAndContext(targetChar, recentMsgs, `${p.name || ''} ${p.gender || ''} ${p.bio || ''}`);
+        const pDesc = `Tên: ${uName}, Xưng hô: ${p.gender || "tự nhiên"}, Thân phận: ${p.bio || "chưa rõ"}`;
+        const recentText = msgs.slice(-8).map(m => `${m.role === "user" ? uName : targetChar.name}: ${m.text}`).join("\n");
 
-        // Tỉ lệ tự nhiên gửi thư
+        const stageNum = await analyzeStage(targetChar, recentText, msgs.length, pDesc);
         const chance = stageNum === 1 ? 0.35 : (stageNum === 2 ? 0.45 : (stageNum === 3 ? 0.65 : 0.80));
-        if (Math.random() > chance) {
-            const emptyObj = { date: todayStr, hasLetter: false };
+
+        if (!window._forceLetterForTesting && Math.random() > chance) {
+            const emptyObj = {
+                date: todayStr,
+                hasLetter: false,
+                emptyNote: `${targetChar.name} hôm nay có vẻ đang bận việc riêng nên chưa gửi thư cho bạn. Hãy ghé trò chuyện thêm với nhau nhé! ♡`
+            };
             localStorage.setItem(storeKey, JSON.stringify(emptyObj));
             return emptyObj;
         }
 
-        const letterText = await generateCustomLetter(targetChar, stageNum);
-        const newObj = {
+        const body = await generateLetterBody(targetChar, stageNum, recentText, uName, pDesc);
+        const newLetter = {
             date: todayStr,
             hasLetter: true,
             claimed: false,
             charName: targetChar.name,
             charImage: targetChar.image || "",
-            stageNum: stageNum,
-            stageLabel: STAGE_NAMES[stageNum],
-            content: letterText,
+            stageNum,
+            stageLabel: STAGE_LABELS[stageNum],
+            content: body,
             giftCoins: 20 + stageNum * 10
         };
-        localStorage.setItem(storeKey, JSON.stringify(newObj));
-        return newObj;
+        localStorage.setItem(storeKey, JSON.stringify(newLetter));
+        return newLetter;
     }
 
-    // MỞ THƯ
-    async function openLetterModal() {
-        const modal = document.getElementById("dailyLetterModal");
-        if (!modal) return;
+    async function openFlowerLetterModal() {
+        const avtSlot = document.getElementById("kvLetterAvt");
+        const titleEl = document.getElementById("kvLetterTitle");
+        const subEl = document.getElementById("kvLetterSub");
+        const bodyEl = document.getElementById("kvLetterBody");
+        const giftBox = document.getElementById("kvLetterGift");
 
-        const contentEl = document.getElementById("letterContentText");
-        const giftBox = document.getElementById("letterGiftBox");
-        contentEl.textContent = "Đang kiểm tra hòm thư... ";
-        if (giftBox) giftBox.style.display = "none";
+        avtSlot.innerHTML = `<img class="js-kv-letter-ico" src="${cleanLetterUrl}" style="width:40px;height:40px;object-fit:contain;" alt="">`;
+        titleEl.textContent = "Đang mở hòm thư...";
+        subEl.textContent = `Ngày ${new Date().toLocaleDateString("vi-VN")}`;
+        bodyEl.textContent = "Đang kiểm tra phong thư gửi đến bạn... ✨";
+        giftBox.style.display = "none";
         modal.classList.add("open");
 
-        const data = await checkLetterToday();
+        try {
+            const data = await checkOrBuildTodayLetter();
+            if (!data || !data.hasLetter) {
+                titleEl.textContent = "Hòm thư Khu Vườn";
+                subEl.textContent = `Ngày ${new Date().toLocaleDateString("vi-VN")}`;
+                bodyEl.innerHTML = `
+                    <div class="kv-letter-empty">
+                        <img class="js-kv-letter-ico" src="${cleanLetterUrl}" alt="">
+                        <div class="kv-letter-empty-title">Hôm nay chưa có thư rồi</div>
+                        <div class="kv-letter-empty-desc">${data?.emptyNote || "Có lẽ người ấy đang bận hoặc đợi dịp thích hợp để viết cho bạn."}</div>
+                    </div>
+                `;
+                giftBox.style.display = "none";
+                return;
+            }
 
-        const slot = document.getElementById("letterAvatarSlot");
-        const titleEl = document.getElementById("letterFromTitle");
-        const subEl = document.getElementById("letterDateSub");
+            if (typeof buildFramedAvatarHtml === "function") {
+                const fIdx = typeof getCharFrameIndex === "function" ? getCharFrameIndex(data.charName) : 0;
+                avtSlot.innerHTML = buildFramedAvatarHtml(data.charName, data.charImage || "", fIdx, 46);
+            } else if (data.charImage) {
+                avtSlot.innerHTML = `<img src="${data.charImage}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" alt="">`;
+            }
 
-        if (!data.hasLetter) {
-            slot.innerHTML = `<img class="js-letter-icon-img" src="${cleanIconUrl}" style="width:40px;height:40px;object-fit:contain;" alt="">`;
-            titleEl.textContent = "Hòm thư Khu Vườn";
-            subEl.textContent = `Ngày ${new Date().toLocaleDateString("vi-VN")}`;
-            contentEl.innerHTML = `
-                <div class="letter-empty-box">
-                    <div class="letter-empty-icon"><img class="js-letter-icon-img" src="${cleanIconUrl}" alt=""></div>
-                    <div class="letter-empty-title">Hôm nay chưa có thư rồi</div>
-                    <div class="letter-empty-sub">Có lẽ người ấy đang có việc riêng hoặc vẫn chưa tìm được lý do thích hợp để nhắn cho bạn. Hãy ghé vào trò chuyện cùng nhau nhé! ♡</div>
-                </div>
-            `;
-            if (giftBox) giftBox.style.display = "none";
-            return;
-        }
+            titleEl.textContent = `Thư từ: ${data.charName}`;
+            subEl.innerHTML = `<div>Ngày gửi: hôm nay</div><span class="kv-letter-stage">${data.stageLabel}</span>`;
+            bodyEl.textContent = `“${data.content}”`;
 
-        // CÓ THƯ
-        titleEl.textContent = `Thư từ: ${data.charName}`;
-        subEl.innerHTML = `<div>Ngày gửi: hôm nay</div><span class="letter-stage-tag">${data.stageLabel}</span>`;
-        contentEl.textContent = `“${data.content}”`;
-
-        if (typeof buildFramedAvatarHtml === "function") {
-            const fIdx = typeof getCharFrameIndex === "function" ? getCharFrameIndex(data.charName) : 0;
-            slot.innerHTML = buildFramedAvatarHtml(data.charName, data.charImage, fIdx, 46);
-        } else {
-            slot.innerHTML = `<img src="${data.charImage}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" alt="">`;
-        }
-
-        if (giftBox) {
+            const giftText = document.getElementById("kvLetterGiftText");
+            const claimBtn = document.getElementById("kvLetterClaimBtn");
+            const letterIco = `<img class="kv-letter-mini-ico js-kv-letter-ico" src="${cleanLetterUrl}" alt="">`;
+            const xuIco = `<img class="js-kv-xu-ico" src="${cleanXuUrl}" alt="Xu">`;
             giftBox.style.display = "flex";
-            const claimBtn = document.getElementById("letterClaimBtn");
-            const giftDesc = document.getElementById("letterGiftDesc");
-            
-            // DÙNG ICON PHONG BÌ HOA THAY CHO ICON HỘP QUÀ TẠI ĐÂY
+
             if (data.claimed) {
-                giftDesc.innerHTML = `${makeLetterIcoHtml()} Đã nhận phần quà gửi kèm.`;
+                giftText.innerHTML = `${letterIco} Đã nhận ${xuIco} trong thư.`;
                 claimBtn.disabled = true;
                 claimBtn.textContent = "Đã nhận ✓";
             } else {
-                giftDesc.innerHTML = `${makeLetterIcoHtml()} Gửi kèm: +${data.giftCoins} Xu ngọt ngào`;
+                giftText.innerHTML = `${letterIco} Gửi kèm: ${xuIco} +${data.giftCoins} Xu`;
                 claimBtn.disabled = false;
-                claimBtn.textContent = "Nhận quà ";
-                claimBtn.onclick = () => {
-                    data.claimed = true;
+                claimBtn.innerHTML = `Nhận ${xuIco}`;
+                claimBtn.onclick = async () => {
                     const uKey = typeof currentUser !== "undefined" ? currentUser.username : "guest";
-                    localStorage.setItem(`khuVuon_letterData_${String(uKey).toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`, JSON.stringify(data));
+                    data.claimed = true;
+                    localStorage.setItem(`khuVuon_letterData_${safeKey(uKey)}`, JSON.stringify(data));
                     claimBtn.disabled = true;
                     claimBtn.textContent = "Đã nhận ✓";
-                    giftDesc.innerHTML = `${makeLetterIcoHtml()} Đã nhận +${data.giftCoins} Xu!`;
+                    giftText.innerHTML = `${letterIco} Đã nhận ${xuIco} +${data.giftCoins} Xu!`;
 
-                    const cKey = `khuVuon_coins_${uKey}`;
-                    let cur = Math.max(0, Number(localStorage.getItem(cKey) ?? 20) || 0) + data.giftCoins;
-                    localStorage.setItem(cKey, String(cur));
-                    const b1 = document.getElementById("openShopHubBtn");
-                    if (b1) b1.innerHTML = b1.innerHTML.replace(/\d+\s*Xu/, `${cur} Xu`);
-                    const sb = document.getElementById("shopScreenBal");
-                    if (sb) sb.textContent = `🪙 Số dư: ${cur} Xu`;
-
-                    if (typeof showToast === "function") showToast(` Đã nhận +${data.giftCoins} Xu từ thư của ${data.charName}! ✨`);
+                    if (typeof currentUser !== "undefined" && !currentUser.isAdmin) {
+                        const cKey = `khuVuon_coins_${uKey}`;
+                        const next = Math.max(0, Number(localStorage.getItem(cKey) ?? 20) || 0) + data.giftCoins;
+                        localStorage.setItem(cKey, String(next));
+                        syncCoinBalanceViews(next);
+                        await syncCoinsToCloud(next);
+                    }
                     document.getElementById("letterBadge")?.classList.remove("has-unread");
+                    if (typeof showToast === "function") showToast(`Đã nhận +${data.giftCoins} Xu từ thư của ${data.charName}! ✨`);
                 };
             }
+        } catch {
+            titleEl.textContent = "Hòm thư Khu Vườn";
+            bodyEl.innerHTML = `<div class="kv-letter-empty"><img class="js-kv-letter-ico" src="${cleanLetterUrl}" alt=""><div class="kv-letter-empty-title">Hôm nay chưa có thư rồi</div></div>`;
         }
     }
+    window.openDailyLetter = openFlowerLetterModal;
 
-    // Gắn sự kiện mở thư
-    ["dailyLetterNavBtn", "dailyLetterHubPill"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            const cl = el.cloneNode(true);
-            el.parentNode.replaceChild(cl, el);
-            cl.addEventListener("click", openLetterModal);
-        }
-    });
-
-    window.openDailyLetter = openLetterModal;
-})();
-</script> 
-   <script>
-/* === CHỈ THÊM 1 NÚT THƯ TAY XINH XẮN TRÊN THANH MENU + ICON PHONG BÌ HOA TÁCH NỀN === */
-(function initNavOnlyLetterButton() {
-    const LETTER_ICON_URL = "https://i.postimg.cc/cLHXCHHS/ccb53fb39d99842c793aefa006c4cfc2.jpg";
-
-    // 1. Nếu có nút to ở trang chủ thì xoá bỏ cho đỡ chật màn hình
-    document.getElementById("dailyLetterHubPill")?.remove();
-
-    // 2. Tự tách nền trắng icon phong bì hoa
-    let cleanIcon = LETTER_ICON_URL;
-    (function cutWhite() {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = function() {
-            try {
-                const cv = document.createElement("canvas");
-                cv.width = img.width; cv.height = img.height;
-                const ctx = cv.getContext("2d");
-                ctx.drawImage(img, 0, 0);
-                const id = ctx.getImageData(0, 0, img.width, img.height), d = id.data;
-                for (let i = 0; i < d.length; i += 4) {
-                    const mn = Math.min(d[i], d[i+1], d[i+2]), mx = Math.max(d[i], d[i+1], d[i+2]);
-                    if (mn > 220 && (mx - mn) < 28) d[i+3] = 0;
-                }
-                ctx.putImageData(id, 0, 0);
-                cleanIcon = cv.toDataURL("image/png");
-                document.querySelectorAll(".js-nav-letter-ico").forEach(el => el.src = cleanIcon);
-            } catch {}
-        };
-        img.src = LETTER_ICON_URL;
-    })();
-
-    // 3. Tạo nút duy nhất trên thanh Menu
-    function addNavButton() {
+    /* 5. Gắn ĐÚNG 1 NÚT trên thanh Menu (#charHub .nav-actions) */
+    function mountNavButton() {
         const navActions = document.querySelector("#charHub .nav-actions");
-        if (!navActions) return;
+        if (!navActions || document.getElementById("dailyLetterNavBtn")) return;
 
-        let btn = document.getElementById("dailyLetterNavBtn");
-        if (!btn) {
-            btn = document.createElement("button");
-            btn.type = "button";
-            btn.id = "dailyLetterNavBtn";
-            btn.className = "nav-pill-btn";
-            btn.style.position = "relative";
-            btn.style.display = "inline-flex";
-            btn.style.alignItems = "center";
-            btn.style.gap = "4px";
-            btn.innerHTML = `
-                <img class="js-nav-letter-ico" src="${cleanIcon}" style="width:18px;height:18px;object-fit:contain;display:block;" alt="">
-                <span>Thư tay</span>
-                <span class="letter-nav-badge" id="letterBadge" style="position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:#ff477e;border-radius:50%;border:1.5px solid #fff;display:none;"></span>
-            `;
-            navActions.insertBefore(btn, navActions.firstChild);
-        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "dailyLetterNavBtn";
+        btn.className = "nav-pill-btn";
+        btn.style.cssText = "position:relative;display:inline-flex;align-items:center;gap:4px;";
+        btn.innerHTML = `<img class="js-kv-letter-ico" src="${cleanLetterUrl}" style="width:18px;height:18px;object-fit:contain;display:block;" alt=""><span>Thư tay</span><span class="kv-letter-badge" id="letterBadge"></span>`;
+        btn.addEventListener("click", openFlowerLetterModal);
+        navActions.insertBefore(btn, navActions.firstChild);
 
-        btn.onclick = () => {
-            if (typeof window.openDailyLetter === "function") {
-                window.openDailyLetter();
+        const uKey = typeof currentUser !== "undefined" ? currentUser.username : "guest";
+        try {
+            const st = JSON.parse(localStorage.getItem(`khuVuon_letterData_${safeKey(uKey)}`) || "null");
+            if (st && st.date === new Date().toDateString() && st.hasLetter && !st.claimed) {
+                document.getElementById("letterBadge")?.classList.add("has-unread");
             }
-        };
+        } catch {}
     }
 
-    addNavButton();
-    setTimeout(addNavButton, 500);
+    mountNavButton();
+    setTimeout(mountNavButton, 400);
 })();
 </script> 
 </body>                   
