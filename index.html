@@ -9858,6 +9858,35 @@ CHỈ trả về DUY NHẤT 1 JSON:
     cleanDefaultOptions();
     syncDropdownFromGoogle();
 })();
-</script> 
+</script> <script>
+/* === TỰ ĐỘNG CUỘN XUỐNG TIN NHẮN MỚI NHẤT KHI MỞ LỊCH SỬ / PHÒNG CHAT === */
+(function autoScrollPlayRoomToBottom() {
+    function scrollToLatestMsg() {
+        const box = document.getElementById("rpMessages");
+        if (!box) return;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    const _origShow = showScreen;
+    showScreen = function(id) {
+        _origShow(id);
+        if (id === "playRoom") {
+            requestAnimationFrame(scrollToLatestMsg);
+            setTimeout(scrollToLatestMsg, 60);
+            setTimeout(scrollToLatestMsg, 220);
+        }
+    };
+
+    if (typeof renderRpMessages === "function") {
+        const _origRender = renderRpMessages;
+        renderRpMessages = function() {
+            _origRender();
+            if (document.getElementById("playRoom")?.classList.contains("active")) {
+                requestAnimationFrame(scrollToLatestMsg);
+            }
+        };
+    }
+})();
+</script>
 </body>                   
 </html>
