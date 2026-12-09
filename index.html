@@ -8791,5 +8791,73 @@ CHỈ trả về DUY NHẤT 1 JSON:
     }
 })();
 </script>   
+   <script>
+/* === FIX TEXT "LOAD BÀI ĐĂNG MỚI", XÓA ⏳ & FIX MÀU CHỮ NỀN SÁNG TRÊN MXH === */
+(function fixSocialLoadingTextAndContrast() {
+    const css = document.createElement("style");
+    css.textContent = `
+        body.hub-light .soc-pill.active {
+            background: linear-gradient(135deg, #f39acb, #d874b4) !important;
+            border-color: #ffd9ef !important;
+            color: #fff !important;
+        }
+        body.hub-light #socialScreen .field-label {
+            color: #8c2e5e !important;
+        }
+        body.hub-light #socClearAllBtn {
+            background: #ffe4ec !important;
+            border-color: #fb7185 !important;
+            color: #9f1239 !important;
+        }
+    `;
+    document.head.appendChild(css);
+
+    let busy = false;
+    function cleanSocialLoadingUI() {
+        if (busy) return;
+        busy = true;
+        try {
+            const genBtn = document.getElementById("socGenNewBtn");
+            if (genBtn) {
+                const raw = genBtn.textContent || "";
+                if (genBtn.disabled || /đang gọi|đang sinh|đang đăng|⏳/i.test(raw)) {
+                    const ico = genBtn.querySelector("img.kv-cico");
+                    Array.from(genBtn.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                    if (ico) genBtn.appendChild(document.createTextNode(" Load bài đăng mới..."));
+                    else genBtn.textContent = "Load bài đăng mới...";
+                }
+            }
+
+            const feedList = document.getElementById("socFeedList");
+            if (feedList) {
+                feedList.querySelectorAll(".soc-box").forEach(box => {
+                    if (/đang tạo bảng tin|dàn npc/i.test(box.textContent || "")) {
+                        const charName = (typeof activeRpChar !== "undefined" && activeRpChar?.name) ? activeRpChar.name : "";
+                        box.innerHTML = `<img class="kv-cico" data-cico="typing" src="https://i.postimg.cc/wTr4p0bG/IMG-5681.jpg" alt="" style="width:20px;height:20px;vertical-align:-4px;margin-right:5px;">Đang tải bảng tin mới${charName ? ` của <b>${escapeHtml(charName)}</b>` : ""}...`;
+                    }
+                });
+
+                const walker = document.createTreeWalker(feedList, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (node.nodeValue && node.nodeValue.includes("⏳")) {
+                        node.nodeValue = node.nodeValue.replace(/⏳\s*/g, "");
+                    }
+                }
+            }
+        } finally {
+            busy = false;
+        }
+    }
+
+    const obs = new MutationObserver(() => { if (!busy) cleanSocialLoadingUI(); });
+    ["socGenNewBtn", "socFeedList"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled"] });
+    });
+
+    cleanSocialLoadingUI();
+})();
+</script>
 </body>                   
 </html>
