@@ -5702,17 +5702,15 @@ pullGardenFromCloud(true);
 </script>
 
 <script>
-/* === CHECK PHONE PASTEL HỒNG + VIỀN ẢNH CUTE + MXH THEO PROMPT + CLOUD SYNC === */
-(function initCheckPhoneCuteFrame() {
+/* === CHECK PHONE PASTEL HỒNG + KHUNG MÈO 3-SLICE TỰ ÔM VIỀN (PC & MOBILE) + CLOUD SYNC === */
+(function initCatFrameCheckPhone() {
     let PHONE_ICON_URL = "https://i.postimg.cc/SN6Xd8rh/tai-xuong-(10).png";
-    let PHONE_FRAME_URL = "https://i.postimg.cc/05w1J1G5/tai-xuong-(12).png";
+    const CAT_FRAME_URL = "https://i.postimg.cc/05w1J1G5/tai-xuong-(12).png";
 
-    document.getElementById("rpPhoneBtn")?.remove();
-    document.getElementById("menuPhoneTile")?.remove();
-    document.getElementById("rpPhoneModal")?.remove();
-    document.getElementById("rpGiftPhoneModal")?.remove();
-    document.getElementById("syncHistoryCloudBtn")?.remove();
-    document.getElementById("historyViewerModal")?.remove();
+    // Dọn sạch các bản cũ (kể cả nút Căn viền nếu còn sót)
+    ["rpPhoneBtn", "menuPhoneTile", "rpPhoneModal", "rpGiftPhoneModal", "syncHistoryCloudBtn", "historyViewerModal", "catFrameAlignModal"].forEach(id => {
+        document.getElementById(id)?.remove();
+    });
 
     /* =========================================================================
        PHẦN A: NÂNG CẤP GOOGLE AI FALLBACK (TỰ ĐỔI MODEL KHI GẶP 503 HIGH DEMAND)
@@ -5784,7 +5782,7 @@ pullGardenFromCloud(true);
     };
 
     /* =========================================================================
-       PHẦN B: CSS PASTEL HỒNG CUTE + KHUNG VIỀN ẢNH NGOÀI (PC & MOBILE)
+       PHẦN B: CSS KHUNG MÈO 3-SLICE TỰ ÔM KHÍT + PASTEL HỒNG CUTE
        ========================================================================= */
     const css = document.createElement("style");
     css.textContent = `
@@ -5818,36 +5816,54 @@ pullGardenFromCloud(true);
         .hv-scroll::-webkit-scrollbar { width: 5px; }
         .hv-scroll::-webkit-scrollbar-thumb { background: rgba(243,154,203,0.45); border-radius: 999px; }
 
-        /* KHUNG ĐIỆN THOẠI DÙNG VIỀN ẢNH CUTE CỦA BẠN */
+        /* KHUNG NGOÀI CHỨA MÈO 3-SLICE */
+        #rpPhoneModal { padding: 8px; }
         #rpPhoneModal .modal-card {
-            width: min(430px, 96vw); max-height: 95dvh;
-            padding: clamp(6px, 1.5vw, 10px);
-            background: transparent; border: none; box-shadow: none; overflow: visible;
-            display: flex; flex-direction: column; align-items: center;
+            width: min(460px, 97vw); max-height: 96dvh;
+            padding: 4px; background: transparent; border: none; box-shadow: none;
+            overflow: visible; display: flex; flex-direction: column; align-items: center;
         }
-        .phone-frame-wrap {
-            position: relative; width: 100%; flex: 1; min-height: 0;
+        .cat-phone-stage {
+            width: 100%; display: flex; flex-direction: column; align-items: stretch;
+            position: relative; min-height: 0;
+        }
+        .cat-slice-top {
+            width: 100%; height: auto; display: none; pointer-events: none;
+            position: relative; z-index: 6; margin-bottom: -14px;
+            filter: drop-shadow(0 4px 10px rgba(155,65,115,0.25));
+        }
+        .cat-slice-mid {
+            width: 100%; flex: 1; min-height: 0; position: relative; z-index: 2;
             display: flex; flex-direction: column;
-            padding: var(--ph-pad-top, 28px) var(--ph-pad-x, 22px) var(--ph-pad-bot, 22px);
-            filter: drop-shadow(0 18px 36px rgba(80,20,58,0.42));
+            background-repeat: repeat-y; background-size: 100% 24px;
         }
-        .phone-frame-overlay {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            object-fit: fill; pointer-events: none; z-index: 12;
+        .cat-slice-bot {
+            width: 100%; height: auto; display: none; pointer-events: none;
+            position: relative; z-index: 6; margin-top: -10px;
+            filter: drop-shadow(0 6px 12px rgba(155,65,115,0.28));
         }
-        .phone-frame-wrap.frame-behind .phone-frame-overlay { z-index: 1; }
+        .cat-phone-stage.has-cat-frame .cat-slice-top,
+        .cat-phone-stage.has-cat-frame .cat-slice-bot { display: block; }
 
+        /* MÀN HÌNH ĐIỆN THOẠI NẰM GỌN BÊN TRONG BỤNG KHUNG MÈO */
         .phone-screen {
-            position: relative; z-index: 4;
-            width: 100%; flex: 1; min-height: 0;
-            border-radius: var(--ph-rad, 28px); overflow: hidden;
+            position: relative; z-index: 3;
+            border-radius: 26px; overflow: hidden;
+            margin-left: var(--cat-ml, 12px);
+            margin-right: var(--cat-mr, 12px);
+            border: 2px solid #f7a6ce;
             background:
-                radial-gradient(circle at 15% 15%, rgba(255,210,234,0.58) 0%, transparent 45%),
-                radial-gradient(circle at 85% 75%, rgba(235,212,255,0.52) 0%, transparent 48%),
-                linear-gradient(180deg, #fff6fb 0%, #ffeef7 52%, #fce6f5 100%);
+                radial-gradient(circle at 15% 15%, rgba(255,210,234,0.55) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(235,212,255,0.5) 0%, transparent 48%),
+                linear-gradient(180deg, #fff7fb 0%, #ffeef7 52%, #fce6f5 100%);
             color: #702c52;
-            border: 1.5px solid rgba(255,195,226,0.75);
             display: flex; flex-direction: column;
+            box-shadow: 0 12px 30px rgba(95,25,65,0.32);
+        }
+        .cat-phone-stage.has-cat-frame .phone-screen {
+            border-radius: 18px;
+            border: none;
+            box-shadow: none;
         }
         body:not(.hub-light) .phone-screen {
             background:
@@ -5855,85 +5871,70 @@ pullGardenFromCloud(true);
                 radial-gradient(circle at 85% 80%, rgba(165,105,220,0.22) 0%, transparent 48%),
                 linear-gradient(180deg, #321b42 0%, #271537 100%);
             color: #ffe9f6;
-            border-color: rgba(255,180,225,0.42);
         }
 
-        /* Bảng căn chỉnh viền nhỏ gọn */
-        .ph-tuner-box {
-            display: none; width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 16px;
-            background: rgba(38,24,62,0.94); border: 1.5px solid rgba(255,195,230,0.5);
-            color: #ffeef8; font-size: 11.5px;
-        }
-        .ph-tuner-box.open { display: block; }
-        .ph-tuner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-bottom: 8px; }
-        .ph-tuner-row { display: flex; flex-direction: column; gap: 2px; }
-        .ph-tuner-row input { width: 100%; accent-color: #f39acb; }
-
-        /* Status bar + Tai thỏ nâu hồng cute */
         .phone-topbar {
             display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-            padding: 8px 14px 5px; font-size: 11px; font-weight: 700; flex-shrink: 0;
+            padding: 8px 12px 5px; font-size: 10.5px; font-weight: 700; flex-shrink: 0;
         }
         .phone-island {
-            width: 78px; height: 18px; border-radius: 999px;
-            background: linear-gradient(135deg, #6e3a56, #4d253c); margin: 0 auto;
-            display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
+            width: 68px; height: 16px; border-radius: 999px;
+            background: linear-gradient(135deg, #7e4362, #572b44); margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 7px;
             box-shadow: inset 0 0 0 1px rgba(255,220,240,0.35);
         }
-        .phone-island::before { content: "✦"; font-size: 8px; color: #ffbede; }
-        .phone-island::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2c1524; box-shadow: inset 0 0 0 1.5px #a86c8e; }
-        .phone-top-right { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+        .phone-island::before { content: "✦"; font-size: 7.5px; color: #ffbede; }
+        .phone-island::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2c1524; box-shadow: inset 0 0 0 1px #b87b9d; }
+        .phone-top-right { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 
         .phone-scroll {
             flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-            padding: 5px 12px 10px; max-height: clamp(250px, 53dvh, 490px);
-            display: flex; flex-direction: column; gap: 9px;
+            padding: 5px 10px 10px;
+            max-height: clamp(220px, 44dvh, 420px);
+            display: flex; flex-direction: column; gap: 8px;
             scrollbar-width: thin; scrollbar-color: rgba(242,132,188,0.5) transparent;
         }
         .phone-scroll::-webkit-scrollbar { width: 4px; }
         .phone-scroll::-webkit-scrollbar-thumb { background: rgba(242,132,188,0.5); border-radius: 999px; }
 
-        /* Widget Thời tiết & Tâm trạng Hồng Sakura + Viền ren đứt */
         .ph-weather-widget {
-            padding: 12px 14px; border-radius: 22px;
+            padding: 10px 12px; border-radius: 18px;
             background: linear-gradient(135deg, #ffd2e6 0%, #ffb7d8 58%, #f8bee8 100%);
             color: #6b2147;
-            outline: 1.5px dashed rgba(255,255,255,0.82); outline-offset: -5px;
-            box-shadow: 0 7px 18px rgba(240,130,185,0.24);
+            outline: 1.5px dashed rgba(255,255,255,0.85); outline-offset: -4px;
+            box-shadow: 0 6px 16px rgba(240,130,185,0.24);
         }
         body:not(.hub-light) .ph-weather-widget {
             background: linear-gradient(135deg, rgba(235,115,175,0.55), rgba(168,96,198,0.52));
             color: #fff0f8; outline-color: rgba(255,215,240,0.45);
         }
-        .ph-w-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 700; flex-wrap: wrap; }
+        .ph-w-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 10.5px; font-weight: 700; flex-wrap: wrap; }
         .ph-w-loc {
-            padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
-            background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.95);
+            padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+            background: rgba(255,255,255,0.78); border: 1px solid #fff;
             color: #7d2552; max-width: 56%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         body:not(.hub-light) .ph-w-loc { background: rgba(255,255,255,0.22); border-color: rgba(255,215,240,0.45); color: #fff; }
-        .ph-w-temp { font-size: 22px; font-weight: 700; margin: 4px 0 3px; display: flex; align-items: center; gap: 7px; }
-        .ph-w-mood { font-size: 11.6px; line-height: 1.45; font-weight: 700; opacity: 0.95; }
+        .ph-w-temp { font-size: 20px; font-weight: 700; margin: 4px 0 3px; display: flex; align-items: center; gap: 6px; }
+        .ph-w-mood { font-size: 11px; line-height: 1.4; font-weight: 700; opacity: 0.95; }
 
-        /* Widget Nhạc Sữa Dâu */
         .ph-music-widget {
-            display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-radius: 19px;
-            background: rgba(255,255,255,0.9); box-shadow: 0 5px 15px rgba(225,130,175,0.16);
+            display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 16px;
+            background: rgba(255,255,255,0.92); box-shadow: 0 4px 12px rgba(225,130,175,0.15);
             border: 1.5px solid #ffd2e6;
         }
         body:not(.hub-light) .ph-music-widget {
             background: rgba(255,220,242,0.12); border-color: rgba(255,190,228,0.3); box-shadow: none;
         }
         .ph-music-ico {
-            width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+            width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
             background: linear-gradient(135deg, #ff99c8, #ee5b9d); color: #fff;
             border: 1.5px solid rgba(255,255,255,0.9);
-            display: flex; align-items: center; justify-content: center; font-size: 16px;
-            box-shadow: 0 4px 10px rgba(238,91,157,0.28);
+            display: flex; align-items: center; justify-content: center; font-size: 15px;
         }
         .ph-music-info { flex: 1; min-width: 0; text-align: left; }
-        .ph-music-title { font-size: 12.2px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ph-music-sub { font-size: 10.3px; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ph-music-title { font-size: 11.8px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ph-music-sub { font-size: 10px; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ph-music-ctrl {
             width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ffd0e5; background: #fff0f7;
             color: #df4d8f; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
@@ -5941,20 +5942,19 @@ pullGardenFromCloud(true);
         }
         body:not(.hub-light) .ph-music-ctrl { background: rgba(255,180,220,0.2); border-color: rgba(255,190,228,0.4); color: #ffd4eb; }
 
-        /* Lưới 8 App Kẹo Ngọt Pastel */
         .ph-app-grid {
             display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 11px 6px; padding: 4px 2px;
+            gap: 10px 4px; padding: 4px 0 2px;
         }
         .ph-app-btn {
             position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
             background: none; border: none; padding: 0; cursor: pointer; color: inherit; font-family: inherit;
         }
         .ph-app-ico {
-            position: relative; width: 49px; height: 49px; border-radius: 16px;
-            display: flex; align-items: center; justify-content: center; font-size: 22px;
+            position: relative; width: clamp(40px, 11vw, 50px); height: clamp(40px, 11vw, 50px); border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; font-size: clamp(19px, 5vw, 23px);
             border: 1.5px solid rgba(255,255,255,0.92);
-            box-shadow: 0 6px 14px rgba(225,115,170,0.22), inset 0 2px 4px rgba(255,255,255,0.75);
+            box-shadow: 0 5px 12px rgba(225,115,170,0.22), inset 0 2px 3px rgba(255,255,255,0.75);
             transition: transform 0.16s ease;
         }
         .ph-app-btn:hover .ph-app-ico { transform: translateY(-2px) scale(1.06); }
@@ -5967,63 +5967,55 @@ pullGardenFromCloud(true);
         .ph-app-ico.bg-mint   { background: linear-gradient(135deg, #d2f6e6, #90dec0); color: #fff; }
         .ph-app-ico.bg-slate  { background: linear-gradient(135deg, #f8e8f8, #e6cde9); color: #7a4276; }
         .ph-app-badge {
-            position: absolute; top: -5px; right: -5px; padding: 1px 6px; border-radius: 999px;
+            position: absolute; top: -4px; right: -4px; padding: 1px 5px; border-radius: 999px;
             font-size: 9px; font-weight: 700; color: #fff; border: 1px solid #fff;
             background: linear-gradient(135deg, #ff709d, #e94178);
-            box-shadow: 0 2px 6px rgba(220,60,115,0.3);
         }
         .ph-app-badge.vip { background: linear-gradient(135deg, #f27ab8, #b86ef0); }
         .ph-app-badge.hot { background: linear-gradient(135deg, #ff7597, #ff5177); }
         .ph-app-label {
-            font-size: 10.4px; font-weight: 700; text-align: center; line-height: 1.2;
+            font-size: 9.8px; font-weight: 700; text-align: center; line-height: 1.15;
             max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
 
-        /* Thanh Dock Hồng Sữa Dưới Cùng */
-        .ph-dock-wrap { padding: 4px 10px 9px; flex-shrink: 0; }
+        .ph-dock-wrap { padding: 3px 8px 8px; flex-shrink: 0; }
         .ph-dock {
             display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center;
-            padding: 5px 8px; border-radius: 24px;
-            background: rgba(255,248,252,0.92);
-            box-shadow: 0 6px 18px rgba(220,120,170,0.2);
+            padding: 5px 6px; border-radius: 20px;
+            background: rgba(255,248,252,0.94);
+            box-shadow: 0 5px 14px rgba(220,120,170,0.18);
             border: 1.5px solid #ffcce3;
         }
         body:not(.hub-light) .ph-dock {
             background: rgba(255,210,238,0.14); border-color: rgba(255,185,225,0.34); box-shadow: none;
         }
         .ph-dock-btn {
-            width: 38px; height: 36px; border-radius: 13px; border: 2px solid transparent;
-            background: transparent; font-size: 18px; cursor: pointer;
+            width: 34px; height: 32px; border-radius: 11px; border: 2px solid transparent;
+            background: transparent; font-size: 16px; cursor: pointer;
             display: flex; align-items: center; justify-content: center; transition: 0.15s;
         }
-        .ph-dock-btn.active {
-            border-color: #f06aa8; background: #ffe4f1;
-            box-shadow: 0 3px 8px rgba(240,106,168,0.25);
-        }
-        body:not(.hub-light) .ph-dock-btn.active {
-            border-color: #ff9fd4; background: rgba(243,154,203,0.28);
-        }
+        .ph-dock-btn.active { border-color: #f06aa8; background: #ffe4f1; }
+        body:not(.hub-light) .ph-dock-btn.active { border-color: #ff9fd4; background: rgba(243,154,203,0.28); }
 
         .ph-sub-header {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            padding: 5px 4px 8px; border-bottom: 1.5px dotted rgba(235,140,190,0.45);
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            padding: 5px 4px 7px; border-bottom: 1.5px dotted rgba(235,140,190,0.45);
             position: sticky; top: 0; z-index: 3;
-            background: rgba(255,244,250,0.94); border-radius: 14px 14px 0 0;
+            background: rgba(255,244,250,0.95); border-radius: 12px 12px 0 0;
         }
-        body:not(.hub-light) .ph-sub-header { background: rgba(45,25,62,0.94); }
+        body:not(.hub-light) .ph-sub-header { background: rgba(45,25,62,0.95); }
         .ph-back-pill {
-            padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+            padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; cursor: pointer;
             border: 1.5px solid #f7b6d6; background: #fff0f8; color: #8c2e5e; font-family: inherit;
         }
         body:not(.hub-light) .ph-back-pill { background: rgba(255,190,228,0.18); color: #ffeaf7; border-color: rgba(255,190,228,0.45); }
 
         .phone-card-item {
-            padding: 10px 12px; border-radius: 18px; text-align: left;
+            padding: 9px 10px; border-radius: 16px; text-align: left;
             background: rgba(255,255,255,0.92); border: 1.5px solid #ffd5e8;
-            box-shadow: 0 4px 12px rgba(225,130,175,0.1);
         }
         body:not(.hub-light) .phone-card-item {
-            background: rgba(255,215,240,0.1); border-color: rgba(255,190,228,0.26); box-shadow: none;
+            background: rgba(255,215,240,0.1); border-color: rgba(255,190,228,0.26);
         }
         .phone-card-item.is-user-thread {
             border-color: #f080b8; background: linear-gradient(135deg, #fff0f8, #ffe5f3); cursor: pointer;
@@ -6034,34 +6026,33 @@ pullGardenFromCloud(true);
         }
         .phone-card-top {
             display: flex; align-items: center; justify-content: space-between; gap: 6px;
-            font-size: 12.4px; font-weight: 700; margin-bottom: 4px; flex-wrap: wrap;
+            font-size: 11.8px; font-weight: 700; margin-bottom: 3px; flex-wrap: wrap;
         }
         .phone-unread-dot {
-            display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10px;
-            background: linear-gradient(135deg, #ff709d, #e94883); color: #fff; margin-left: 5px;
+            display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 9.5px;
+            background: linear-gradient(135deg, #ff709d, #e94883); color: #fff; margin-left: 4px;
         }
         .phone-reinc-badge {
-            display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px;
+            display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 9.5px;
             background: #ffeaf4; color: #9c3468; border: 1px solid #f7b2d5;
         }
         body:not(.hub-light) .phone-reinc-badge {
             background: rgba(255,190,228,0.2); border-color: rgba(255,190,228,0.55); color: #ffd9ef;
         }
-        .phone-card-text { font-size: 12.4px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-        .phone-card-sub { font-size: 11px; opacity: 0.76; margin-top: 3px; }
-        .phone-ask-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+        .phone-card-text { font-size: 12px; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+        .phone-card-sub { font-size: 10.5px; opacity: 0.76; margin-top: 3px; }
+        .phone-ask-row { display: flex; justify-content: flex-end; margin-top: 5px; }
         .phone-ask-btn {
-            padding: 3px 10px; border-radius: 999px; border: 1px solid #f6b8d7;
+            padding: 3px 9px; border-radius: 999px; border: 1px solid #f6b8d7;
             background: #fff0f7; color: #8b3362; font-family: inherit;
-            font-size: 10.6px; font-weight: 700; cursor: pointer;
+            font-size: 10.2px; font-weight: 700; cursor: pointer;
         }
-        .phone-ask-btn:hover { background: #ffe0f0; }
         body:not(.hub-light) .phone-ask-btn {
             background: rgba(255,255,255,0.12); color: #ffd9ef; border-color: rgba(255,210,238,0.4);
         }
 
         .ph-social-profile {
-            padding: 11px 13px; border-radius: 18px; text-align: left;
+            padding: 10px 11px; border-radius: 16px; text-align: left;
             background: linear-gradient(135deg, #ffe2f0, #f5e2ff); border: 1.5px solid #ffc6e2;
         }
         body:not(.hub-light) .ph-social-profile {
@@ -6069,28 +6060,28 @@ pullGardenFromCloud(true);
             border-color: rgba(255,190,228,0.45);
         }
         .ph-social-imgbox {
-            margin: 6px 0; padding: 8px 10px; border-radius: 12px; font-size: 11.5px; font-style: italic;
+            margin: 5px 0; padding: 7px 9px; border-radius: 10px; font-size: 11px; font-style: italic;
             background: #fff4fa; border: 1px dashed #f2a9ce;
         }
         body:not(.hub-light) .ph-social-imgbox { background: rgba(255,255,255,0.08); border-color: rgba(255,210,238,0.35); }
         .ph-social-comments {
-            margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(235,150,195,0.55);
-            font-size: 11.5px; display: flex; flex-direction: column; gap: 3px;
+            margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(235,150,195,0.55);
+            font-size: 11px; display: flex; flex-direction: column; gap: 3px;
         }
 
         .phone-wallet-box {
-            padding: 12px 14px; border-radius: 18px; text-align: center;
+            padding: 10px 12px; border-radius: 16px; text-align: center;
             background: linear-gradient(135deg, #ffe5f1, #ffd2e6); border: 1.5px solid #f7a6ce; color: #7a234f;
         }
         body:not(.hub-light) .phone-wallet-box {
             background: linear-gradient(135deg, rgba(243,154,203,0.28), rgba(205,120,210,0.22));
             border-color: rgba(255,185,228,0.5); color: #ffe6f4;
         }
-        .phone-wallet-amt { font-size: 19px; font-weight: 700; margin: 3px 0; }
-        .phone-thread-list { display: flex; flex-direction: column; gap: 7px; }
+        .phone-wallet-amt { font-size: 17px; font-weight: 700; margin: 2px 0; }
+        .phone-thread-list { display: flex; flex-direction: column; gap: 6px; }
         .phone-msg-bubble {
-            max-width: 86%; padding: 8px 11px; border-radius: 16px;
-            font-size: 12.4px; line-height: 1.48; white-space: pre-wrap; word-break: break-word; text-align: left;
+            max-width: 88%; padding: 7px 10px; border-radius: 14px;
+            font-size: 11.8px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; text-align: left;
         }
         .phone-msg-bubble.from-user {
             align-self: flex-end; border-bottom-right-radius: 4px;
@@ -6103,16 +6094,11 @@ pullGardenFromCloud(true);
         body:not(.hub-light) .phone-msg-bubble.from-char {
             background: rgba(255,215,240,0.14); border-color: rgba(255,190,228,0.3); color: #fff;
         }
-        .phone-msg-sender { font-size: 10.2px; font-weight: 700; opacity: 0.78; margin-bottom: 2px; }
-        .phone-loading { text-align: center; padding: 34px 14px; font-size: 13px; line-height: 1.6; opacity: 0.9; }
+        .phone-msg-sender { font-size: 9.8px; font-weight: 700; opacity: 0.78; margin-bottom: 2px; }
+        .phone-loading { text-align: center; padding: 26px 10px; font-size: 12.5px; line-height: 1.55; opacity: 0.9; }
 
-        @media (max-width: 380px) {
-            .ph-app-ico { width: 44px; height: 44px; font-size: 20px; border-radius: 14px; }
-            .ph-app-label { font-size: 9.8px; }
-            .ph-dock-btn { width: 34px; height: 32px; font-size: 16px; }
-        }
-        @media (max-height: 680px) {
-            .phone-scroll { max-height: 45dvh; }
+        @media (max-height: 700px) {
+            .phone-scroll { max-height: 36dvh; }
         }
     `;
     document.head.appendChild(css);
@@ -6123,52 +6109,149 @@ pullGardenFromCloud(true);
         });
     }
 
-    function cutoutWhitePng(url, onReady) {
+    (function cleanPhoneIconIfWhiteBg() {
+        function processImg(im) {
+            const W = im.width, H = im.height; if (!W || !H) return;
+            const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d"); ctx.drawImage(im, 0, 0);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            if (d[3] < 40) return;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isW = i => { const p = i * 4, r = d[p], g = d[p+1], b = d[p+2]; return d[p+3] < 20 || (Math.min(r,g,b) > 222 && (Math.max(r,g,b) - Math.min(r,g,b)) < 28); };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return; const idx = y * W + x; if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; } };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            while (hd < tl) { const c = q[hd++]; d[c*4+3] = 0; const x = c % W, y = (c - x) / W; if (x > 0) ps(x-1,y); if (x+1 < W) ps(x+1,y); if (y > 0) ps(x,y-1); if (y+1 < H) ps(x,y+1); }
+            ctx.putImageData(id, 0, 0);
+            PHONE_ICON_URL = cv.toDataURL("image/png"); syncAllPhoneIcons();
+        }
+        let triedProxy = false; const im = new Image(); im.crossOrigin = "anonymous";
+        im.onload = () => { try { processImg(im); } catch {} };
+        im.onerror = () => { if (triedProxy) return; triedProxy = true; im.src = `https://wsrv.nl/?url=${encodeURIComponent(PHONE_ICON_URL)}&w=256&output=png`; };
+        im.src = PHONE_ICON_URL;
+    })();
+
+    /* === TỰ ĐỘNG TÁCH NỀN + CẮT KHUNG MÈO THÀNH 3 PHẦN (ĐẦU / VIỀN GIỮA / ĐUÔI) === */
+    function build3SliceCatFrame(onReady) {
+        function processCatImg(im) {
+            const rawW = im.width, rawH = im.height;
+            if (!rawW || !rawH) return;
+            const scale = Math.min(1, 700 / Math.max(rawW, rawH));
+            const W = Math.round(rawW * scale), H = Math.round(rawH * scale);
+            const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d"); ctx.drawImage(im, 0, 0, rawW, rawH, 0, 0, W, H);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+
+            // 1. Lọc bỏ nền trắng / xám nhạt ở viền ngoài & lỗ giữa (không đụng phần mèo hồng)
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isBg = i => {
+                const p = i * 4, r = d[p], g = d[p+1], b = d[p+2], a = d[p+3];
+                if (a < 25) return true;
+                const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
+                return df < 22 && mn > 125; // trắng hoặc xám trung tính không có sắc hồng
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            const cx = Math.floor(W / 2), cy = Math.floor(H * 0.52);
+            for (let dy = -12; dy <= 12; dy += 4) for (let dx = -12; dx <= 12; dx += 4) ps(cx + dx, cy + dy);
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
+                if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
+            }
+            ctx.putImageData(id, 0, 0);
+
+            // 2. Cắt sát phần khung (bỏ khoảng trống thừa xung quanh)
+            let minX = W, maxX = 0, minY = H, maxY = 0;
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                if (d[(y * W + x) * 4 + 3] > 28) {
+                    if (x < minX) minX = x; if (x > maxX) maxX = x;
+                    if (y < minY) minY = y; if (y > maxY) maxY = y;
+                }
+            }
+            if (maxX <= minX + 40 || maxY <= minY + 40) return;
+
+            const cW = maxX - minX + 1, cH = maxY - minY + 1;
+            const cropCv = document.createElement("canvas"); cropCv.width = cW; cropCv.height = cH;
+            const cCtx = cropCv.getContext("2d");
+            cCtx.drawImage(cv, minX, minY, cW, cH, 0, 0, cW, cH);
+            const cd = cCtx.getImageData(0, 0, cW, cH).data;
+            const alphaAt = (x, y) => cd[(y * cW + x) * 4 + 3];
+
+            // 3. Tự dò mép dưới 2 tay mèo (pawsBottom) & mép trên đuôi mèo (tailTop)
+            const midY = Math.floor(cH * 0.56);
+            let pawsBottom = Math.floor(cH * 0.36);
+            for (let y = midY; y >= Math.floor(cH * 0.12); y--) {
+                let hit = false;
+                for (let x = Math.floor(cW * 0.28); x <= Math.floor(cW * 0.72); x++) {
+                    if (alphaAt(x, y) > 35) { hit = true; break; }
+                }
+                if (hit) { pawsBottom = y; break; }
+            }
+
+            let tailTop = Math.floor(cH * 0.82);
+            for (let y = midY; y < cH - 4; y++) {
+                let hit = false;
+                for (let x = Math.floor(cW * 0.28); x <= Math.floor(cW * 0.72); x++) {
+                    if (alphaAt(x, y) > 35) { hit = true; break; }
+                }
+                if (hit) { tailTop = y; break; }
+            }
+
+            // 4. Tự dò viền trái/phải của khoảng trống giữa bụng mèo
+            const scanY = Math.floor((pawsBottom + tailTop) / 2);
+            let innerLeft = Math.floor(cW * 0.14), innerRight = Math.floor(cW * 0.86);
+            for (let x = Math.floor(cW * 0.5); x >= 0; x--) {
+                if (alphaAt(x, scanY) > 40) { innerLeft = x; break; }
+            }
+            for (let x = Math.floor(cW * 0.5); x < cW; x++) {
+                if (alphaAt(x, scanY) > 40) { innerRight = x; break; }
+            }
+            if (pawsBottom >= tailTop - 25 || innerRight - innerLeft < cW * 0.35) {
+                pawsBottom = Math.floor(cH * 0.36);
+                tailTop = Math.floor(cH * 0.82);
+                innerLeft = Math.floor(cW * 0.14);
+                innerRight = Math.floor(cW * 0.86);
+            }
+
+            // 5. Xuất 3 mảnh ảnh PNG trong suốt
+            function slicePng(sy, sh) {
+                const sc = document.createElement("canvas"); sc.width = cW; sc.height = Math.max(2, sh);
+                sc.getContext("2d").drawImage(cropCv, 0, sy, cW, Math.max(2, sh), 0, 0, cW, Math.max(2, sh));
+                return sc.toDataURL("image/png");
+            }
+            const topH = Math.min(cH, pawsBottom + 3);
+            const midSliceY = Math.max(topH, Math.min(tailTop - 22, scanY - 10));
+            const botY = Math.max(midSliceY + 10, tailTop - 3);
+
+            onReady({
+                topUrl: slicePng(0, topH),
+                midUrl: slicePng(midSliceY, 20),
+                botUrl: slicePng(botY, cH - botY),
+                leftPct: (innerLeft / cW) * 100,
+                rightPct: ((cW - innerRight) / cW) * 100
+            });
+        }
+
         let triedProxy = false;
         const im = new Image();
         im.crossOrigin = "anonymous";
-        im.onload = () => {
-            try {
-                const W = im.width, H = im.height;
-                if (!W || !H) return;
-                const cv = document.createElement("canvas");
-                cv.width = W; cv.height = H;
-                const ctx = cv.getContext("2d");
-                ctx.drawImage(im, 0, 0);
-                const id = ctx.getImageData(0, 0, W, H), d = id.data;
-                if (d[3] < 40) return onReady(url, cv, id, W, H);
-                const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
-                const isW = i => {
-                    const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
-                    return d[p + 3] < 20 || (Math.min(r, g, b) > 222 && (Math.max(r, g, b) - Math.min(r, g, b)) < 28);
-                };
-                let hd = 0, tl = 0;
-                const ps = (x, y) => {
-                    if (x < 0 || x >= W || y < 0 || y >= H) return;
-                    const idx = y * W + x;
-                    if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
-                };
-                for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
-                for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
-                while (hd < tl) {
-                    const c = q[hd++]; d[c * 4 + 3] = 0;
-                    const x = c % W, y = (c - x) / W;
-                    if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
-                    if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
-                }
-                ctx.putImageData(id, 0, 0);
-                onReady(cv.toDataURL("image/png"), cv, id, W, H);
-            } catch {}
-        };
+        im.onload = () => { try { processCatImg(im); } catch {} };
         im.onerror = () => {
             if (triedProxy) return;
             triedProxy = true;
-            im.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=640&output=png`;
+            im.src = `https://wsrv.nl/?url=${encodeURIComponent(CAT_FRAME_URL)}&w=700&output=png`;
         };
-        im.src = url;
+        im.src = CAT_FRAME_URL + (CAT_FRAME_URL.includes("?") ? "&" : "?") + "v=cat3";
     }
-
-    cutoutWhitePng(PHONE_ICON_URL, png => { PHONE_ICON_URL = png; syncAllPhoneIcons(); });
 
     /* =========================================================================
        PHẦN C: ĐỒNG BỘ LỊCH SỬ CHAT + MODAL XEM LỊCH SỬ TRÊN #historyScreen
@@ -6331,7 +6414,7 @@ pullGardenFromCloud(true);
     const _origRenderHist = renderHistoryScreen; renderHistoryScreen = function() { _origRenderHist(); enhanceHistoryCardsClickable(); if (Date.now() - _lastUserPullTs > 5000) pullUserSyncFromCloud(true); };
 
     /* =========================================================================
-       PHẦN D: GỘP NÚT HỘP QUÀ + CHECK PHONE & VIỀN ẢNH CUTE
+       PHẦN D: GỘP NÚT HỘP QUÀ + CHECK PHONE & KHUNG MÈO ÔM VIỀN
        ========================================================================= */
     const giftBtn = document.getElementById("rpGiftBtn");
     let bypassToGiftBag = false;
@@ -6376,7 +6459,7 @@ pullGardenFromCloud(true);
     const menuGrid = document.querySelector("#rpControlModal .rp-menu-grid");
     if (menuGrid) {
         const tile = document.createElement("button"); tile.type = "button"; tile.className = "rp-menu-tile"; tile.id = "menuPhoneTile";
-        tile.innerHTML = `<span class="rp-menu-ico"><img class="js-phone-custom-ico" src="${PHONE_ICON_URL}" style="width:22px;height:22px;" alt=""></span><span><b>Check Phone Pastel</b><small class="rp-menu-sub">Widget, MXH & App theo prompt</small></span>`;
+        tile.innerHTML = `<span class="rp-menu-ico"><img class="js-phone-custom-ico" src="${PHONE_ICON_URL}" style="width:22px;height:22px;" alt=""></span><span><b>Check Phone Mèo</b><small class="rp-menu-sub">Widget, MXH & App theo prompt</small></span>`;
         menuGrid.insertBefore(tile, menuGrid.firstChild);
         tile.addEventListener("click", () => { document.getElementById("rpControlModal")?.classList.remove("open"); openPhoneModal(false); });
     }
@@ -6385,43 +6468,31 @@ pullGardenFromCloud(true);
     phoneModal.className = "modal-backdrop"; phoneModal.id = "rpPhoneModal"; phoneModal.style.zIndex = "65";
     phoneModal.innerHTML = `
         <div class="modal-card">
-            <div class="phone-frame-wrap" id="phFrameWrap">
-                <div class="phone-screen">
-                    <div class="phone-topbar">
-                        <span id="phTopTime">10:48</span>
-                        <div class="phone-island"></div>
-                        <div class="phone-top-right"><span id="phTopSignal">5G 📶</span><span id="phTopBat">🔋 80%</span></div>
-                    </div>
-                    <div class="phone-scroll" id="phScrollArea"></div>
-                    <div class="ph-dock-wrap">
-                        <div class="ph-dock" id="phDockBar">
-                            <button type="button" class="ph-dock-btn active" data-app="home" title="Màn hình chính">🏠</button>
-                            <button type="button" class="ph-dock-btn" data-app="chats" title="Tin nhắn">💬</button>
-                            <button type="button" class="ph-dock-btn" data-app="book" title="Nhật ký / Mộng Thư">📖</button>
-                            <button type="button" class="ph-dock-btn" data-app="social1" id="phDockSoc1" title="Mạng xã hội 1">🌐</button>
-                            <button type="button" class="ph-dock-btn" data-app="social2" id="phDockSoc2" title="Mạng xã hội 2">🌸</button>
+            <div class="cat-phone-stage" id="catPhoneStage">
+                <img class="cat-slice-top" id="catSliceTop" alt="">
+                <div class="cat-slice-mid" id="catSliceMid">
+                    <div class="phone-screen">
+                        <div class="phone-topbar">
+                            <span id="phTopTime">10:48</span>
+                            <div class="phone-island"></div>
+                            <div class="phone-top-right"><span id="phTopSignal">5G</span><span id="phTopBat">🔋 80%</span></div>
+                        </div>
+                        <div class="phone-scroll" id="phScrollArea"></div>
+                        <div class="ph-dock-wrap">
+                            <div class="ph-dock" id="phDockBar">
+                                <button type="button" class="ph-dock-btn active" data-app="home" title="Màn hình chính">🏠</button>
+                                <button type="button" class="ph-dock-btn" data-app="chats" title="Tin nhắn">💬</button>
+                                <button type="button" class="ph-dock-btn" data-app="book" title="Nhật ký / Mộng Thư">📖</button>
+                                <button type="button" class="ph-dock-btn" data-app="social1" id="phDockSoc1" title="Mạng xã hội 1">🌐</button>
+                                <button type="button" class="ph-dock-btn" data-app="social2" id="phDockSoc2" title="Mạng xã hội 2">🌸</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <img class="phone-frame-overlay" id="phFrameOverlayImg" src="${PHONE_FRAME_URL}" alt="">
+                <img class="cat-slice-bot" id="catSliceBot" alt="">
             </div>
-
-            <div class="ph-tuner-box" id="phTunerBox">
-                <div class="ph-tuner-grid">
-                    <label class="ph-tuner-row">Lề trên: <span id="ptValTop">28px</span><input type="range" id="ptRngTop" min="0" max="70" value="28"></label>
-                    <label class="ph-tuner-row">Lề dưới: <span id="ptValBot">22px</span><input type="range" id="ptRngBot" min="0" max="60" value="22"></label>
-                    <label class="ph-tuner-row">Lề 2 bên: <span id="ptValX">22px</span><input type="range" id="ptRngX" min="0" max="48" value="22"></label>
-                    <label class="ph-tuner-row">Bo góc: <span id="ptValRad">28px</span><input type="range" id="ptRngRad" min="8" max="40" value="28"></label>
-                </div>
-                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                    <button type="button" class="btn sm secondary" id="ptLayerToggleBtn">Lớp: Viền đè trên</button>
-                    <button type="button" class="btn sm secondary" id="ptResetBtn">Mặc định</button>
-                </div>
-            </div>
-
             <div class="actions" style="flex-shrink:0;margin-top:8px;">
                 <button type="button" class="btn sm" id="phRefreshBtn">🔄 Check mới nhất</button>
-                <button type="button" class="btn secondary sm" id="phTuneToggleBtn">🔧 Căn viền</button>
                 <button type="button" class="btn secondary sm" id="phCloseBtn">Đóng</button>
             </div>
         </div>
@@ -6433,107 +6504,17 @@ pullGardenFromCloud(true);
         if (e.key === "Escape") { phoneModal.classList.remove("open"); quickModal.classList.remove("open"); historyViewerModal.classList.remove("open"); }
     });
 
-    /* TỰ XỬ LÝ ẢNH VIỀN & BẢNG CĂN VIỀN */
-    const FRAME_TUNE_KEY = "khuVuon_phoneFrameTuning_v1";
-    const DEFAULT_TUNE = { top: 28, bot: 22, x: 22, rad: 28, behind: false, autoDone: false };
-    let frameTune = DEFAULT_TUNE;
-    try { const s = JSON.parse(localStorage.getItem(FRAME_TUNE_KEY) || "null"); if (s) frameTune = { ...DEFAULT_TUNE, ...s }; } catch {}
-
-    function applyFrameTuning(save = false) {
-        const wrap = document.getElementById("phFrameWrap"); if (!wrap) return;
-        wrap.style.setProperty("--ph-pad-top", frameTune.top + "px");
-        wrap.style.setProperty("--ph-pad-bot", frameTune.bot + "px");
-        wrap.style.setProperty("--ph-pad-x", frameTune.x + "px");
-        wrap.style.setProperty("--ph-rad", frameTune.rad + "px");
-        wrap.classList.toggle("frame-behind", Boolean(frameTune.behind));
-        document.getElementById("ptRngTop").value = frameTune.top; document.getElementById("ptValTop").textContent = frameTune.top + "px";
-        document.getElementById("ptRngBot").value = frameTune.bot; document.getElementById("ptValBot").textContent = frameTune.bot + "px";
-        document.getElementById("ptRngX").value = frameTune.x; document.getElementById("ptValX").textContent = frameTune.x + "px";
-        document.getElementById("ptRngRad").value = frameTune.rad; document.getElementById("ptValRad").textContent = frameTune.rad + "px";
-        document.getElementById("ptLayerToggleBtn").textContent = frameTune.behind ? "Lớp: Viền lót sau" : "Lớp: Viền đè trên";
-        if (save) { try { localStorage.setItem(FRAME_TUNE_KEY, JSON.stringify(frameTune)); } catch {} }
-    }
-    applyFrameTuning(false);
-
-    document.getElementById("phTuneToggleBtn").addEventListener("click", () => document.getElementById("phTunerBox").classList.toggle("open"));
-    document.getElementById("ptRngTop").addEventListener("input", e => { frameTune.top = Number(e.target.value); frameTune.autoDone = true; applyFrameTuning(true); });
-    document.getElementById("ptRngBot").addEventListener("input", e => { frameTune.bot = Number(e.target.value); frameTune.autoDone = true; applyFrameTuning(true); });
-    document.getElementById("ptRngX").addEventListener("input", e => { frameTune.x = Number(e.target.value); frameTune.autoDone = true; applyFrameTuning(true); });
-    document.getElementById("ptRngRad").addEventListener("input", e => { frameTune.rad = Number(e.target.value); frameTune.autoDone = true; applyFrameTuning(true); });
-    document.getElementById("ptLayerToggleBtn").addEventListener("click", () => { frameTune.behind = !frameTune.behind; frameTune.autoDone = true; applyFrameTuning(true); });
-    document.getElementById("ptResetBtn").addEventListener("click", () => { frameTune = { ...DEFAULT_TUNE, autoDone: true }; applyFrameTuning(true); });
-
-    (function prepareCuteFrameOverlay() {
-        let triedProxy = false;
-        const im = new Image();
-        im.crossOrigin = "anonymous";
-        im.onload = () => {
-            try {
-                const W = im.width, H = im.height; if (!W || !H) return;
-                const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-                const ctx = cv.getContext("2d"); ctx.drawImage(im, 0, 0);
-                const id = ctx.getImageData(0, 0, W, H), d = id.data;
-                const isWhite = i => { const p = i * 4; return Math.min(d[p], d[p+1], d[p+2]) > 224 && (Math.max(d[p], d[p+1], d[p+2]) - Math.min(d[p], d[p+1], d[p+2])) < 26; };
-                const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
-                let hd = 0, tl = 0;
-                const pushOuter = (x, y) => {
-                    if (x < 0 || x >= W || y < 0 || y >= H) return;
-                    const idx = y * W + x;
-                    if (!vis[idx] && (d[idx * 4 + 3] < 20 || isWhite(idx))) { vis[idx] = 1; q[tl++] = idx; }
-                };
-                for (let x = 0; x < W; x++) { pushOuter(x, 0); pushOuter(x, H - 1); }
-                for (let y = 0; y < H; y++) { pushOuter(0, y); pushOuter(W - 1, y); }
-                while (hd < tl) {
-                    const c = q[hd++]; d[c * 4 + 3] = 0;
-                    const x = c % W, y = (c - x) / W;
-                    if (x > 0) pushOuter(x - 1, y); if (x + 1 < W) pushOuter(x + 1, y);
-                    if (y > 0) pushOuter(x, y - 1); if (y + 1 < H) pushOuter(x, y + 1);
-                }
-
-                // Kiểm tra tâm ảnh: nếu tâm là nền trắng -> lọc rỗng luôn phần giữa
-                const cx = Math.floor(W / 2), cy = Math.floor(H / 2), cIdx = cy * W + cx;
-                if (d[cIdx * 4 + 3] >= 40 && isWhite(cIdx)) {
-                    hd = 0; tl = 0; vis[cIdx] = 1; q[tl++] = cIdx;
-                    while (hd < tl) {
-                        const c = q[hd++]; d[c * 4 + 3] = 0;
-                        const x = c % W, y = (c - x) / W;
-                        const pushIn = (nx, ny) => {
-                            if (nx < 0 || nx >= W || ny < 0 || ny >= H) return;
-                            const ni = ny * W + nx;
-                            if (!vis[ni] && d[ni * 4 + 3] >= 20 && isWhite(ni)) { vis[ni] = 1; q[tl++] = ni; }
-                        };
-                        pushIn(x - 1, y); pushIn(x + 1, y); pushIn(x, y - 1); pushIn(x, y + 1);
-                    }
-                }
-                ctx.putImageData(id, 0, 0);
-                const ov = document.getElementById("phFrameOverlayImg");
-                if (ov) ov.src = cv.toDataURL("image/png");
-
-                if (!frameTune.autoDone) {
-                    if (d[cIdx * 4 + 3] < 60) {
-                        let l = cx, r = cx, t = cy, b = cy;
-                        while (l > 0 && d[(cy * W + l - 1) * 4 + 3] < 80) l--;
-                        while (r < W - 1 && d[(cy * W + r + 1) * 4 + 3] < 80) r++;
-                        while (t > 0 && d[((t - 1) * W + cx) * 4 + 3] < 80) t--;
-                        while (b < H - 1 && d[((b + 1) * W + cx) * 4 + 3] < 80) b++;
-                        const padX = Math.max(8, Math.min(44, Math.round(((l + (W - 1 - r)) / 2 / W) * 390)));
-                        const padT = Math.max(10, Math.min(68, Math.round((t / H) * 560)));
-                        const padB = Math.max(8, Math.min(56, Math.round(((H - 1 - b) / H) * 560)));
-                        frameTune = { top: padT, bot: padB, x: padX, rad: 24, behind: false, autoDone: true };
-                    } else {
-                        frameTune = { top: 24, bot: 18, x: 18, rad: 26, behind: true, autoDone: true };
-                    }
-                    applyFrameTuning(true);
-                }
-            } catch {}
-        };
-        im.onerror = () => {
-            if (triedProxy) return;
-            triedProxy = true;
-            im.src = `https://wsrv.nl/?url=${encodeURIComponent(PHONE_FRAME_URL)}&w=720&output=png`;
-        };
-        im.src = PHONE_FRAME_URL;
-    })();
+    // Áp dụng khung mèo 3-slice tự căn khớp ngay khi load xong
+    build3SliceCatFrame(res => {
+        const stage = document.getElementById("catPhoneStage");
+        if (!stage) return;
+        document.getElementById("catSliceTop").src = res.topUrl;
+        document.getElementById("catSliceMid").style.backgroundImage = `url("${res.midUrl}")`;
+        document.getElementById("catSliceBot").src = res.botUrl;
+        stage.style.setProperty("--cat-ml", (res.leftPct + 0.6).toFixed(2) + "%");
+        stage.style.setProperty("--cat-mr", (res.rightPct + 0.6).toFixed(2) + "%");
+        stage.classList.add("has-cat-frame");
+    });
 
     let currentApp = "home", currentPhoneData = null, viewingArchiveIdx = -1, viewingUserThread = false, isCheckingPhone = false, musicPaused = false;
 
@@ -6595,7 +6576,7 @@ pullGardenFromCloud(true);
 
     function addSubHeader(container, titleText) {
         const hd = document.createElement("div"); hd.className = "ph-sub-header";
-        hd.innerHTML = `<button type="button" class="ph-back-pill">‹ Trang chủ</button><span style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(titleText)}</span>`;
+        hd.innerHTML = `<button type="button" class="ph-back-pill">‹ Trang chủ</button><span style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(titleText)}</span>`;
         hd.querySelector(".ph-back-pill").addEventListener("click", () => { currentApp = "home"; viewingUserThread = false; renderPhoneUI(); });
         container.appendChild(hd);
     }
@@ -6603,7 +6584,7 @@ pullGardenFromCloud(true);
     function renderUserRealThread(area, charName, playerName, messages) {
         area.innerHTML = "";
         const hd = document.createElement("div"); hd.className = "ph-sub-header";
-        hd.innerHTML = `<button type="button" class="ph-back-pill">‹ Tin nhắn</button><span style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${escapeHtml(playerName)} ↔ ${escapeHtml(charName)}</span>`;
+        hd.innerHTML = `<button type="button" class="ph-back-pill">‹ Tin nhắn</button><span style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${escapeHtml(playerName)} ↔ ${escapeHtml(charName)}</span>`;
         hd.querySelector(".ph-back-pill").addEventListener("click", () => { viewingUserThread = false; renderPhoneUI(); });
         area.appendChild(hd);
 
@@ -6628,9 +6609,9 @@ pullGardenFromCloud(true);
         if (socialObj?.handle || socialObj?.bio || socialObj?.stats) {
             const prof = document.createElement("div"); prof.className = "ph-social-profile";
             prof.innerHTML = `
-                <div style="font-size:13.5px;font-weight:700;">${socialObj.iconEmoji || "🌸"} ${escapeHtml(charName)} <small style="opacity:0.78">${escapeHtml(socialObj.handle || "")}</small></div>
-                ${socialObj.bio ? `<div style="font-size:11.8px;margin-top:3px;">${escapeHtml(socialObj.bio)}</div>` : ""}
-                ${socialObj.stats ? `<div style="font-size:11px;font-weight:700;opacity:0.84;margin-top:4px;">${escapeHtml(socialObj.stats)}</div>` : ""}
+                <div style="font-size:13px;font-weight:700;">${socialObj.iconEmoji || "🌸"} ${escapeHtml(charName)} <small style="opacity:0.78">${escapeHtml(socialObj.handle || "")}</small></div>
+                ${socialObj.bio ? `<div style="font-size:11.2px;margin-top:3px;">${escapeHtml(socialObj.bio)}</div>` : ""}
+                ${socialObj.stats ? `<div style="font-size:10.5px;font-weight:700;opacity:0.84;margin-top:3px;">${escapeHtml(socialObj.stats)}</div>` : ""}
             `;
             area.appendChild(prof);
         } else if (socialObj?.subtitle) {
@@ -6649,7 +6630,7 @@ pullGardenFromCloud(true);
             card.innerHTML = `
                 <div class="phone-card-top">
                     <span>🎀 ${escapeHtml(pt.author || charName)} ${pt.tag ? `<span class="phone-unread-dot">${escapeHtml(pt.tag)}</span>` : ""}</span>
-                    <span style="font-size:10.8px;opacity:0.72;">${escapeHtml(pt.time || "")}</span>
+                    <span style="font-size:10.5px;opacity:0.72;">${escapeHtml(pt.time || "")}</span>
                 </div>
                 <div class="phone-card-text">${escapeHtml(pt.content || "")}</div>
                 ${pt.imageDesc ? `<div class="ph-social-imgbox">🖼 [Ảnh đính kèm]: ${escapeHtml(pt.imageDesc)}</div>` : ""}
@@ -6663,7 +6644,7 @@ pullGardenFromCloud(true);
 
     function createNpcChatCard(c, charName) {
         const el = document.createElement("div"); el.className = "phone-card-item";
-        el.innerHTML = `<div class="phone-card-top"><span>💬 ${escapeHtml(c.sender || "Ẩn danh")}${c.relation ? ` <small style="opacity:0.75">(${escapeHtml(c.relation)})</small>` : ""}${c.unread ? `<span class="phone-unread-dot">Mới</span>` : ""}</span><span style="font-size:11px;opacity:0.7;">${escapeHtml(c.time || "")}</span></div><div class="phone-card-text">${escapeHtml(c.preview || "")}</div>`;
+        el.innerHTML = `<div class="phone-card-top"><span>💬 ${escapeHtml(c.sender || "Ẩn danh")}${c.relation ? ` <small style="opacity:0.75">(${escapeHtml(c.relation)})</small>` : ""}${c.unread ? `<span class="phone-unread-dot">Mới</span>` : ""}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(c.time || "")}</span></div><div class="phone-card-text">${escapeHtml(c.preview || "")}</div>`;
         el.appendChild(makeAskBtn(`*Bạn liếc thấy tin nhắn của ${c.sender || "ai đó"} trong máy ${charName}, khẽ nhướng mày hỏi:* "Vừa rồi ${c.sender || "người đó"} nhắn gì cho ngươi vậy?"`));
         return el;
     }
@@ -6685,7 +6666,7 @@ pullGardenFromCloud(true);
 
         const d = currentPhoneData;
         document.getElementById("phTopTime").textContent = d.timeText || "10:48";
-        document.getElementById("phTopSignal").textContent = `${d.signalText || "5G"} 📶`;
+        document.getElementById("phTopSignal").textContent = `${d.signalText || "5G"}`;
         document.getElementById("phTopBat").textContent = `🔋 ${d.battery || "68%"}`;
 
         const s1 = d.social1 || { appName: "Instagram", iconEmoji: "📸", posts: [] };
@@ -6782,7 +6763,7 @@ pullGardenFromCloud(true);
                 userCard.innerHTML = `
                     <div class="phone-card-top">
                         <span>💬 ${escapeHtml(playerName)} <small>(Bạn)</small><span class="phone-unread-dot">${realChat.messages.length} tin</span></span>
-                        <span style="font-size:11.5px;font-weight:700;">Xem ›</span>
+                        <span style="font-size:11px;font-weight:700;">Xem ›</span>
                     </div>
                     <div class="phone-card-text">${escapeHtml((lastMsg?.role === "user" ? "Bạn: " : `${charName}: `) + preview)}</div>
                     <div class="phone-card-sub">👆 Bấm vào để xem toàn bộ lịch sử trò chuyện thật</div>
@@ -6809,7 +6790,7 @@ pullGardenFromCloud(true);
             if (!entries.length) { area.innerHTML += `<div class="phone-loading">Chưa có trang nhật ký / truyện nào.</div>`; return; }
             entries.forEach(en => {
                 const el = document.createElement("div"); el.className = "phone-card-item";
-                el.innerHTML = `<div class="phone-card-top"><span>📖 ${escapeHtml(en.title || "Trang bí mật")}</span><span style="font-size:11px;opacity:0.7;">${escapeHtml(en.time || "")}</span></div><div class="phone-card-text">${escapeHtml(en.content || "")}</div>`;
+                el.innerHTML = `<div class="phone-card-top"><span>📖 ${escapeHtml(en.title || "Trang bí mật")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(en.time || "")}</span></div><div class="phone-card-text">${escapeHtml(en.content || "")}</div>`;
                 el.appendChild(makeAskBtn(`*Bạn vô tình thấy mục "${en.title || "này"}" trong ${bk.appName || "Mộng Thư"} của ${charName}, tủm tỉm cười hỏi:* "Đây là chuyện thầm kín của cậu sao?"`));
                 area.appendChild(el);
             });
@@ -6825,7 +6806,7 @@ pullGardenFromCloud(true);
             if (!list.length) { area.innerHTML += `<div class="phone-loading">Lịch sử tìm kiếm trống.</div>`; return; }
             list.forEach(s => {
                 const el = document.createElement("div"); el.className = "phone-card-item";
-                el.innerHTML = `<div class="phone-card-top"><span>🔍 ${escapeHtml(s.query || "")}</span><span style="font-size:11px;opacity:0.7;">${escapeHtml(s.time || "")}</span></div>${s.reason ? `<div class="phone-card-sub">💭 ${escapeHtml(s.reason)}</div>` : ""}`;
+                el.innerHTML = `<div class="phone-card-top"><span>🔍 ${escapeHtml(s.query || "")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(s.time || "")}</span></div>${s.reason ? `<div class="phone-card-sub">💭 ${escapeHtml(s.reason)}</div>` : ""}`;
                 el.appendChild(makeAskBtn(`*Bạn thấy lịch sử tìm kiếm "${s.query || ""}" trong máy ${charName}, bật cười hỏi:* "Sao tự dưng lại đi tra cái này thế?"`));
                 area.appendChild(el);
             });
@@ -6838,7 +6819,7 @@ pullGardenFromCloud(true);
             if (!list.length) { area.innerHTML += `<div class="phone-loading">Chưa có ghi chú nào.</div>`; return; }
             list.forEach(n => {
                 const el = document.createElement("div"); el.className = "phone-card-item";
-                el.innerHTML = `<div class="phone-card-top"><span>📝 ${escapeHtml(n.title || "Ghi chú")}</span><span style="font-size:11px;opacity:0.7;">${escapeHtml(n.time || "")}</span></div><div class="phone-card-text">${escapeHtml(n.content || "")}</div>`;
+                el.innerHTML = `<div class="phone-card-top"><span>📝 ${escapeHtml(n.title || "Ghi chú")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(n.time || "")}</span></div><div class="phone-card-text">${escapeHtml(n.content || "")}</div>`;
                 el.appendChild(makeAskBtn(`*Bạn vô tình đọc được ghi chú "${n.title || "bí mật"}" của ${charName}, khẽ trêu:* "Này, chuyện trong ghi chú này là thật sao?"`));
                 area.appendChild(el);
             });
@@ -6849,7 +6830,7 @@ pullGardenFromCloud(true);
             addSubHeader(area, "💳 Ví tiền & Cuộc gọi");
             if (d.wallet) {
                 const wBox = document.createElement("div"); wBox.className = "phone-wallet-box";
-                wBox.innerHTML = `<div style="font-size:11.5px;font-weight:700;">💳 ${escapeHtml(d.wallet.name || "Ví / Tài khoản")}</div><div class="phone-wallet-amt">${escapeHtml(d.wallet.balance || "Ẩn số dư")}</div>${d.wallet.recent ? `<div style="font-size:11.5px;opacity:0.9;">${escapeHtml(d.wallet.recent)}</div>` : ""}`;
+                wBox.innerHTML = `<div style="font-size:11px;font-weight:700;">💳 ${escapeHtml(d.wallet.name || "Ví / Tài khoản")}</div><div class="phone-wallet-amt">${escapeHtml(d.wallet.balance || "Ẩn số dư")}</div>${d.wallet.recent ? `<div style="font-size:11px;opacity:0.9;">${escapeHtml(d.wallet.recent)}</div>` : ""}`;
                 area.appendChild(wBox);
             }
             const calls = Array.isArray(d.calls) ? d.calls : [];
@@ -6857,7 +6838,7 @@ pullGardenFromCloud(true);
                 calls.forEach(cl => {
                     const el = document.createElement("div"); el.className = "phone-card-item";
                     const ico = cl.type === "missed" ? "📵" : (cl.type === "outgoing" ? "📲" : "📞");
-                    el.innerHTML = `<div class="phone-card-top"><span>${ico} ${escapeHtml(cl.contact || "Không rõ")}</span><span style="font-size:11px;opacity:0.7;">${escapeHtml(cl.time || "")}</span></div><div class="phone-card-sub">${escapeHtml(cl.status || "")}</div>`;
+                    el.innerHTML = `<div class="phone-card-top"><span>${ico} ${escapeHtml(cl.contact || "Không rõ")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(cl.time || "")}</span></div><div class="phone-card-sub">${escapeHtml(cl.status || "")}</div>`;
                     area.appendChild(el);
                 });
             }
@@ -6875,7 +6856,7 @@ pullGardenFromCloud(true);
                 });
             }
             const hist = loadPhoneHist(charName);
-            const hTitle = document.createElement("div"); hTitle.style.cssText = "font-size:12px;font-weight:700;margin-top:4px;";
+            const hTitle = document.createElement("div"); hTitle.style.cssText = "font-size:11.5px;font-weight:700;margin-top:4px;";
             hTitle.textContent = `🕰 Lịch sử Check Phone (${hist.length} bản):`;
             area.appendChild(hTitle);
             if (!hist.length) {
@@ -6906,7 +6887,7 @@ pullGardenFromCloud(true);
         const refreshBtn = document.getElementById("phRefreshBtn");
         refreshBtn.disabled = true; refreshBtn.textContent = "⏳ Đang mở khóa...";
 
-        document.getElementById("phScrollArea").innerHTML = `<div class="phone-loading"><img class="js-phone-custom-ico" src="${PHONE_ICON_URL}" style="width:34px;height:34px;margin-bottom:8px;" alt=""><br>Đang đọc thiết bị & Mạng xã hội của <b>${escapeHtml(activeRpChar.name)}</b> theo System Prompt...</div>`;
+        document.getElementById("phScrollArea").innerHTML = `<div class="phone-loading"><img class="js-phone-custom-ico" src="${PHONE_ICON_URL}" style="width:32px;height:32px;margin-bottom:8px;" alt=""><br>Đang đọc thiết bị & Mạng xã hội của <b>${escapeHtml(activeRpChar.name)}</b> theo System Prompt...</div>`;
 
         try {
             const p = typeof getPersona === "function" ? getPersona() : {};
@@ -7096,5 +7077,5 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats, 3 sear
     pullUserSyncFromCloud(true);
 })();
 </script>
-</body>
+</body>                   
 </html>
