@@ -11442,181 +11442,480 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     applyUserHeadersInChat();
 })();
 </script>
-   <script>
-/* === LỆNH FIX TẤT CẢ: LỖI GỬI CHAT TRÊN IPHONE + ĐỔI NGƯỠNG TOKEN 200K / 400K === */
-(function fixSendFreezeAnd400kTokenAllInOne() {
-    let lastExactCache = null;
+<script>
+/* === CHỈ HIỆN MODEL THẬT DÙNG ĐƯỢC TRÊN KEY + FIX GỬI CHAT & HIỂN THỊ TIN NHẮN === */
+(function masterFixRealKeyModelsAndChat() {
+    const DEFAULT_AVT = "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
+    const SHEETS = {
+        s1: { url: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg", mode: "white",   cols: 1, rows: 1 },
+        s2: { url: "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg", mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
+        s3: { url: "https://i.postimg.cc/cJNJ9F9N/232a29b32d997ce9d210a321e39fec8e.jpg", mode: "black",   cols: 1, rows: 1 },
+        s4: { url: "https://i.postimg.cc/ZqF5162H/5e2c7976af10e5635302219853004ed3.jpg", mode: "black",   cols: 1, rows: 1 },
+        s5: { url: "https://i.postimg.cc/G2LmrH1r/d3e5a2452d5cf245c6decac9087cdd8a.jpg", mode: "checker", cols: 1, rows: 1 },
+        s6: { url: "https://i.postimg.cc/MT9KGqWD/0e16937c1d52248bf576ef5a8f6d829d.jpg", mode: "white",   cols: 3, rows: 6 },
+        s7: { url: "https://i.postimg.cc/BbySxpPQ/e19c17f5f1ab52915ce544c405734b79.jpg", mode: "black",   cols: 3, rows: 4 }
+    };
+    const FRAMES = [
+        { id: "uf_s1", name: "Trăng Hoa Anh Đào",   sheet: "s1", cell: 0 },
+        { id: "uf_s2", name: "Nơ Ren Trái Tim",     sheet: "s2", cell: 0 },
+        { id: "uf_s3", name: "Hoàng Gia Ngọc Bướm", sheet: "s3", cell: 0 },
+        { id: "uf_s4", name: "Vũ Trụ Phi Hành",     sheet: "s4", cell: 0 },
+        { id: "uf_s5", name: "Rồng Tím Ánh Trăng",  sheet: "s5", cell: 0 }
+    ];
+    for (let i = 0; i < 18; i++) FRAMES.push({ id: `uf_p${i + 1}`, name: `Hồng Pastel #${i + 1}`, sheet: "s6", cell: i });
+    const ZODIAC = ["Tý (Chuột)", "Sửu (Bò)", "Dần (Hổ)", "Mão (Thỏ)", "Thìn (Rồng)", "Tỵ (Rắn)", "Ngọ (Ngựa)", "Mùi (Cừu)", "Thân (Khỉ)", "Dậu (Gà)", "Tuất (Chó)", "Hợi (Heo)"];
+    for (let i = 0; i < 12; i++) FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC[i]}`, sheet: "s7", cell: i });
 
-    function shrinkSessions(list) {
-        if (!Array.isArray(list)) return [];
-        return list.map(s => {
-            if (!s || typeof s !== "object") return s;
-            const msgs = Array.isArray(s.messages)
-                ? s.messages.map(m => {
-                    if (!m || typeof m !== "object") return m;
-                    const clean = { role: m.role, text: m.text || "" };
-                    if (typeof m.frameIndex === "number") clean.frameIndex = m.frameIndex;
-                    if (m.gift) clean.gift = m.gift;
-                    return clean;
-                })
-                : [];
-            return { ...s, messages: msgs };
-        });
+    const EAR_SVG = '<svg viewBox="0 0 40 32" width="100%" height="100%"><path d="M4,30 C4,16 8,4 15,3 C22,2 30,13 36,28 C25,31 14,31 4,30 Z" fill="var(--cat-outer,#f39acb)" stroke="var(--cat-stroke,#fff)" stroke-width="2.4" stroke-linejoin="round"/><path d="M11,26 C11,17 13.5,10 16.5,9.5 C20,9.5 24.5,15 28,25 C22,26.5 16,26.5 11,26 Z" fill="var(--cat-inner,#ffd6ec)"/></svg>';
+    const TAIL_RIGHT_SVG = '<svg viewBox="0 0 60 60" width="100%" height="100%"><path d="M6,42 C24,52 46,48 50,28 C53,15 44,7 36,12 C31,15 34,21 39,19" fill="none" stroke="var(--cat-stroke,#fff)" stroke-width="10.5" stroke-linecap="round"/><path d="M6,42 C24,52 46,48 50,28 C53,15 44,7 36,12 C31,15 34,21 39,19" fill="none" stroke="var(--cat-outer,#f39acb)" stroke-width="6.5" stroke-linecap="round"/><circle cx="38.5" cy="18.2" r="3.4" fill="var(--cat-inner,#ffd6ec)"/></svg>';
+    const TAIL_LEFT_SVG = '<svg viewBox="0 0 60 60" width="100%" height="100%"><path d="M54,42 C36,52 14,48 10,28 C7,15 16,7 24,12 C29,15 26,21 21,19" fill="none" stroke="var(--cat-stroke,#fff)" stroke-width="10.5" stroke-linecap="round"/><path d="M54,42 C36,52 14,48 10,28 C7,15 16,7 24,12 C29,15 26,21 21,19" fill="none" stroke="var(--cat-outer,#f39acb)" stroke-width="6.5" stroke-linecap="round"/><circle cx="21.5" cy="18.2" r="3.4" fill="var(--cat-inner,#ffd6ec)"/></svg>';
+
+    /* === 1. CHỈ LẤY MODEL THẬT DÙNG ĐƯỢC TRÊN KEY HIỆN TẠI === */
+    const SAVE_MODEL_KEY = "khuVuon_selectedModel";
+    let keyModelsCache = { key: "", list: [] };
+
+    async function loadRealModelsForCurrentKey(forceRefresh = false) {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        const sel = document.getElementById("rpModelSelect");
+        if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) return [];
+        if (!forceRefresh && keyModelsCache.key === apiKey && keyModelsCache.list.length) {
+            return keyModelsCache.list;
+        }
+        try {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (!resp.ok) return keyModelsCache.list;
+            const data = await resp.json().catch(() => ({}));
+            const list = (data.models || [])
+                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+                .map(m => ({
+                    id: String(m.name || "").replace(/^models\//, ""),
+                    name: m.displayName || String(m.name || "").replace(/^models\//, "")
+                }))
+                .filter(m =>
+                    m.id &&
+                    /^gemini-/i.test(m.id) &&
+                    !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisociate|image|banana|2\.0-flash-exp/i.test(m.id)
+                );
+
+            list.sort((a, b) => {
+                const score = id => (/2\.5-flash$/i.test(id) ? 5 : (/flash/i.test(id) && !/lite/i.test(id) ? 4 : (/flash/i.test(id) ? 3 : (/pro/i.test(id) ? 2 : 1))));
+                return score(b.id) - score(a.id);
+            });
+
+            if (list.length) {
+                keyModelsCache = { key: apiKey, list };
+                if (sel) {
+                    const prev = localStorage.getItem(SAVE_MODEL_KEY) || sel.value;
+                    sel.innerHTML = "";
+                    const grp = document.createElement("optgroup");
+                    grp.label = "✅ Model thật đang dùng được trên Key của bạn";
+                    list.forEach(m => {
+                        const opt = document.createElement("option");
+                        opt.value = m.id;
+                        const ico = /pro/i.test(m.id) ? "👑" : (/lite/i.test(m.id) ? "⚡" : "✨");
+                        opt.textContent = `${ico} ${m.name}`;
+                        grp.appendChild(opt);
+                    });
+                    sel.appendChild(grp);
+
+                    const pick = list.find(m => m.id === prev) || list.find(m => /flash/i.test(m.id)) || list[0];
+                    if (pick) {
+                        sel.value = pick.id;
+                        localStorage.setItem(SAVE_MODEL_KEY, pick.id);
+                    }
+                    if (typeof syncModeSubText === "function") syncModeSubText();
+                }
+            }
+            return list;
+        } catch {
+            return keyModelsCache.list;
+        }
     }
 
-    function freeOldPhoneHistSpace() {
-        try {
-            for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (k && k.startsWith("khuVuon_charPhoneHist_")) {
-                    const arr = JSON.parse(localStorage.getItem(k) || "[]");
-                    if (Array.isArray(arr) && arr.length > 2) {
-                        localStorage.setItem(k, JSON.stringify(arr.slice(0, 2)));
+    document.getElementById("rpModelSelect")?.addEventListener("change", e => {
+        localStorage.setItem(SAVE_MODEL_KEY, e.target.value);
+        if (typeof syncModeSubText === "function") syncModeSubText();
+    });
+    document.getElementById("menuModeTile")?.addEventListener("click", () => loadRealModelsForCurrentKey(false));
+    document.getElementById("rpUnifiedMenuBtn")?.addEventListener("click", () => loadRealModelsForCurrentKey(false));
+    document.getElementById("savePlayerDedicatedKeyBtn")?.addEventListener("click", () => {
+        keyModelsCache = { key: "", list: [] };
+        setTimeout(() => loadRealModelsForCurrentKey(true), 120);
+    });
+    loadRealModelsForCurrentKey(true);
+
+    /* === 2. TÁCH NỀN KHUNG USER + HIỂN THỊ BÊN PHẢI + TAI MÈO === */
+    const cutCache = {}, waiters = {};
+    function processCut(img, opts) {
+        const rawW = img.width, rawH = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
+        const sc = Math.min(1, 900 / Math.max(rawW, rawH));
+        const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
+        const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, rawW, rawH, 0, 0, W, H);
+        const id = ctx.getImageData(0, 0, W, H), d = id.data, vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+        const isBg = i => {
+            const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+            if (d[p + 3] < 20) return true;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
+            if (opts.mode === "white") return mn > 218 && df < 32;
+            if (opts.mode === "black") return mx < 45 && df < 28;
+            if (opts.mode === "checker") return mn > 165 && df < 36;
+            return false;
+        };
+        const cols = opts.cols || 1, rows = opts.rows || 1;
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+            const x0 = Math.floor(col * W / cols), x1 = Math.floor((col + 1) * W / cols);
+            const y0 = Math.floor(row * H / rows), y1 = Math.floor((row + 1) * H / rows);
+            let hd = 0, tl = 0;
+            const ps = (x, y) => { if (x < x0 || x >= x1 || y < y0 || y >= y1) return; const idx = y * W + x; if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; } };
+            for (let x = x0; x < x1; x++) { ps(x, y0); ps(x, y1 - 1); }
+            for (let y = y0; y < y1; y++) { ps(x0, y); ps(x1 - 1, y); }
+            const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+            for (let dy = -12; dy <= 12; dy += 4) for (let dx = -12; dx <= 12; dx += 4) ps(cx + dx, cy + dy);
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > x0) ps(x - 1, y); if (x + 1 < x1) ps(x + 1, y);
+                if (y > y0) ps(x, y - 1); if (y + 1 < y1) ps(x, y + 1);
+            }
+        }
+        ctx.putImageData(id, 0, 0);
+        return cv.toDataURL("image/png");
+    }
+    async function getCutSheet(sheetKey, cb) {
+        const sh = SHEETS[sheetKey]; if (!sh) return;
+        if (cutCache[sheetKey]) return cb(cutCache[sheetKey]);
+        if (waiters[sheetKey]) return waiters[sheetKey].push(cb);
+        waiters[sheetKey] = [cb];
+        for (const u of [sh.url, `https://wsrv.nl/?url=${encodeURIComponent(sh.url)}&w=900&output=png`]) {
+            try {
+                const im = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = rej; i.src = u; });
+                const png = processCut(im, sh);
+                cutCache[sheetKey] = png; waiters[sheetKey].forEach(fn => fn(png)); delete waiters[sheetKey]; return;
+            } catch {}
+        }
+        delete waiters[sheetKey];
+    }
+
+    function getUserInfo() {
+        const uname = typeof currentUser !== "undefined" ? currentUser.username : "guest";
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const name = (p?.name || "").trim() || (typeof currentUser !== "undefined" ? currentUser.name : "Bạn");
+        const avt = (localStorage.getItem(`khuVuon_userAvatar_${uname}`) || "").trim() || DEFAULT_AVT;
+        const eqId = localStorage.getItem(`khuVuon_equippedUFrame_${uname}`) || "";
+        const eq = FRAMES.find(f => f.id === eqId) || null;
+        return { name, avt, eq };
+    }
+
+    function buildChatUserBox(info) {
+        const box = document.createElement("div");
+        box.className = "uframe-box" + (info.eq ? "" : " no-frame");
+        box.style.width = "42px"; box.style.height = "42px";
+        const avt = document.createElement("img");
+        avt.className = "uframe-avt"; avt.referrerPolicy = "no-referrer"; avt.src = info.avt; avt.alt = "";
+        box.appendChild(avt);
+        if (info.eq) {
+            const sh = SHEETS[info.eq.sheet];
+            const ring = document.createElement("div"); ring.className = "uframe-ring";
+            const cols = sh.cols || 1, rows = sh.rows || 1, col = info.eq.cell % cols, row = Math.floor(info.eq.cell / cols);
+            ring.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+            ring.style.backgroundPosition = `${cols > 1 ? (col * 100 / (cols - 1)) : 0}% ${rows > 1 ? (row * 100 / (rows - 1)) : 0}%`;
+            ring.style.backgroundImage = `url("${sh.url}")`;
+            ring.style.mixBlendMode = sh.mode === "black" ? "screen" : (sh.mode === "white" ? "multiply" : "normal");
+            box.appendChild(ring);
+            getCutSheet(info.eq.sheet, png => { ring.style.mixBlendMode = "normal"; ring.style.backgroundImage = `url("${png}")`; });
+        }
+        return box;
+    }
+
+    function addCatDecos(bubble, isUser) {
+        const eL = document.createElement("span"); eL.className = "cat-deco cat-ear-l"; eL.dataset.v3 = "1"; eL.innerHTML = EAR_SVG;
+        const eR = document.createElement("span"); eR.className = "cat-deco cat-ear-r"; eR.dataset.v3 = "1"; eR.innerHTML = EAR_SVG;
+        const tl = document.createElement("span"); tl.className = "cat-deco cat-tail"; tl.dataset.v3 = "1"; tl.innerHTML = isUser ? TAIL_LEFT_SVG : TAIL_RIGHT_SVG;
+        bubble.appendChild(eL); bubble.appendChild(eR); bubble.appendChild(tl);
+    }
+
+    function forceScrollBottom() {
+        const box = document.getElementById("rpMessages");
+        if (!box) return;
+        box.scrollTop = box.scrollHeight;
+        requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+        setTimeout(() => { box.scrollTop = box.scrollHeight; }, 120);
+        setTimeout(() => { box.scrollTop = box.scrollHeight; }, 350);
+    }
+
+    let exactTokCache = null;
+    function updateHeaderTokenUI() {
+        if (typeof activeRpChar === "undefined" || !activeRpChar) return;
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const baseChars = (currentSystemPrompt || "").length + (currentGreeting || "").length + (p.name || "").length + (p.gender || "").length + (p.bio || "").length + (currentRpMemory || "").length + 350;
+        const histChars = (rpHistory || []).reduce((sum, m) => sum + (m.text ? m.text.length : 0) + 18, 0);
+        const est = Math.max(1, Math.round((baseChars + histChars) / 3.1));
+        const isExact = Boolean(exactTokCache && exactTokCache.charName === activeRpChar.name && exactTokCache.msgCount === rpHistory.length);
+        const tokens = isExact ? exactTokCache.tokens : est;
+        const label = (isExact ? "" : "~") + tokens.toLocaleString("en-US") + " tokens";
+        let icon = "🟢", status = "Nhẹ mượt", color = "";
+        if (tokens >= 400000) { icon = "🔴"; status = "Nặng! Bấm chuyển sinh"; color = "#fda4af"; }
+        else if (tokens >= 200000) { icon = "🟡"; status = "Khá dài (nên chuyển sinh)"; color = "#fde047"; }
+        const subEl = document.getElementById("rpCharSub");
+        if (subEl) {
+            subEl.innerHTML = `${icon} <b>${label}</b>${tokens >= 200000 ? " • " + status : " • " + escapeHtml(currentUser.name)}`;
+            subEl.style.color = color || "";
+        }
+        const menuSub = document.querySelector("#menuSummaryTile .rp-menu-sub");
+        if (menuSub) menuSub.textContent = `${icon} ${label} (${status})`;
+    }
+
+    renderRpMessages = function() {
+        const box = document.getElementById("rpMessages");
+        if (!box) return;
+        box.innerHTML = "";
+
+        if (typeof currentRpMemory !== "undefined" && currentRpMemory) {
+            const mb = document.createElement("div"); mb.style.textAlign = "center";
+            mb.innerHTML = `<button type="button" class="rp-memory-badge" onclick="openSummaryModal()"><img class="nav-pill-icon" src="https://i.postimg.cc/RJdV07RL/IMG-5490.gif" alt=""> Đang ghi nhớ ký ức chuyển sinh (Bấm để xem/sửa)</button>`;
+            box.appendChild(mb);
+        }
+
+        const charName = activeRpChar ? activeRpChar.name : "Thiên thần";
+        const charImg = activeRpChar?.image || "";
+        const charFrameIdx = typeof getCharFrameIndex === "function" ? getCharFrameIndex(charName, activeRpChar) : 0;
+        const userInfo = getUserInfo();
+
+        (rpHistory || []).forEach((msg, idx) => {
+            if (!msg) return;
+            try {
+                const bubble = document.createElement("div");
+                const rawText = typeof replaceUserCharTags === "function" ? replaceUserCharTags(msg.text || "", charName) : (msg.text || "");
+
+                if (msg.role === "model") {
+                    const theme = BANNER_THEMES[typeof msg.frameIndex === "number" ? msg.frameIndex : (idx % BANNER_THEMES.length)] || BANNER_THEMES[0];
+                    bubble.className = `rp-bubble model ${theme.class}`;
+                    const avHtml = typeof buildFramedAvatarHtml === "function" ? buildFramedAvatarHtml(charName, charImg, charFrameIdx, 42) : "";
+                    bubble.innerHTML = `<div class="rp-frame-top"><span class="rp-frame-char-badge">${avHtml}<span>${theme.left} ${escapeHtml(charName)}</span></span><span class="rp-frame-bow">${theme.bow}</span></div><div>${formatRpText(rawText)}</div>` +
+                        (rawText.includes("⚠") ? `<button type="button" class="rp-tool-chip" style="margin-top:6px;" onclick="openPlayerKeyModal()">🔑 Nhập / Xem hướng dẫn Key Google AI</button>` : "") +
+                        `<div class="rp-msg-tools"><button type="button" class="rp-tool-chip js-regen">↻ Viết lại</button><button type="button" class="rp-tool-chip js-edit">✎ Sửa</button><button type="button" class="rp-tool-chip js-del">🗑 Xoá</button></div>`;
+                    bubble.querySelector(".js-regen")?.addEventListener("click", () => regenerateAiAfterIndex(idx));
+                    addCatDecos(bubble, false);
+                } else {
+                    bubble.className = "rp-bubble user";
+                    const head = document.createElement("div");
+                    head.className = "rp-user-head";
+                    head.appendChild(buildChatUserBox(userInfo));
+                    const lb = document.createElement("span");
+                    lb.textContent = userInfo.eq ? `${userInfo.name} • ${userInfo.eq.name}` : userInfo.name;
+                    head.appendChild(lb);
+                    bubble.appendChild(head);
+
+                    if (msg.gift && typeof _createGiftCardEl === "function") {
+                        try { bubble.appendChild(_createGiftCardEl(msg.gift)); } catch {}
                     }
+                    const td = document.createElement("div");
+                    td.textContent = rawText;
+                    const tools = document.createElement("div");
+                    tools.className = "rp-msg-tools";
+                    tools.innerHTML = `<button type="button" class="rp-tool-chip js-edit">✎ Sửa</button><button type="button" class="rp-tool-chip js-del">🗑 Xoá</button>`;
+                    bubble.appendChild(td);
+                    bubble.appendChild(tools);
+                    addCatDecos(bubble, true);
+                }
+
+                bubble.querySelector(".js-edit")?.addEventListener("click", () => openEditMessageModal(idx));
+                bubble.querySelector(".js-del")?.addEventListener("click", () => {
+                    if (rpIsSending) return showToast("Đợi trả lời xong đã!");
+                    rpHistory.splice(idx, 1);
+                    try { recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomeo).label); } catch {}
+                    renderRpMessages();
+                    showToast("Đã xoá!");
+                });
+                box.appendChild(bubble);
+            } catch {}
+        });
+
+        updateHeaderTokenUI();
+        forceScrollBottom();
+    };
+
+    /* === 3. GỌI ĐÚNG MODEL THẬT TRÊN KEY (TIMEOUT 25S, CHỐNG TREO + CHỐNG OOC) === */
+    const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    callGeminiDirect = async function(model, payload) {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) throw new Error("NO_GOOGLE_KEY");
+
+        let isSocOrPhone = false;
+        try {
+            const parts = payload?.contents?.[0]?.parts;
+            let raw = parts?.[0]?.text;
+            if (typeof raw === "string") {
+                const isSoc = raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]");
+                const isPhone = raw.includes("mô phỏng thiết bị cá nhân") || raw.includes("hệ điều hành mô phỏng điện thoại");
+                if (isSoc || isPhone) {
+                    isSocOrPhone = true;
+                    if (isSoc) {
+                        const charShouldPost = Math.random() < 0.42, charShouldCmt = Math.random() < 0.55;
+                        if (raw.includes("3 bài đăng") && !charShouldPost) {
+                            raw = raw
+                                .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 người khác nhau trong cộng đồng** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào!\n- Bài 1, 2, 3:")
+                                .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 người khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
+                        }
+                        if (raw.includes("[SỰ KIỆN]: Người chơi") && !charShouldCmt) {
+                            raw = raw
+                                .replace(/Hãy sinh ra phản ứng của[\s\S]*?CÙNG/, "Lần này nhân vật chính đang bận/chưa lướt thấy bài nên KHÔNG bình luận. Hãy CHỈ sinh phản ứng của")
+                                .replace(/\{ "role": "char"[\s\S]*?\},\s*/m, "");
+                        }
+                    }
+                    raw += `\n\n[QUY TẮC BẮT BUỘC — TÊN TỰ NHIÊN & CHỐNG OOC]:\n1. TUYỆT ĐỐI KHÔNG ghi chú thân phận/vai trò trong dấu ngoặc đơn sau tên.\n2. Để trống "relation": "" trong tin nhắn điện thoại.\n3. Khi nhân vật chính (char) đăng bài/bình luận, giữ 100% tính cách, khẩu khí, cách xưng hô trong System Prompt.`;
+                    parts[0].text = raw;
                 }
             }
         } catch {}
-    }
 
-    /* 1. Tự dọn rawParts trùng lặp để giải phóng bộ nhớ 5MB iPhone */
-    try {
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && k.startsWith("khuVuon_historySessions_")) {
-                const arr = JSON.parse(localStorage.getItem(k) || "[]");
-                localStorage.setItem(k, JSON.stringify(shrinkSessions(arr)));
-            }
-        }
-    } catch {}
-
-    /* 2. Bọc an toàn saveUserSessions & nhiệm vụ để không bao giờ chặn nút Gửi */
-    if (typeof saveUserSessions === "function") {
-        saveUserSessions = function(s) {
-            const compact = shrinkSessions(s);
-            try {
-                localStorage.setItem(getUserHistoryKey(), JSON.stringify(compact));
-            } catch {
-                freeOldPhoneHistSpace();
-                try {
-                    localStorage.setItem(getUserHistoryKey(), JSON.stringify(compact));
-                } catch {}
-            }
+        const safePayload = {
+            ...payload,
+            safetySettings: payload.safetySettings || [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+            ]
         };
-    }
 
-    if (typeof window._bumpMsgQuest === "function") {
-        const _origBump = window._bumpMsgQuest;
-        window._bumpMsgQuest = function() {
-            try { _origBump(); } catch {}
-        };
-    }
+        const realList = await loadRealModelsForCurrentKey(false);
+        const realIds = realList.map(m => m.id);
+        const selModel = document.getElementById("rpModelSelect")?.value || model;
+        const chosen = (realIds.length && !realIds.includes(selModel)) ? realIds[0] : (selModel || "gemini-2.5-flash");
+        const tryList = [chosen, ...realIds.filter(id => /flash/i.test(id))].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 3);
+        if (!tryList.length) tryList.push("gemini-2.5-flash");
 
-    if (typeof submitRpMessage === "function") {
-        const _origSubmitSafe = submitRpMessage;
-        submitRpMessage = async function(giftObj = null) {
-            const backupText = rpTextarea ? rpTextarea.value : "";
+        let lastErr = "Lỗi kết nối Google AI Studio.";
+        for (let i = 0; i < tryList.length; i++) {
+            const m = tryList[i];
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 25000);
             try {
-                return await _origSubmitSafe(giftObj);
-            } catch (err) {
-                if (rpTextarea && !rpTextarea.value && backupText) rpTextarea.value = backupText;
-                if (typeof rpIsSending !== "undefined") rpIsSending = false;
-                if (typeof rpSendBtn !== "undefined" && rpSendBtn) rpSendBtn.disabled = false;
-                if (typeof showToast === "function") showToast("⚠️ Lỗi gửi tin: " + (err?.message || "Thử lại nhé!"));
-            }
-        };
-    }
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(safePayload),
+                    signal: ctrl.signal
+                });
+                clearTimeout(timer);
+                const data = await resp.json().catch(() => ({}));
 
-    /* 3. Ghi đè hiển thị Token sang ngưỡng mới: <200k 🟢, >=200k 🟡, >=400k 🔴 */
-    function calcEstimateTokens() {
-        if (typeof activeRpChar === "undefined" || !activeRpChar) return 0;
-        const p = typeof getPersona === "function" ? getPersona() : {};
-        const baseChars =
-            (currentSystemPrompt || "").length +
-            (currentGreeting || "").length +
-            (p.name || "").length + (p.gender || "").length + (p.bio || "").length +
-            (currentRpMemory || "").length + 350;
-        const histChars = (rpHistory || []).reduce((sum, m) => sum + (m.text ? m.text.length : 0) + 18, 0);
-        return Math.max(1, Math.round((baseChars + histChars) / 3.1));
-    }
-
-    function getNewTokenInfo() {
-        const isExact = Boolean(
-            lastExactCache &&
-            typeof activeRpChar !== "undefined" && activeRpChar &&
-            lastExactCache.charName === activeRpChar.name &&
-            lastExactCache.msgCount === (rpHistory ? rpHistory.length : 0)
-        );
-        const tokens = isExact ? lastExactCache.tokens : calcEstimateTokens();
-        const prefix = isExact ? "" : "~";
-        let icon = "🟢", status = "Nhẹ mượt", color = "";
-        if (tokens >= 400000) {
-            icon = "🔴"; status = "Nặng! Bấm chuyển sinh"; color = "#fda4af";
-        } else if (tokens >= 200000) {
-            icon = "🟡"; status = "Khá dài (nên chuyển sinh)"; color = "#fde047";
-        }
-        return { tokens, text: `${prefix}${tokens.toLocaleString("en-US")} tokens`, icon, status, color };
-    }
-
-    function apply400kTokenUI() {
-        if (typeof activeRpChar === "undefined" || !activeRpChar) return;
-        const info = getNewTokenInfo();
-        const subEl = document.getElementById("rpCharSub");
-        if (subEl) {
-            subEl.innerHTML = `${info.icon} <b>${info.text}</b>${info.tokens >= 200000 ? " • " + info.status : " • " + escapeHtml(currentUser.name)}`;
-            subEl.style.color = info.color || "";
-        }
-        const menuSub = document.querySelector("#menuSummaryTile .rp-menu-sub");
-        if (menuSub) {
-            menuSub.textContent = `${info.icon} ${info.text} (${info.status})`;
-        }
-    }
-
-    if (typeof callGeminiDirect === "function") {
-        const _prevDirect = callGeminiDirect;
-        callGeminiDirect = async function(model, payload) {
-            const res = await _prevDirect(model, payload);
-            try {
-                const subEl = document.getElementById("rpCharSub");
-                const m = subEl?.textContent?.match(/([\d,]+)\s*tokens/i);
-                if (m && typeof activeRpChar !== "undefined" && activeRpChar && payload?.systemInstruction) {
-                    const exact = Number(m[1].replace(/,/g, ""));
-                    if (exact > 0) {
-                        lastExactCache = {
-                            charName: activeRpChar.name,
-                            msgCount: (rpHistory ? rpHistory.length : 0) + 1,
-                            tokens: exact
-                        };
-                        apply400kTokenUI();
+                if (resp.ok && !data.error) {
+                    if (safePayload.systemInstruction && data?.usageMetadata && activeRpChar) {
+                        const total = Number(data.usageMetadata.totalTokenCount || ((data.usageMetadata.promptTokenCount || 0) + (data.usageMetadata.candidatesTokenCount || 0)));
+                        if (total > 0) exactTokCache = { charName: activeRpChar.name, msgCount: rpHistory.length + 1, tokens: total };
                     }
+                    const rawParts = data?.candidates?.[0]?.content?.parts || [];
+                    let reply = rawParts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+                    if (!reply) throw new Error("Google AI trả về câu trả lời rỗng.");
+
+                    if (isSocOrPhone) {
+                        try {
+                            const obj = JSON.parse(reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim());
+                            if (obj) {
+                                if (Array.isArray(obj.chats)) obj.chats.forEach(c => { if (c) { c.sender = stripParens(c.sender) || c.sender; c.relation = ""; } });
+                                if (Array.isArray(obj.calls)) obj.calls.forEach(cl => { if (cl) cl.contact = stripParens(cl.contact) || cl.contact; });
+                                if (Array.isArray(obj.posts)) obj.posts.forEach(pt => { if (pt) { pt.author = stripParens(pt.author) || pt.author; if (Array.isArray(pt.comments)) pt.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; }); } });
+                                if (Array.isArray(obj.comments)) obj.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; });
+                                if (Array.isArray(obj.replies)) obj.replies.forEach(r => { if (r) r.author = stripParens(r.author) || r.author; });
+                                reply = JSON.stringify(obj);
+                            }
+                        } catch {}
+                    }
+                    return { reply, rawParts };
                 }
-            } catch {}
-            return res;
-        };
-    }
 
-    if (typeof renderRpMessages === "function") {
-        const _prevRender = renderRpMessages;
-        renderRpMessages = function() {
-            _prevRender();
-            apply400kTokenUI();
-        };
-    }
-
-    if (typeof openSummaryModal === "function") {
-        const _prevSum = openSummaryModal;
-        openSummaryModal = function() {
-            _prevSum();
-            const info = getNewTokenInfo();
-            const box = document.getElementById("rpSummaryCountInfo");
-            if (box && typeof activeRpChar !== "undefined" && activeRpChar) {
-                box.innerHTML = `Đang có <strong>${rpHistory.length} tin nhắn</strong> (${info.icon} <strong>${info.text}</strong> — ${info.status}). Khi thấy nặng, hãy bấm tự tóm tắt rồi bấm <strong>Chuyển sinh</strong> để dọn nhẹ chat mà AI vẫn nhớ 100%!`;
+                const gMsg = data?.error?.message || "";
+                if ((resp.status === 404 || resp.status === 429 || resp.status === 503 || /high demand|overloaded|not found/i.test(gMsg)) && i < tryList.length - 1) {
+                    lastErr = gMsg || `Lỗi ${resp.status}`;
+                    continue;
+                }
+                if (resp.status === 429) throw new Error("Hết lượt miễn phí trong phút/ngày (429). Đợi ~1 phút hoặc đổi Gmail khác lấy Key mới nhé!");
+                if (resp.status === 400 || resp.status === 401 || resp.status === 403) throw new Error(`Key bị từ chối (${resp.status}): ${gMsg || "Kiểm tra lại Key Google AI!"}`);
+                throw new Error(gMsg || `Lỗi Google AI (${resp.status})`);
+            } catch (err) {
+                clearTimeout(timer);
+                if (err?.name === "AbortError") { lastErr = "Quá thời gian chờ Google AI phản hồi (25s)."; continue; }
+                if (i < tryList.length - 1 && /failed to fetch|network/i.test(String(err?.message))) { lastErr = err.message; continue; }
+                throw err;
             }
-        };
-    }
+        }
+        throw new Error(lastErr);
+    };
 
-    apply400kTokenUI();
+    /* === 4. LUỒNG GỬI TIN NHẮN SẠCH, KHÔNG BAO GIỜ TREO === */
+    let sendStartedAt = 0;
+    submitRpMessage = async function(giftObj = null) {
+        if (rpIsSending && Date.now() - sendStartedAt > 35000) rpIsSending = false;
+        if (rpIsSending || !activeRpChar) return;
+
+        const box = document.getElementById("rpMessages");
+        const ta = document.getElementById("rpTextarea");
+        const btn = document.getElementById("rpSendBtn");
+        const text = ta ? ta.value.trim() : "";
+
+        if (!text && !giftObj) {
+            if (Array.isArray(rpHistory) && rpHistory.length > 0 && rpHistory[rpHistory.length - 1].role === "user") {
+                return await regenerateAiAfterIndex(rpHistory.length);
+            }
+            return;
+        }
+
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) {
+            openPlayerKeyModal();
+            showToast("Hãy lấy & dán Key Google AI trước khi bấm Gửi nhé! 🔑");
+            return;
+        }
+
+        if (ta) { ta.value = ""; ta.style.height = "auto"; }
+        const userMsg = { role: "user", text };
+        if (giftObj) userMsg.gift = giftObj;
+        rpHistory.push(userMsg);
+
+        try { if (typeof window._bumpMsgQuest === "function") window._bumpMsgQuest(); } catch {}
+        try { recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomeo).label); } catch {}
+        renderRpMessages();
+
+        rpIsSending = true;
+        sendStartedAt = Date.now();
+        if (btn) btn.disabled = true;
+
+        const fIdx = Math.floor(Math.random() * BANNER_THEMES.length);
+        const theme = BANNER_THEMES[fIdx];
+        const typingEl = document.createElement("div");
+        typingEl.className = `rp-bubble model ${theme.class}`;
+        typingEl.innerHTML = `<em>${theme.left} ${escapeHtml(activeRpChar.name)} đang suy nghĩ... ${theme.right}</em>`;
+        addCatDecos(typingEl, false);
+        if (box) { box.appendChild(typingEl); forceScrollBottom(); }
+
+        try {
+            const { reply } = await callAiEngine(rpHistory);
+            typingEl.remove();
+            rpHistory.push({ role: "model", text: reply, frameIndex: fIdx });
+            try { recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomeo).label); } catch {}
+            renderRpMessages();
+        } catch (err) {
+            typingEl.remove();
+            if (err?.message === "NO_GOOGLE_KEY") openPlayerKeyModal();
+            else {
+                rpHistory.push({ role: "model", text: `⚠ ${err?.message || "Lỗi kết nối AI"}`, frameIndex: 0 });
+                renderRpMessages();
+            }
+        } finally {
+            rpIsSending = false;
+            if (btn) btn.disabled = false;
+        }
+    };
+
+    rpIsSending = false;
+    const sendBtnEl = document.getElementById("rpSendBtn");
+    if (sendBtnEl) sendBtnEl.disabled = false;
+    if (typeof activeRpChar !== "undefined" && activeRpChar) renderRpMessages();
 })();
-</script>
+</script> 
 </body>
 </html>
 
