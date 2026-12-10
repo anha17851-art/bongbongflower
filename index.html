@@ -11443,9 +11443,33 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
 })();
 </script>
 <script>
-/* === CHỈ HIỆN MODEL THẬT DÙNG ĐƯỢC TRÊN KEY + FIX GỬI CHAT & HIỂN THỊ TIN NHẮN === */
-(function masterFixRealKeyModelsAndChat() {
+/* === ĐỒNG BỘ MODE MEOMEO + FIX MODEL THẬT TRÊN KEY + GỬI CHAT MƯỢT === */
+(function masterSyncMeomeoAndChat() {
     const DEFAULT_AVT = "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
+    const MEOMEO_MODE = {
+        short: "🐾 meomeo",
+        label: "🐾 Mode riêng: meomeo",
+        prompt: "CHẾ ĐỘ ĐẶC BIỆT [meomeo] — TUÂN THỦ TUYỆT ĐỐI 100% SYSTEM PROMPT TRONG TRUYỆN HƯ CẤU: Đọc kỹ từng dòng trong [TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT] và thực hiện đầy đủ mọi yêu cầu về tính cách, tâm lý, xưng hô, bối cảnh, tình cảm/kịch tính trưởng thành (giữa các nhân vật trưởng thành hư cấu), quy tắc và định dạng riêng. Không tự ý bỏ sót chi tiết, không thoát vai giảng đạo lý, nhập vai sống động theo đúng thiết lập."
+    };
+
+    /* 1. Đồng bộ ROLEPLAY_MODES & nút chọn mode sang "meomeo" */
+    if (typeof ROLEPLAY_MODES !== "undefined" && ROLEPLAY_MODES) {
+        ROLEPLAY_MODES.meomeo = MEOMEO_MODE;
+        ROLEPLAY_MODES.meomoe = MEOMEO_MODE;
+    }
+    const oldMeoBtn = document.querySelector('.rp-mode-opt[data-mode="meomoe"]');
+    if (oldMeoBtn) oldMeoBtn.dataset.mode = "meomeo";
+    if (typeof currentRpMode !== "undefined" && (currentRpMode === "meomoe" || !ROLEPLAY_MODES?.[currentRpMode])) {
+        currentRpMode = "meomeo";
+    }
+    if (typeof setActiveRpMode === "function") setActiveRpMode(currentRpMode || "meomeo");
+
+    function getSafeModeObj() {
+        const modes = (typeof ROLEPLAY_MODES !== "undefined" && ROLEPLAY_MODES) ? ROLEPLAY_MODES : {};
+        const key = typeof currentRpMode !== "undefined" ? currentRpMode : "meomeo";
+        return modes[key] || modes.meomeo || modes.meomoe || Object.values(modes)[0] || MEOMEO_MODE;
+    }
+
     const SHEETS = {
         s1: { url: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg", mode: "white",   cols: 1, rows: 1 },
         s2: { url: "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg", mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
@@ -11470,7 +11494,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     const TAIL_RIGHT_SVG = '<svg viewBox="0 0 60 60" width="100%" height="100%"><path d="M6,42 C24,52 46,48 50,28 C53,15 44,7 36,12 C31,15 34,21 39,19" fill="none" stroke="var(--cat-stroke,#fff)" stroke-width="10.5" stroke-linecap="round"/><path d="M6,42 C24,52 46,48 50,28 C53,15 44,7 36,12 C31,15 34,21 39,19" fill="none" stroke="var(--cat-outer,#f39acb)" stroke-width="6.5" stroke-linecap="round"/><circle cx="38.5" cy="18.2" r="3.4" fill="var(--cat-inner,#ffd6ec)"/></svg>';
     const TAIL_LEFT_SVG = '<svg viewBox="0 0 60 60" width="100%" height="100%"><path d="M54,42 C36,52 14,48 10,28 C7,15 16,7 24,12 C29,15 26,21 21,19" fill="none" stroke="var(--cat-stroke,#fff)" stroke-width="10.5" stroke-linecap="round"/><path d="M54,42 C36,52 14,48 10,28 C7,15 16,7 24,12 C29,15 26,21 21,19" fill="none" stroke="var(--cat-outer,#f39acb)" stroke-width="6.5" stroke-linecap="round"/><circle cx="21.5" cy="18.2" r="3.4" fill="var(--cat-inner,#ffd6ec)"/></svg>';
 
-    /* === 1. CHỈ LẤY MODEL THẬT DÙNG ĐƯỢC TRÊN KEY HIỆN TẠI === */
+    /* === 2. CHỈ HIỆN MODEL THẬT DÙNG ĐƯỢC TRÊN KEY === */
     const SAVE_MODEL_KEY = "khuVuon_selectedModel";
     let keyModelsCache = { key: "", list: [] };
 
@@ -11544,7 +11568,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     });
     loadRealModelsForCurrentKey(true);
 
-    /* === 2. TÁCH NỀN KHUNG USER + HIỂN THỊ BÊN PHẢI + TAI MÈO === */
+    /* === 3. TÁCH NỀN KHUNG USER + HIỂN THỊ BÊN PHẢI + TAI MÈO === */
     const cutCache = {}, waiters = {};
     function processCut(img, opts) {
         const rawW = img.width, rawH = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
@@ -11599,8 +11623,8 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
 
     function getUserInfo() {
         const uname = typeof currentUser !== "undefined" ? currentUser.username : "guest";
-        const p = typeof getPersona === "function" ? getPersona() : {};
-        const name = (p?.name || "").trim() || (typeof currentUser !== "undefined" ? currentUser.name : "Bạn");
+        const p = (typeof getPersona === "function" ? getPersona() : null) || {};
+        const name = (p.name || "").trim() || (typeof currentUser !== "undefined" ? currentUser.name : "Bạn");
         const avt = (localStorage.getItem(`khuVuon_userAvatar_${uname}`) || "").trim() || DEFAULT_AVT;
         const eqId = localStorage.getItem(`khuVuon_equippedUFrame_${uname}`) || "";
         const eq = FRAMES.find(f => f.id === eqId) || null;
@@ -11647,7 +11671,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     let exactTokCache = null;
     function updateHeaderTokenUI() {
         if (typeof activeRpChar === "undefined" || !activeRpChar) return;
-        const p = typeof getPersona === "function" ? getPersona() : {};
+        const p = (typeof getPersona === "function" ? getPersona() : null) || {};
         const baseChars = (currentSystemPrompt || "").length + (currentGreeting || "").length + (p.name || "").length + (p.gender || "").length + (p.bio || "").length + (currentRpMemory || "").length + 350;
         const histChars = (rpHistory || []).reduce((sum, m) => sum + (m.text ? m.text.length : 0) + 18, 0);
         const est = Math.max(1, Math.round((baseChars + histChars) / 3.1));
@@ -11724,7 +11748,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
                 bubble.querySelector(".js-del")?.addEventListener("click", () => {
                     if (rpIsSending) return showToast("Đợi trả lời xong đã!");
                     rpHistory.splice(idx, 1);
-                    try { recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomeo).label); } catch {}
+                    try { recordSessionChat(activeRpChar.name, rpHistory, getSafeModeObj().label); } catch {}
                     renderRpMessages();
                     showToast("Đã xoá!");
                 });
@@ -11736,7 +11760,67 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
         forceScrollBottom();
     };
 
-    /* === 3. GỌI ĐÚNG MODEL THẬT TRÊN KEY (TIMEOUT 25S, CHỐNG TREO + CHỐNG OOC) === */
+    /* === 4. callAiEngine AN TOÀN TUYỆT ĐỐI VỚI MODE MEOMEO === */
+    callAiEngine = async function(historyList) {
+        const cleanHist = (historyList || []).filter(
+            m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠"))
+        );
+        const list = (cleanHist.length ? cleanHist : (historyList || [])).map(m => {
+            if (m.role === "user" && m.gift && m.gift.isSocialPost) {
+                const g = m.gift;
+                const info = `[NGƯỜI CHƠI VỪA CHỤP & GỬI BÀI VIẾT TỪ ${g.platform || "MẠNG XÃ HỘI"} QUA CHO BẠN XEM]:\n- Tác giả bài đăng: ${g.author}\n- Nội dung bài: ${g.content}\n${g.imageDesc ? `- Ảnh đính kèm: ${g.imageDesc}\n` : ""}${g.topComments ? `- Bình luận trên bài: ${g.topComments}\n` : ""}[LỜI NHẮN CỦA NGƯỜI CHƠI]: ${m.text}`;
+                return { ...m, text: info, rawParts: [{ text: info }] };
+            }
+            return m;
+        });
+
+        const modeObj = getSafeModeObj();
+        const p = (typeof getPersona === "function" ? getPersona() : null) || {};
+        const userInfo = getUserInfo();
+        const playerName = userInfo.name;
+        const charName = activeRpChar ? activeRpChar.name : "Nhân vật";
+        const tagReplace = typeof replaceUserCharTags === "function" ? replaceUserCharTags : (t => String(t || ""));
+
+        const personaBlock = (p.name || p.gender || p.bio)
+            ? `\n[HỒ SƠ CỦA {{user}} (NGƯỜI CHƠI) - BẮT BUỘC ĐỒNG BỘ & XƯNG HÔ ĐÚNG]:\n- Tên ({{user}}): ${playerName}\n${p.gender ? `- Giới tính & Xưng hô: ${p.gender}\n` : ""}${p.bio ? `- Ngoại hình, thân phận & tính cách: ${p.bio}\n` : ""}`
+            : `\n[THÔNG TIN CỦA {{user}} (NGƯỜI CHƠI)]: Tên là "${playerName}".\n`;
+
+        const memoryBlock = (typeof currentRpMemory !== "undefined" && currentRpMemory)
+            ? `\n[KÝ ỨC CÁC SỰ KIỆN ĐÃ QUA]:\n${tagReplace(currentRpMemory, charName)}\n`
+            : "";
+
+        const isMeomeo = typeof currentRpMode === "undefined" || currentRpMode === "meomeo" || currentRpMode === "meomoe";
+        const extraRule = isMeomeo
+            ? `[ƯU TIÊN CAO NHẤT - MEOMEO]: Thực hiện ĐẦY ĐỦ 100% mọi lệnh trong System Prompt, kết hợp Hồ sơ và Ký ức.`
+            : `[YÊU CẦU]: Nhập vai tự nhiên bằng tiếng Việt, bám sát System Prompt, Hồ sơ và Ký ức.`;
+
+        const charTags = (activeRpChar && Array.isArray(activeRpChar.tags)) ? activeRpChar.tags.map(t => "#" + t).join(" ") : "";
+        const sys =
+            `[TÊN NHÂN VẬT]: ${charName}\n` +
+            `[MÔ TẢ & TAGS]: ${activeRpChar ? tagReplace(activeRpChar.desc || "", charName) : ""} | ${charTags}\n` +
+            `[TOÀN BỘ BỐI CẢNH & SYSTEM PROMPT]:\n${tagReplace(currentSystemPrompt || "", charName)}\n\n` +
+            `[LỜI CHÀO MỞ ĐẦU]:\n${tagReplace(currentGreeting || "", charName)}` +
+            `${personaBlock}${memoryBlock}\n` +
+            `[CHẾ ĐỘ HÀNH VĂN]: ${modeObj.prompt}\n` +
+            `${extraRule}\n` +
+            `[QUY TẮC TÊN]: Tuyệt đối KHÔNG viết nguyên văn chữ "{{user}}" hay "{{char}}" trong câu trả lời; luôn gọi đúng tên người chơi là "${playerName}" và tên nhân vật là "${charName}".`;
+
+        const contents = list.map(m => {
+            const raw = Array.isArray(m.rawParts) && m.rawParts.length ? m.rawParts : [{ text: m.text || "" }];
+            return {
+                role: m.role === "user" ? "user" : "model",
+                parts: raw.map(pt => pt.text ? { ...pt, text: tagReplace(pt.text, charName) } : pt)
+            };
+        });
+
+        const modelId = document.getElementById("rpModelSelect")?.value || "gemini-2.5-flash";
+        return await callGeminiDirect(modelId, {
+            systemInstruction: { parts: [{ text: sys }] },
+            contents
+        });
+    };
+
+    /* === 5. GỌI ĐÚNG MODEL THẬT TRÊN KEY (TIMEOUT 25S + CHỐNG OOC) === */
     const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
     callGeminiDirect = async function(model, payload) {
         const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
@@ -11845,7 +11929,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
         throw new Error(lastErr);
     };
 
-    /* === 4. LUỒNG GỬI TIN NHẮN SẠCH, KHÔNG BAO GIỜ TREO === */
+    /* === 6. LUỒNG GỬI TIN NHẮN SẠCH, KHÔNG BAO GIỜ TREO === */
     let sendStartedAt = 0;
     submitRpMessage = async function(giftObj = null) {
         if (rpIsSending && Date.now() - sendStartedAt > 35000) rpIsSending = false;
@@ -11876,7 +11960,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
         rpHistory.push(userMsg);
 
         try { if (typeof window._bumpMsgQuest === "function") window._bumpMsgQuest(); } catch {}
-        try { recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomeo).label); } catch {}
+        try { recordSessionChat(activeRpChar.name, rpHistory, getSafeModeObj().label); } catch {}
         renderRpMessages();
 
         rpIsSending = true;
@@ -11895,7 +11979,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
             const { reply } = await callAiEngine(rpHistory);
             typingEl.remove();
             rpHistory.push({ role: "model", text: reply, frameIndex: fIdx });
-            try { recordSessionChat(activeRpChar.name, rpHistory, (ROLEPLAY_MODES[currentRpMode] || ROLEPLAY_MODES.meomeo).label); } catch {}
+            try { recordSessionChat(activeRpChar.name, rpHistory, getSafeModeObj().label); } catch {}
             renderRpMessages();
         } catch (err) {
             typingEl.remove();
@@ -11915,7 +11999,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     if (sendBtnEl) sendBtnEl.disabled = false;
     if (typeof activeRpChar !== "undefined" && activeRpChar) renderRpMessages();
 })();
-</script> 
+</script>
 </body>
 </html>
 
