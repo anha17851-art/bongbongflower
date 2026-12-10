@@ -12094,6 +12094,70 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     }
 })();
 </script> 
+   <script>
+/* === CHẶN AI TỰ CMT / ĐĂNG BÀI THAY {{user}} + DỌN CMT GIẢ CŨ === */
+(function blockFakeUserSocial() {
+    const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    const getPlayerName = () => ((typeof getPersona === "function" ? getPersona()?.name : "") || "").trim() || currentUser?.name || "Bạn";
+    function isUserAlias(author) {
+        const a = stripParens(author).replace(/^@/, "").toLowerCase();
+        if (!a) return false;
+        const p = (typeof getPersona === "function" ? getPersona() : null) || {};
+        return [p.name, currentUser?.name, currentUser?.username, "{{user}}"]
+            .filter(Boolean)
+            .map(x => stripParens(x).replace(/^@/, "").toLowerCase())
+            .filter(x => x && x !== "khách" && x !== "guest" && x !== "bạn")
+            .some(n => a === n);
+    }
+
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k || !k.startsWith("khuVuon_socialFeed_")) continue;
+            const arr = JSON.parse(localStorage.getItem(k) || "[]");
+            if (!Array.isArray(arr)) continue;
+            localStorage.setItem(k, JSON.stringify(
+                arr.filter(pt => pt && !(pt.role !== "user" && isUserAlias(pt.author)))
+                   .map(pt => ({
+                       ...pt,
+                       comments: Array.isArray(pt.comments)
+                           ? pt.comments.filter(c => c && !(c.role !== "user" && isUserAlias(c.author)))
+                                        .map(c => ({ ...c, replies: Array.isArray(c.replies) ? c.replies.filter(r => r && !(r.role !== "user" && isUserAlias(r.author))) : c.replies }))
+                           : pt.comments
+                   }))
+            ));
+        }
+    } catch {}
+
+    if (typeof callGeminiDirect === "function") {
+        const _prev = callGeminiDirect;
+        callGeminiDirect = async function(model, payload) {
+            let isSoc = false;
+            try {
+                const raw = payload?.contents?.[0]?.parts?.[0]?.text;
+                if (typeof raw === "string" && (raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]") || raw.includes("mạng xã hội"))) {
+                    isSoc = true;
+                    payload.contents[0].parts[0].text = raw + `\n\n[CẤM TUYỆT ĐỐI]: KHÔNG được tự bịa bài đăng hay bình luận dưới tên "${getPlayerName()}" / "{{user}}". Chỉ tạo nội dung của nhân vật chính và NPC khác!`;
+                }
+            } catch {}
+            const res = await _prev(model, payload);
+            if (isSoc && res?.reply) {
+                try {
+                    const obj = JSON.parse(res.reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim());
+                    if (obj) {
+                        if (Array.isArray(obj.posts)) obj.posts = obj.posts.filter(pt => pt && pt.role !== "user" && !isUserAlias(pt.author)).map(pt => ({ ...pt, comments: Array.isArray(pt.comments) ? pt.comments.filter(c => c && c.role !== "user" && !isUserAlias(c.author)) : [] }));
+                        if (Array.isArray(obj.comments)) obj.comments = obj.comments.filter(c => c && c.role !== "user" && !isUserAlias(c.author));
+                        if (Array.isArray(obj.replies)) obj.replies = obj.replies.filter(r => r && r.role !== "user" && !isUserAlias(r.author));
+                        res.reply = JSON.stringify(obj);
+                    }
+                } catch {}
+            }
+            return res;
+        };
+    }
+})();
+</script> 
+    
 </body>
 </html>
 
