@@ -12000,6 +12000,100 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     if (typeof activeRpChar !== "undefined" && activeRpChar) renderRpMessages();
 })();
 </script>
+   <script>
+/* === GIỮ 3.5 / 3.6 / 3.7 / 3.8 + LỌC BỎ NANO BANANA & OMNI + TỰ ĐỔI NẾU MODEL BỊ KHÓA === */
+(function filterAndAutoFixModels() {
+    const BAD_RE = /embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisociate|image|banana|omni|live|2\.0-flash-exp/i;
+    const SAVE_KEY = "khuVuon_selectedModel";
+    const DEAD_KEY = "khuVuon_deadKeyModels";
+    const sel = document.getElementById("rpModelSelect");
+    if (!sel) return;
+
+    function getDeadSet() {
+        try { return new Set(JSON.parse(localStorage.getItem(DEAD_KEY) || "[]")); }
+        catch { return new Set(); }
+    }
+    function markDead(id) {
+        if (!id || /2\.5-flash/i.test(id)) return;
+        const s = getDeadSet(); s.add(id);
+        try { localStorage.setItem(DEAD_KEY, JSON.stringify(Array.from(s))); } catch {}
+    }
+
+    let busy = false;
+    const obs = new MutationObserver(() => { if (!busy) cleanSelect(); });
+
+    function cleanSelect() {
+        const dead = getDeadSet();
+        const badOpts = Array.from(sel.options).filter(o =>
+            BAD_RE.test(o.value) || BAD_RE.test(o.textContent) || dead.has(o.value)
+        );
+        if (!badOpts.length && !BAD_RE.test(sel.value) && !dead.has(sel.value)) return;
+        busy = true;
+        obs.disconnect();
+        try {
+            badOpts.forEach(o => o.remove());
+            Array.from(sel.querySelectorAll("optgroup")).forEach(g => {
+                if (!g.children.length) g.remove();
+            });
+            if (!sel.value || BAD_RE.test(sel.value) || dead.has(sel.value)) {
+                const pick = Array.from(sel.options).find(o => /2\.5-flash$/i.test(o.value))
+                    || Array.from(sel.options).find(o => /flash/i.test(o.value))
+                    || sel.options[0];
+                if (pick) {
+                    sel.value = pick.value;
+                    localStorage.setItem(SAVE_KEY, pick.value);
+                }
+            }
+            if (typeof syncModeSubText === "function") syncModeSubText();
+        } finally {
+            obs.observe(sel, { childList: true, subtree: true });
+            busy = false;
+        }
+    }
+
+    obs.observe(sel, { childList: true, subtree: true });
+    cleanSelect();
+
+    document.getElementById("savePlayerDedicatedKeyBtn")?.addEventListener("click", () => {
+        localStorage.removeItem(DEAD_KEY);
+    });
+
+    if (typeof callGeminiDirect === "function") {
+        const _prev = callGeminiDirect;
+        callGeminiDirect = async function(model, payload) {
+            const dead = getDeadSet();
+            const chosen = (!model || BAD_RE.test(model) || dead.has(model))
+                ? (sel.value || "gemini-2.5-flash")
+                : model;
+
+            const fallbacks = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", ...Array.from(sel.options).map(o => o.value)]
+                .filter((v, i, a) => v && v !== chosen && !BAD_RE.test(v) && !dead.has(v) && a.indexOf(v) === i);
+            const alts = [chosen, ...fallbacks].slice(0, 5);
+
+            let lastErr = null;
+            for (let i = 0; i < alts.length; i++) {
+                const m = alts[i];
+                try {
+                    return await _prev(m, payload);
+                } catch (err) {
+                    lastErr = err;
+                    const msg = String(err?.message || "");
+                    if (/NO_GOOGLE_KEY|Key bị từ chối/i.test(msg)) throw err;
+
+                    const isDeadModel = /404|not found|400|limit:\s*0|not supported/i.test(msg);
+                    if (isDeadModel) {
+                        markDead(m);
+                        cleanSelect();
+                    }
+                    if (i === alts.length - 1) throw err;
+                    await new Promise(r => setTimeout(r, 300));
+                }
+            }
+            throw lastErr;
+        };
+    }
+})();
+</script> 
 </body>
 </html>
 
