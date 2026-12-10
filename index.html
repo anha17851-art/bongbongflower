@@ -9266,6 +9266,78 @@ CHỈ trả về DUY NHẤT 1 JSON:
     }
 })();
 </script>
+   <script>
+/* === NỐI LẠI CHỐNG OOC + BỎ (...) CHO CHECK PHONE & MXH SAU KHI ĐỒNG BỘ MODEL === */
+(function restoreSocialAndPhonePromptRules() {
+    if (typeof callGeminiDirect !== "function") return;
+    const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    const _baseCall = callGeminiDirect;
+
+    callGeminiDirect = async function(model, payload) {
+        let isSoc = false, isPhone = false;
+        try {
+            const parts = payload?.contents?.[0]?.parts;
+            let raw = parts?.[0]?.text;
+            if (typeof raw === "string") {
+                isSoc = raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]");
+                isPhone = raw.includes("hệ điều hành mô phỏng điện thoại") || raw.includes("mô phỏng thiết bị cá nhân");
+                if (isSoc || isPhone) {
+                    raw = raw
+                        .replace(/Ghi vai trò của từng NPC trong ngoặc[\s\S]*?\./g, "")
+                        .replace(/Tên \(Vai trò\)/g, "Tên tự nhiên")
+                        .replace(/"relation":\s*"[^"]*"/g, `"relation": ""`);
+
+                    if (isSoc) {
+                        const charShouldPost = Math.random() < 0.42;
+                        const charShouldCmt = Math.random() < 0.55;
+                        if (raw.includes("3 bài đăng") && !charShouldPost) {
+                            raw = raw
+                                .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 người khác nhau trong cộng đồng** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào!\n- Bài 1, 2, 3:")
+                                .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 người khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
+                        }
+                        if (raw.includes("[SỰ KIỆN]: Người chơi") && !charShouldCmt) {
+                            raw = raw
+                                .replace(/Hãy sinh ra phản ứng của[\s\S]*?CÙNG/, "Lần này nhân vật chính đang bận/chưa lướt thấy bài nên KHÔNG bình luận. Hãy CHỈ sinh phản ứng của")
+                                .replace(/\{ "role": "char"[\s\S]*?\},\s*/m, "");
+                        }
+                    }
+
+                    raw += `\n\n[QUY TẮC BẮT BUỘC — TÊN TỰ NHIÊN & CHỐNG OOC]:
+1. TUYỆT ĐỐI KHÔNG ghi chú thân phận/vai trò trong dấu ngoặc đơn sau tên (CẤM "(Lớp trưởng)", "(Bạn thân)"...). Chỉ ghi Tên hoặc Biệt danh tự nhiên.
+2. Để trống "relation": "" trong tin nhắn điện thoại.
+3. Khi nhân vật chính có đăng bài hoặc bình luận ("role": "char"), phải giữ đúng 100% tính cách, khẩu khí, cách xưng hô trong System Prompt.`;
+                    parts[0].text = raw;
+                }
+            }
+        } catch {}
+
+        const res = await _baseCall(model, payload);
+
+        if ((isSoc || isPhone) && res && typeof res.reply === "string") {
+            try {
+                const cleaned = res.reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+                const obj = JSON.parse(cleaned);
+                if (obj) {
+                    if (Array.isArray(obj.chats)) obj.chats.forEach(c => { if (c) { c.sender = stripParens(c.sender) || c.sender; c.relation = ""; } });
+                    if (Array.isArray(obj.calls)) obj.calls.forEach(cl => { if (cl) cl.contact = stripParens(cl.contact) || cl.contact; });
+                    [obj.posts, obj.social1?.posts, obj.social2?.posts].forEach(arr => {
+                        if (!Array.isArray(arr)) return;
+                        arr.forEach(pt => {
+                            if (!pt) return;
+                            pt.author = stripParens(pt.author) || pt.author;
+                            if (Array.isArray(pt.comments)) pt.comments.forEach(c => { if (c && typeof c === "object") c.author = stripParens(c.author) || c.author; });
+                        });
+                    });
+                    if (Array.isArray(obj.comments)) obj.comments.forEach(c => { if (c && typeof c === "object") c.author = stripParens(c.author) || c.author; });
+                    if (Array.isArray(obj.replies)) obj.replies.forEach(r => { if (r && typeof r === "object") r.author = stripParens(r.author) || r.author; });
+                    res.reply = JSON.stringify(obj);
+                }
+            } catch {}
+        }
+        return res;
+    };
+})();
+</script>
 <script>
 /* === THANH 5 ICON Ở DƯỚI CÙNG (GIỐNG MẪU ẢNH + TỰ ĐỘNG TÁCH NỀN ICON) === */
 (function initBottomNavBar() {
