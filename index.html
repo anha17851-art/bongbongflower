@@ -193,11 +193,11 @@ body.hub-light .char-mini-tag { background: linear-gradient(135deg, #ffeaf5, #e6
 .char-card-del-btn { background: rgba(255,80,120,0.22); border: 1px solid #ff7b9f; color: #ffc2d4; }
 body.is-admin .char-card-admin-btn { display: inline-flex; }
 
-/* HOI LINH VAT */
-.chat-launcher { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 7px; border-radius: 999px; border: 1.5px solid rgba(255,215,240,0.75); background: rgba(54,40,92,0.94); color: #fff2fb; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(12,6,32,0.4); }
+/* HOI LINH VAT (DUOC DAY LEN TREN THANH 5 ICON O DUOI) */
+.chat-launcher { position: fixed; right: 20px; bottom: 82px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 7px; border-radius: 999px; border: 1.5px solid rgba(255,215,240,0.75); background: rgba(54,40,92,0.94); color: #fff2fb; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(12,6,32,0.4); }
 body.hub-light .chat-launcher { background: rgba(255,255,255,0.94); border-color: #eabce0; color: #6b3d64; }
 .chat-mascot-thumb { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; background-image: url("https://i.postimg.cc/TYnvYrJF/Pastel-Kawaii-Angel-Character-Collage.png"); background-size: 300% 200%; background-repeat: no-repeat; background-position: 0% 0%; border: 2px solid #ffe4f4; }
-.chat-window { position: fixed; right: 20px; bottom: 82px; width: min(370px, calc(100vw - 24px)); max-height: 74dvh; z-index: 40; display: none; flex-direction: column; border-radius: 24px; overflow: hidden; background: rgba(38,28,68,0.96); border: 1.5px solid rgba(255,205,236,0.35); box-shadow: 0 16px 40px rgba(8,4,24,0.55); color: #f8efff; }
+.chat-window { position: fixed; right: 20px; bottom: 138px; width: min(370px, calc(100vw - 24px)); max-height: 68dvh; z-index: 40; display: none; flex-direction: column; border-radius: 24px; overflow: hidden; background: rgba(38,28,68,0.96); border: 1.5px solid rgba(255,205,236,0.35); box-shadow: 0 16px 40px rgba(8,4,24,0.55); color: #f8efff; }
 .chat-window.open { display: flex; }
 body.hub-light .chat-window { background: rgba(255,250,254,0.97); border-color: rgba(228,175,218,0.8); color: #5e3558; }
 .chat-header { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.12); }
@@ -326,7 +326,7 @@ body.hub-light .rp-textarea { background: #fff; border-color: #e4bce0; color: #5
 .whisper-item-text { font-size: 13.5px; line-height: 1.5; word-break: break-word; }
 
 .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); padding: 10px 18px; border-radius: 999px; background: rgba(255,232,246,0.96); color: #6a325c; font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 95; text-align: center; max-width: 90vw; }
+.toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(20px); padding: 10px 18px; border-radius: 999px; background: rgba(255,232,246,0.96); color: #6a325c; font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 95; text-align: center; max-width: 90vw; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -408,6 +408,9 @@ body.hub-light .rp-gift-btn { background: #fff0f8; border-color: #e4bce0; }
 .chat-gift-badge { font-size: 11px; font-weight: 700; opacity: 0.94; }
 .chat-gift-title { font-size: 14px; font-weight: 700; color: #fff; }
 
+/* AN 3 THANH NUT TO TREN TRANG CHU (DA CHUYEN XUONG THANH 5 ICON DUOI CUNG) */
+#historyHubBtn, #openPersonaHubBtn, #openShopHubBtn { display: none !important; }
+
 @media (min-width: 768px) {
     .hub-shell { width: min(1040px, 92vw); gap: 18px; }
     .list-meta { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -420,9 +423,9 @@ body.hub-light .rp-gift-btn { background: #fff0f8; border-color: #e4bce0; }
     .heart-frame { width: min(96vw, calc(84dvh * 500 / 475)); aspect-ratio: 500 / 475; }
     .heart-content { width: 78%; margin-top: -4%; }
     .search-input, .chat-input, .rp-textarea, .modal-input, .modal-textarea { font-size: 16px; }
-    .chat-launcher { right: 12px; bottom: 14px; padding: 5px; }
+    .chat-launcher { right: 12px; bottom: 76px; padding: 5px; }
     .chat-launcher span { display: none; }
-    .chat-window { left: 12px; right: 12px; width: auto; bottom: 72px; }
+    .chat-window { left: 12px; right: 12px; width: auto; bottom: 130px; }
     .hub-navbar { padding: 8px 10px; }
     .hub-navbar-inner { gap: 6px; }
     .nav-actions { width: 100%; justify-content: flex-end; gap: 6px; }
@@ -1705,7 +1708,7 @@ document.getElementById("clearAllHistoryBtn").addEventListener("click", () => { 
 
 /* === 8. PHÒNG CHƠI AI + GOOGLE GEMINI === */
 const ROLEPLAY_MODES = {
-    meomeo:   { short: "🐾 meomeo", label: "🐾 Mode riêng: meomeo", prompt: "CHẾ ĐỘ ĐẶC BIỆT [meomeo] — TUÂN THỦ TUYỆT ĐỐI 100% SYSTEM PROMPT TRONG TRUYỆN HƯ CẤU: Đọc kỹ từng dòng trong [TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT] và thực hiện đầy đủ mọi yêu cầu về tính cách, tâm lý, xưng hô, bối cảnh, tình cảm/kịch tính trưởng thành (giữa các nhân vật trưởng thành hư cấu), quy tắc và định dạng riêng. Không tự ý bỏ sót chi tiết, không thoát vai giảng đạo lý, nhập vai sống động theo đúng thiết lập." },
+    meomoe:   { short: "🐾 meomeo", label: "🐾 Mode riêng: meomeo", prompt: "CHẾ ĐỘ ĐẶC BIỆT [meomeo] — TUÂN THỦ TUYỆT ĐỐI 100% SYSTEM PROMPT TRONG TRUYỆN HƯ CẤU: Đọc kỹ từng dòng trong [TOÀN BỘ BỐI CẢNH & CHỈ THỊ SYSTEM PROMPT] và thực hiện đầy đủ mọi yêu cầu về tính cách, tâm lý, xưng hô, bối cảnh, tình cảm/kịch tính trưởng thành (giữa các nhân vật trưởng thành hư cấu), quy tắc và định dạng riêng. Không tự ý bỏ sót chi tiết, không thoát vai giảng đạo lý, nhập vai sống động theo đúng thiết lập." },
     roleplay: { short: "🌸 Nhập vai", label: "🌸 Nhập vai tự nhiên", prompt: "Chế độ Nhập vai tự nhiên: Phản hồi cân bằng giữa lời thoại và *hành động, ánh mắt, cảm xúc* trong dấu sao." },
     novel:    { short: "📜 Tiểu thuyết", label: "📜 Văn phong tiểu thuyết", prompt: "Chế độ Văn phong tiểu thuyết: Hành văn giàu cảm xúc, miêu tả chi tiết tâm lý, quang cảnh như chương truyện dài." },
     chat:     { short: "💬 Nhắn tin", label: "💬 Nhắn tin gần gũi", prompt: "Chế độ Nhắn tin gần gũi: Trả lời tự nhiên, chân thực, giữ đúng tính cách và thói quen xưng hô." },
@@ -1885,7 +1888,6 @@ document.getElementById("savePromptBtn").addEventListener("click", () => {
 });
 document.getElementById("rpResetBtn").addEventListener("click", () => { rpOptionsModal.classList.remove("open"); resetCurrentRpChat(); });
 
-/* KẾT NỐI 1 NÚT MENU DUY NHẤT */
 const ctrlModal = document.getElementById("rpControlModal");
 document.getElementById("rpUnifiedMenuBtn").addEventListener("click", () => { syncKeyButtonsUI(); syncModeSubText(); ctrlModal.classList.add("open"); });
 function bindMenuTile(id, fn) { const el = document.getElementById(id); if (el) el.addEventListener("click", () => { ctrlModal.classList.remove("open"); fn(); }); }
@@ -1902,7 +1904,6 @@ bindMenuTile("menuThemeTile", toggleHubTheme);
 bindMenuTile("menuAntiLagTile", () => toggleAntiLag());
 bindMenuTile("menuResetTile", resetCurrentRpChat);
 
-/* SỬA / VIẾT LẠI / XOÁ TIN NHẮN */
 const rpEditMsgModal = document.getElementById("rpEditMsgModal"), rpEditMsgTextarea = document.getElementById("rpEditMsgTextarea"), saveAndResendMsgBtn = document.getElementById("saveAndResendMsgBtn");
 document.getElementById("closeEditMsgBtn").addEventListener("click", () => rpEditMsgModal.classList.remove("open"));
 rpEditMsgModal.addEventListener("click", e => { if (e.target === rpEditMsgModal) rpEditMsgModal.classList.remove("open"); });
@@ -2432,7 +2433,6 @@ for (let i = 0; i < 4; i++) setTimeout(spawnMiniStar, i * 400);
 setInterval(spawnShootingStar, 1600);
 setInterval(spawnMiniStar, 800);
 
-/* KHỞI CHẠY TOÀN BỘ WEB */
 syncThemeUI();
 syncAntiLagUI();
 syncKeyButtonsUI();
@@ -2442,7 +2442,7 @@ renderCharacters();
 updateAuthUI();
 pullGardenFromCloud(true);
 </script>
-    <script>
+<script>
 /* === TỰ TÁCH NỀN TRẮNG 18 KHUNG AVATAR + 3 ICON TĨNH (CHẠY TRỄ 0.3s ĐỂ KHÔNG LAG) === */
 (function autoCutoutFramesAndStaticIcons() {
     const preCss = document.createElement("style");
@@ -2454,7 +2454,6 @@ pullGardenFromCloud(true);
     document.head.appendChild(preCss);
 
     setTimeout(() => {
-        /* 1. Tách nền trắng tờ 18 khung avatar (IMG-5479.jpg) */
         const fImg = new Image();
         fImg.crossOrigin = "anonymous";
         fImg.onload = function() {
@@ -2513,7 +2512,6 @@ pullGardenFromCloud(true);
         };
         fImg.src = "https://i.postimg.cc/zf3fwnHN/IMG-5479.jpg";
 
-        /* 2. Tách nền trắng 3 icon tròn trên thanh menu (Nhạc, Sáng/Tối, Quay lại) */
         function cutIcon(url, selector) {
             const img = new Image();
             img.crossOrigin = "anonymous";
@@ -2559,7 +2557,7 @@ pullGardenFromCloud(true);
     }, 300);
 })();
 </script>
-    <script>
+<script>
 /* === FIX ĐỒNG BỘ CHAR QUA CLOUD (BẮT LỖI FIREBASE 401 + HỖ TRỢ OBJECT/ARRAY) === */
 (function fixCloudCharacterSync() {
     const toList = v => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : null);
@@ -2660,7 +2658,7 @@ pullGardenFromCloud(true);
     pullGardenFromCloud(true);
 })();
 </script>
-    <script>
+<script>
 /* === HIỂN THỊ TOKEN ĐOẠN CHAT + CẢNH BÁO CHUYỂN SINH KHI NẶNG === */
 (function initTokenCounterDisplay() {
     let realTokenCache = null;
@@ -2718,7 +2716,6 @@ pullGardenFromCloud(true);
         });
     }
 
-    /* Ghi lại số token chính xác từ Google AI trả về */
     callGeminiDirect = async function(model, payload) {
         const apiKey = getGoogleAiKey();
         if (!apiKey || !apiKey.startsWith("AIza")) throw new Error("NO_GOOGLE_KEY");
@@ -2766,7 +2763,7 @@ pullGardenFromCloud(true);
     if (activeRpChar) updateTokenUI();
 })();
 </script>
-   <script>
+<script>
 /* === LỌC BỎ TIN LỖI ⚠ KHÔNG GỬI LÊN AI + MỞ BỘ LỌC TRUYỆN HƯ CẤU === */
 (function polishAiSafetyAndErrors() {
     const _prevEngine = callAiEngine;
@@ -2791,896 +2788,24 @@ pullGardenFromCloud(true);
         return await _prevDirect(model, safePayload);
     };
 })();
-</script> 
-<script>
-        /* BỘ SƯU TẬP 35 KHUNG */
-        .uframe-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(126px, 1fr)); gap:9px; margin-top:10px; }
-        .uframe-card {
-            padding:10px 8px; border-radius:16px; border:1.5px solid rgba(255,215,240,0.28);
-            background:rgba(255,255,255,0.07); text-align:center; cursor:pointer; font-family:inherit; color:inherit;
-            display:flex; flex-direction:column; align-items:center; gap:5px;
-        }
-        body.hub-light .uframe-card { background:rgba(255,255,255,0.85); border-color:#eac7e6; }
-        .uframe-card.locked { opacity:0.45; cursor:default; }
-        .uframe-card.equipped { border-color:#fde047; box-shadow:0 0 0 2px rgba(253,224,71,0.5); background:rgba(253,224,71,0.16); }
-        .uframe-rarity { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.14); }
-        body.hub-light .uframe-rarity { background:#fce7f3; color:#831843; }
-
-        /* BONG BÓNG USER TRONG PHÒNG CHAT KÈM KHUNG AVATAR */
-        .rp-user-head { display:flex; align-items:center; gap:7px; margin-bottom:5px; font-size:11.5px; font-weight:700; }
-
-        /* GACHA UI */
-        .gacha-rate-bar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; font-size:11.5px; font-weight:700; }
-        .gacha-rate-pill { padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,215,240,0.32); }
-        .gacha-rate-pill.rare { border-color:#fde047; color:#fef08a; background:rgba(253,224,71,0.14); }
-        body.hub-light .gacha-rate-pill.rare { color:#9a5b00; background:#fef3c7; border-color:#f59e0b; }
-        .gacha-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
-        .gacha-cell {
-            border-radius:16px; padding:9px 6px; min-height:80px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-            background:rgba(255,255,255,0.09); border:2px solid rgba(255,215,240,0.26); text-align:center; font-size:11px; font-weight:700;
-        }
-        .gacha-cell.is-rare-slot { border-color:rgba(253,224,71,0.55); background:rgba(253,224,71,0.1); }
-        body.hub-light .gacha-cell { background:rgba(255,255,255,0.88); border-color:#eac7e6; color:#6b3d64; }
-        body.hub-light .gacha-cell.is-rare-slot { background:#fffbeb; border-color:#fbbf24; }
-        .gacha-cell.active { border-color:#fde047 !important; background:linear-gradient(135deg, rgba(253,224,71,0.38), rgba(244,114,182,0.38)) !important; transform:scale(1.05); box-shadow:0 0 16px rgba(253,224,71,0.6); }
-        .gacha-cell-ico { font-size:23px; line-height:1.1; }
-        .gacha-cell-ico img { width:34px; height:34px; object-fit:contain; border-radius:8px; display:block; }
-        .gacha-spin-btn { border-radius:18px; border:2px solid #fff; cursor:pointer; font-family:inherit; background:linear-gradient(135deg, #ffd475, #f472b6, #a855f7); color:#fff; font-weight:700; font-size:13px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; box-shadow:0 6px 18px rgba(244,114,182,0.45); }
-        .gacha-spin-btn:disabled, .gacha-x5-btn:disabled { opacity:0.6; cursor:wait; }
-        .gacha-x5-btn { display:block; width:100%; padding:10px; border-radius:999px; border:1.5px solid #fde047; background:linear-gradient(135deg, rgba(168,85,247,0.75), rgba(236,72,153,0.75)); color:#fff; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; margin-bottom:10px; }
-        .gacha-result-box { padding:10px 12px; border-radius:14px; margin-bottom:10px; text-align:center; background:rgba(255,220,145,0.16); border:1px dashed rgba(255,220,145,0.55); font-size:12.8px; line-height:1.55; display:none; }
-    `;
-    document.head.appendChild(css);
-
-    /* === TỰ ĐỘNG TÁCH NỀN THÔNG MINH (TRẮNG / ĐEN / CARO + LƯỚI 3x6 & 3x4) === */
-    const cutCache = {};
-    const pendingJobs = {};
-    function isValidUrl(u) { return u && u.startsWith("http"); }
-
-    function processCutout(url, opts, cb) {
-        if (!isValidUrl(url)) return;
-        const cKey = url + "|" + opts.mode + "|" + (opts.cols || 1) + "x" + (opts.rows || 1);
-        if (cutCache[cKey]) return cb(cutCache[cKey]);
-        if (pendingJobs[cKey]) { pendingJobs[cKey].push(cb); return; }
-        pendingJobs[cKey] = [cb];
-
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = function() {
-            try {
-                const W = img.width;
-                const H = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
-                const cv = document.createElement("canvas");
-                cv.width = W; cv.height = H;
-                const ctx = cv.getContext("2d");
-                ctx.drawImage(img, 0, 0, W, H, 0, 0, W, H);
-                const imgData = ctx.getImageData(0, 0, W, H), d = imgData.data;
-                const visited = new Uint8Array(W * H), q = new Int32Array(W * H);
-
-                const isBg = (idx) => {
-                    const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2], a = d[p+3];
-                    if (a < 20) return true;
-                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
-                    const diff = mx - mn;
-                    if (opts.mode === "white") return mn > 220 && diff < 28;
-                    if (opts.mode === "black") return mx < 42 && diff < 26;
-                    if (opts.mode === "checker") return mn > 182 && diff < 18;
-                    return false;
-                };
-                const feather = (idx) => {
-                    const p = idx * 4, r = d[p], g = d[p+1], b = d[p+2];
-                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
-                    const diff = mx - mn;
-                    if (opts.mode === "white" && mn > 200 && diff < 34) d[p+3] = Math.max(0, Math.round((222 - mn) * 8));
-                    if (opts.mode === "black" && mx < 68 && diff < 32) d[p+3] = Math.max(0, Math.round((mx - 36) * 7));
-                };
-
-                const cols = opts.cols || 1, rows = opts.rows || 1;
-                for (let row = 0; row < rows; row++) {
-                    for (let col = 0; col < cols; col++) {
-                        const x0 = Math.floor(col * W / cols), x1 = Math.floor((col + 1) * W / cols);
-                        const y0 = Math.floor(row * H / rows), y1 = Math.floor((row + 1) * H / rows);
-                        let hd = 0, tl = 0;
-                        const push = (x, y) => {
-                            if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
-                            const idx = y * W + x; if (visited[idx]) return;
-                            if (isBg(idx)) { visited[idx] = 1; q[tl++] = idx; } else feather(idx);
-                        };
-                        for (let x = x0; x < x1; x++) { push(x, y0); push(x, y1 - 1); }
-                        for (let y = y0; y < y1; y++) { push(x0, y); push(x1 - 1, y); }
-                        const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
-                        for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) push(cx + dx, cy + dy);
-                        while (hd < tl) {
-                            const c = q[hd++]; d[c * 4 + 3] = 0;
-                            const x = c % W, y = (c - x) / W;
-                            if (x > x0) push(x - 1, y); if (x + 1 < x1) push(x + 1, y);
-                            if (y > y0) push(x, y - 1); if (y + 1 < y1) push(x, y + 1);
-                        }
-                    }
-                }
-                ctx.putImageData(imgData, 0, 0);
-                const png = cv.toDataURL("image/png");
-                cutCache[cKey] = png;
-                pendingJobs[cKey].forEach(fn => fn(png));
-                delete pendingJobs[cKey];
-            } catch {
-                delete pendingJobs[cKey];
-            }
-        };
-        img.onerror = () => { delete pendingJobs[cKey]; };
-        img.src = url;
-    }
-
-    /* === XÂY DỰNG DANH SÁCH 35 KHUNG HỒ SƠ USER (TỔNG TỶ LỆ 10%) === */
-    const SHEETS = {
-        s1: { url: FRAME_URLS.anh1_trang_anh_dao, mode: "white",   cols: 1, rows: 1 },
-        s2: { url: FRAME_URLS.anh2_no_hong_ren,   mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
-        s3: { url: FRAME_URLS.anh3_hoang_gia,     mode: "black",   cols: 1, rows: 1 },
-        s4: { url: FRAME_URLS.anh4_vu_tru,        mode: "black",   cols: 1, rows: 1 },
-        s5: { url: FRAME_URLS.anh5_rong_tim,      mode: "checker", cols: 1, rows: 1 },
-        s6: { url: FRAME_URLS.anh6_to_18_hong,    mode: "white",   cols: 3, rows: 6 },
-        s7: { url: FRAME_URLS.anh7_to_12_giap,    mode: "black",   cols: 3, rows: 4 }
-    };
-
-    const USER_FRAMES = [
-        { id: "uf_s1", name: "Trăng Hoa Anh Đào",  rarity: "SIÊU HIẾM • 0.5%", ico: "🌸", sheet: "s1", cell: 0, weight: 0.5, slot: 7 },
-        { id: "uf_s2", name: "Nơ Ren Trái Tim",    rarity: "SIÊU HIẾM • 0.5%", ico: "🎀", sheet: "s2", cell: 0, weight: 0.5, slot: 7 },
-        { id: "uf_s3", name: "Hoàng Gia Ngọc Bướm",rarity: "SIÊU HIẾM • 0.4%", ico: "👑", sheet: "s3", cell: 0, weight: 0.4, slot: 7 },
-        { id: "uf_s4", name: "Vũ Trụ Phi Hành",    rarity: "SIÊU HIẾM • 0.3%", ico: "🪐", sheet: "s4", cell: 0, weight: 0.3, slot: 7 },
-        { id: "uf_s5", name: "Rồng Tím Ánh Trăng", rarity: "SIÊU HIẾM • 0.3%", ico: "🐉", sheet: "s5", cell: 0, weight: 0.3, slot: 7 }
-    ];
-    for (let i = 0; i < 18; i++) {
-        USER_FRAMES.push({ id: `uf_p${i + 1}`, name: `Hồng Pastel #${i + 1}`, rarity: "Hiếm • 0.25%", ico: "🩷", sheet: "s6", cell: i, weight: 0.25, slot: 3 });
-    }
-    const ZODIAC_NAMES = ["Tý (Chuột)", "Sửu (Bò)", "Dần (Hổ)", "Mão (Thỏ)", "Thìn (Rồng)", "Tỵ (Rắn)", "Ngọ (Ngựa)", "Mùi (Cừu)", "Thân (Khỉ)", "Dậu (Gà)", "Tuất (Chó)", "Hợi (Heo)"];
-    for (let i = 0; i < 12; i++) {
-        USER_FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC_NAMES[i]}`, rarity: "Sử Thi • 0.29%", ico: "🐾", sheet: "s7", cell: i, weight: 3.5 / 12, slot: 3 });
-    }
-
-    /* 11 MÓN QUÀ TẶNG CHAR (TỔNG ĐÚNG 90%) */
-    const FOOD_PRIZES = [
-        { id: "f1",  name: "Pudding",      ico: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg", weight: 15, slot: 0 },
-        { id: "f2",  name: "Bánh ngọt",    ico: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg", weight: 13, slot: 1 },
-        { id: "f4",  name: "Trà",          ico: "https://i.postimg.cc/VdYXF1Jk/IMG-5504.jpg", weight: 12, slot: 1 },
-        { id: "f5",  name: "Kikats",       ico: "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg", weight: 12, slot: 2 },
-        { id: "f6",  name: "Pockys",       ico: "https://i.postimg.cc/HVpbtHrH/IMG-5506.jpg", weight: 10, slot: 2 },
-        { id: "f7",  name: "Mì",           ico: "https://i.postimg.cc/jLsyhKD0/IMG-5507.jpg", weight: 9,  slot: 4 },
-        { id: "f8",  name: "Nước dâu",     ico: "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg", weight: 7,  slot: 4 },
-        { id: "f10", name: "Trà mèo",      ico: "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg", weight: 5,  slot: 5 },
-        { id: "f3",  name: "Kẹo động",     ico: "https://i.postimg.cc/w76DkH17/IMG-5503.gif", weight: 3,  slot: 5 },
-        { id: "f11", name: "Mochi động",   ico: "https://i.postimg.cc/crsfcZr5/IMG-5511.gif", weight: 2,  slot: 6 },
-        { id: "f12", name: "Pudding động", ico: "https://i.postimg.cc/5j5wvj2c/IMG-5512.gif", weight: 2,  slot: 6 }
-    ];
-
-    const uFrameKey = () => `khuVuon_userFrames_${currentUser.username}`;
-    const uEquipKey = () => `khuVuon_equippedUFrame_${currentUser.username}`;
-    const uAvtKey = () => `khuVuon_userAvatar_${currentUser.username}`;
-    const getOwnedFrames = () => { try { return JSON.parse(localStorage.getItem(uFrameKey()) || "[]") || []; } catch { return []; } };
-    const getEquippedFrame = () => USER_FRAMES.find(f => f.id === (localStorage.getItem(uEquipKey()) || "")) || null;
-    const getUserAvt = () => (localStorage.getItem(uAvtKey()) || "").trim() || "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
-
-    function applyFrameToRingEl(ringEl, frameObj) {
-        if (!ringEl || !frameObj) return;
-        const sh = SHEETS[frameObj.sheet];
-        if (!sh || !isValidUrl(sh.url)) {
-            ringEl.style.backgroundImage = "none";
-            ringEl.style.border = "2.5px solid #f9a8d4";
-            ringEl.style.borderRadius = "50%";
-            return;
-        }
-        ringEl.style.border = "none";
-        ringEl.style.borderRadius = "0";
-        const cols = sh.cols || 1, rows = sh.rows || 1;
-        ringEl.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
-        const col = frameObj.cell % cols, row = Math.floor(frameObj.cell / cols);
-        const px = cols > 1 ? (col * 100 / (cols - 1)) : 0;
-        const py = rows > 1 ? (row * 100 / (rows - 1)) : 0;
-        ringEl.style.backgroundPosition = `${px}% ${py}%`;
-        processCutout(sh.url, sh, png => { ringEl.style.backgroundImage = `url("${png}")`; });
-    }
-
-    function buildUserFramedAvatar(frameObj, sizePx = 76) {
-        const box = document.createElement("div");
-        box.className = "uframe-box";
-        box.style.width = sizePx + "px";
-        box.style.height = sizePx + "px";
-        const avt = document.createElement("img");
-        avt.className = "uframe-avt"; avt.src = getUserAvt(); avt.alt = "";
-        box.appendChild(avt);
-        if (frameObj) {
-            const ring = document.createElement("div");
-            ring.className = "uframe-ring";
-            box.appendChild(ring);
-            applyFrameToRingEl(ring, frameObj);
-        }
-        return box;
-    }
-
-    /* === TẠO TRANG WEB RIÊNG CHO HỒ SƠ NGƯỜI CHƠI (#personaScreen) === */
-    let pScreen = document.getElementById("personaScreen");
-    if (!pScreen) {
-        pScreen = document.createElement("section");
-        pScreen.className = "screen";
-        pScreen.id = "personaScreen";
-        pScreen.innerHTML = `
-            <div class="hub-starfall" aria-hidden="true"></div>
-            <header class="hub-navbar">
-                <div class="hub-navbar-inner">
-                    <div class="hub-brand">
-                        <button type="button" class="rp-back-btn" id="psBackBtn">← Quay lại</button>
-                        <span class="hub-brand-title">Hồ Sơ Người Chơi ✨</span>
-                    </div>
-                    <div class="nav-actions">
-                        <button type="button" class="nav-pill-btn" id="psGoGachaBtn">🎰 Săn Khung Gacha</button>
-                        <button type="button" class="nav-circle-btn" id="psThemeBtn" title="Đổi Sáng / Tối">
-                            <img class="nav-circle-img" src="https://i.postimg.cc/2VYZ8Tz6/IMG-5482.jpg" alt="Sáng/Tối">
-                        </button>
-                    </div>
-                </div>
-            </header>
-            <div class="persona-shell">
-                <div class="persona-card-box">
-                    <div class="persona-hero">
-                        <div id="psHeroAvatarSlot"></div>
-                        <div style="min-width:180px;flex:1;text-align:left;">
-                            <div style="font-size:18px;font-weight:700;" id="psHeroName">Khách</div>
-                            <div style="font-size:12.5px;opacity:0.86;margin-top:3px;" id="psHeroFrameInfo">Chưa trang bị khung</div>
-                            <div style="font-size:11.5px;opacity:0.75;margin-top:4px;" id="psHeroAccount"></div>
-                        </div>
-                    </div>
-                    <div class="field-label">Link ảnh đại diện của bạn (tuỳ chọn):</div>
-                    <input type="url" id="psAvatarInput" class="modal-input" placeholder="Dán link ảnh https://... (để trống dùng ảnh mặc định)">
-                    <div class="field-label">Tên nhân vật của bạn:</div>
-                    <input type="text" id="psNameInput" class="modal-input" placeholder="Ví dụ: Tiểu Bạch, Lâm Hiên...">
-                    <div class="field-label">Giới tính & Cách xưng hô:</div>
-                    <input type="text" id="psGenderInput" class="modal-input" placeholder="Ví dụ: Nữ (xưng em/ta - gọi chàng/ngươi)...">
-                    <div class="field-label">Ngoại hình, thân phận & tính cách:</div>
-                    <textarea id="psBioInput" class="modal-textarea" rows="4" placeholder="Ví dụ: Tiểu thư phủ Thừa tướng, tính tình tinh nghịch..."></textarea>
-                    <div class="actions"><button type="button" class="btn sm" id="psSaveBtn">Lưu Hồ Sơ ✦</button></div>
-                </div>
-
-                <div class="persona-card-box">
-                    <h3 style="text-align:center;font-size:17px;margin-bottom:4px;">🖼️ Bộ Sưu Tập Khung Hồ Sơ (35 Khung)</h3>
-                    <p class="subnote" style="text-align:center;font-size:12.5px;opacity:0.85;">Quay Gacha (tỷ lệ 10%) để mở khóa — bấm vào khung đã có để trang bị ngay!</p>
-                    <div class="uframe-grid" id="psFramesGrid"></div>
-                </div>
-            </div>
-        `;
-        const shopEl = document.getElementById("shopScreen");
-        if (shopEl && shopEl.parentNode) shopEl.parentNode.insertBefore(pScreen, shopEl.nextSibling);
-        else document.body.appendChild(pScreen);
-    }
-
-    let returnFromPersona = "charHub";
-    function renderPersonaHero() {
-        const eq = getEquippedFrame();
-        const p = typeof getPersona === "function" ? getPersona() : {};
-        const slot = document.getElementById("psHeroAvatarSlot");
-        slot.innerHTML = "";
-        slot.appendChild(buildUserFramedAvatar(eq, 96));
-        document.getElementById("psHeroName").textContent = p.name || currentUser.name;
-        document.getElementById("psHeroFrameInfo").textContent = eq ? `${eq.ico} Đang đeo: ${eq.name} (${eq.rarity})` : "Chưa đeo khung — Quay 🎰 Gacha để săn nhé!";
-        document.getElementById("psHeroAccount").textContent = `Tài khoản: @${currentUser.username}`;
-    }
-
-    function renderFramesGrid(containerId) {
-        const box = document.getElementById(containerId); if (!box) return;
-        const owned = getOwnedFrames(), eq = getEquippedFrame();
-        box.innerHTML = "";
-        USER_FRAMES.forEach(f => {
-            const has = owned.includes(f.id) || currentUser.isAdmin;
-            const isEq = eq && eq.id === f.id;
-            const card = document.createElement("button");
-            card.type = "button";
-            card.className = `uframe-card ${has ? "" : "locked"} ${isEq ? "equipped" : ""}`;
-            card.appendChild(buildUserFramedAvatar(has ? f : null, 58));
-            const title = document.createElement("div");
-            title.style.fontSize = "11.5px"; title.style.fontWeight = "700";
-            title.textContent = `${f.ico} ${f.name}`;
-            const badge = document.createElement("span");
-            badge.className = "uframe-rarity";
-            badge.textContent = isEq ? "✅ Đang đeo" : (has ? f.rarity : "🔒 " + f.rarity);
-            card.appendChild(title); card.appendChild(badge);
-            card.addEventListener("click", () => {
-                if (!has) return showToast(`Khung "${f.name}" (${f.rarity}) chưa mở khóa — quay Gacha để săn nhé!`);
-                if (isEq) { localStorage.removeItem(uEquipKey()); showToast("Đã tháo khung hồ sơ!"); }
-                else { localStorage.setItem(uEquipKey(), f.id); showToast(`${f.ico} Đã trang bị: ${f.name}!`); }
-                renderPersonaHero();
-                renderFramesGrid("psFramesGrid");
-                renderFramesGrid("uframeCollection");
-                syncUserFrameBadges();
-            });
-            box.appendChild(card);
-        });
-    }
-
-    function openPersonaPage(fromScreen) {
-        if (typeof window._bumpExploreQuest === "function") window._bumpExploreQuest();
-        if (fromScreen) returnFromPersona = fromScreen;
-        else returnFromPersona = document.getElementById("playRoom")?.classList.contains("active") ? "playRoom" : "charHub";
-
-        document.getElementById("psBackBtn").textContent = returnFromPersona === "playRoom" ? "← Quay lại Phòng Chat" : "← Quay lại Khu Vườn";
-        const p = typeof getPersona === "function" ? getPersona() : {};
-        document.getElementById("psAvatarInput").value = localStorage.getItem(uAvtKey()) || "";
-        document.getElementById("psNameInput").value = p.name || "";
-        document.getElementById("psGenderInput").value = p.gender || "";
-        document.getElementById("psBioInput").value = p.bio || "";
-        renderPersonaHero();
-        renderFramesGrid("psFramesGrid");
-        showScreen("personaScreen");
-        try { history.replaceState(null, "", "#persona"); } catch {}
-    }
-
-    document.getElementById("psBackBtn").addEventListener("click", () => {
-        try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-        showScreen(returnFromPersona);
-    });
-    document.getElementById("psThemeBtn").addEventListener("click", toggleHubTheme);
-    document.getElementById("psGoGachaBtn").addEventListener("click", () => {
-        document.getElementById("openShopHubBtn")?.click();
-        setTimeout(() => document.querySelector('#shopTabRow .coin-tab-btn[data-stab="gacha"]')?.click(), 60);
-    });
-    document.getElementById("psSaveBtn").addEventListener("click", () => {
-        const avt = document.getElementById("psAvatarInput").value.trim();
-        if (avt) localStorage.setItem(uAvtKey(), avt); else localStorage.removeItem(uAvtKey());
-        if (typeof savePersona === "function") {
-            savePersona({
-                name: document.getElementById("psNameInput").value.trim(),
-                gender: document.getElementById("psGenderInput").value.trim(),
-                bio: document.getElementById("psBioInput").value.trim()
-            });
-        }
-        renderPersonaHero();
-        syncUserFrameBadges();
-        showToast("Đã lưu Hồ Sơ Người Chơi! ♡");
-    });
-
-    /* GHI ĐÈ NÚT HỒ SƠ Ở TRANG CHỦ & MENU PHÒNG CHAT ĐỂ MỞ SANG TRANG RIÊNG */
-    openPersonaModal = () => openPersonaPage();
-    const hubPBtn = document.getElementById("openPersonaHubBtn");
-    if (hubPBtn) {
-        const cl = hubPBtn.cloneNode(true);
-        hubPBtn.parentNode.replaceChild(cl, hubPBtn);
-        cl.addEventListener("click", () => openPersonaPage("charHub"));
-    }
-
-    /* HIỂN THỊ KHUNG USER Ở BONG BÓNG CHAT USER & TÊN TRÊN MENU */
-    function syncUserFrameBadges() {
-        const eq = getEquippedFrame();
-        const authBtn = document.getElementById("userAuthBtn");
-        if (authBtn && currentUser.username !== "guest") {
-            const base = `👤 ${currentUser.name} (${currentUser.isAdmin ? "Admin" : "Thành viên"})`;
-            authBtn.textContent = eq ? `${eq.ico} ${base}` : base;
-        }
-        if (typeof renderRpMessages === "function" && activeRpChar) renderRpMessages();
-    }
-
-    const _ufRender = renderRpMessages;
-    renderRpMessages = function() {
-        _ufRender();
-        const eq = getEquippedFrame();
-        const p = typeof getPersona === "function" ? getPersona() : {};
-        const uName = p.name || currentUser.name;
-        rpMessagesEl.querySelectorAll(".rp-bubble.user").forEach(b => {
-            if (!b.querySelector(".rp-user-head")) {
-                const head = document.createElement("div");
-                head.className = "rp-user-head";
-                if (eq) head.appendChild(buildUserFramedAvatar(eq, 34));
-                const lb = document.createElement("span");
-                lb.textContent = eq ? `${uName} • ${eq.name}` : uName;
-                head.appendChild(lb);
-                b.insertBefore(head, b.firstChild);
-            }
-        });
-    };
-
-    /* === GACHA TAB TRONG QUÁN QUÀ (90% QUÀ CHAR / 10% KHUNG USER) === */
-    const VISUAL_SLOTS = [
-        { label: "Pudding",         ico: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg", rare: false },
-        { label: "Bánh & Trà",      ico: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg", rare: false },
-        { label: "Bánh Kẹo",        ico: "https://i.postimg.cc/w76DkH1T/IMG-5505.jpg", rare: false },
-        { label: "Khung Hiếm (8%)",  ico: "🐾", rare: true },
-        { label: "Mì & Nước Dâu",   ico: "https://i.postimg.cc/JG1jQmG9/IMG-5508.jpg", rare: false },
-        { label: "Trà Mèo & Kẹo",   ico: "https://i.postimg.cc/1f9DKPf2/IMG-5510.jpg", rare: false },
-        { label: "Quà Động Hiếm",   ico: "https://i.postimg.cc/crsfcZr5/IMG-5511.gif", rare: false },
-        { label: "Khung SSR (2%)",  ico: "👑", rare: true }
-    ];
-    const RING_TO_GRID = [0, 1, 2, 5, 8, 7, 6, 3];
-
-    const tabRow = document.getElementById("shopTabRow");
-    const glassCard = document.querySelector("#shopScreen .shop-glass-card");
-    if (tabRow && glassCard && !document.getElementById("shopPanelGacha")) {
-        const gBtn = document.createElement("button");
-        gBtn.type = "button"; gBtn.className = "coin-tab-btn"; gBtn.dataset.stab = "gacha";
-        gBtn.textContent = `🎰 Gacha (${COST_1} Xu)`;
-        const adm = document.getElementById("shopAdminTabBtn");
-        if (adm) tabRow.insertBefore(gBtn, adm); else tabRow.appendChild(gBtn);
-
-        const panel = document.createElement("div");
-        panel.id = "shopPanelGacha"; panel.style.display = "none";
-        panel.innerHTML = `
-            <div class="gacha-rate-bar">
-                <span class="gacha-rate-pill">🎁 Quà tặng Char: <b>90%</b></span>
-                <span class="gacha-rate-pill rare">👑 Khung Hồ Sơ User: <b>10% (Siêu hiếm)</b></span>
-            </div>
-            <div class="gacha-result-box" id="gachaResultBox"></div>
-            <div class="gacha-grid" id="gachaGrid"></div>
-            <button type="button" class="gacha-x5-btn" id="gachaSpin5Btn">✨ QUAY x5 LẦN (${COST_5} Xu — Tiết kiệm 20 Xu) ✨</button>
-            <div style="margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);text-align:center;">
-                <div style="font-size:13px;font-weight:700;">🖼️ Khung đã mở khóa (bấm để trang bị):</div>
-                <div class="uframe-grid" id="uframeCollection"></div>
-            </div>
-        `;
-        glassCard.appendChild(panel);
-
-        const gridEl = document.getElementById("gachaGrid");
-        const cellEls = new Array(9);
-        for (let g = 0; g < 9; g++) {
-            if (g === 4) {
-                const b = document.createElement("button");
-                b.type = "button"; b.className = "gacha-spin-btn"; b.id = "gachaSpinBtn";
-                b.innerHTML = `<span style="font-size:20px;">🎰</span><span>QUAY x1</span><small style="font-size:10.5px;">${COST_1} Xu</small>`;
-                gridEl.appendChild(b); cellEls[4] = b;
-            } else {
-                const vs = VISUAL_SLOTS[RING_TO_GRID.indexOf(g)];
-                const c = document.createElement("div");
-                c.className = "gacha-cell" + (vs.rare ? " is-rare-slot" : "");
-                c.innerHTML = `<div class="gacha-cell-ico">${vs.ico.startsWith("http") ? `<img src="${vs.ico}" alt="">` : vs.ico}</div><div>${escapeHtml(vs.label)}</div>`;
-                gridEl.appendChild(c); cellEls[g] = c;
-            }
-        }
-
-        const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-        async function ecoWrite(path, obj) {
-            const base = typeof getCloudUrl === "function" ? getCloudUrl() : ""; if (!base) return;
-            try { await fetch(`${base}/khuVuonEconomy/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); } catch {}
-        }
-        function refreshCoins(val) {
-            const txt = currentUser.isAdmin ? "∞ Vô hạn Xu (Admin)" : `${val} Xu`;
-            const b = document.getElementById("openShopHubBtn"); if (b) b.innerHTML = `<span>🛍 Quán Quà & Nhiệm Vụ (<strong>${txt}</strong>) ✨</span>`;
-            const sb = document.getElementById("shopScreenBal"); if (sb) sb.textContent = `🪙 Số dư: ${txt}`;
-            const bb = document.getElementById("bagCoinBal"); if (bb) bb.textContent = `🪙 Số dư: ${txt}`;
-        }
-        function rollOne() {
-            if (Math.random() * 100 < 90) {
-                let x = Math.random() * 90;
-                for (const f of FOOD_PRIZES) { x -= f.weight; if (x <= 0) return { kind: "food", item: f }; }
-                return { kind: "food", item: FOOD_PRIZES[0] };
-            } else {
-                let x = Math.random() * 10;
-                for (const uf of USER_FRAMES) { x -= uf.weight; if (x <= 0) return { kind: "frame", item: uf }; }
-                return { kind: "frame", item: USER_FRAMES[0] };
-            }
-        }
-
-        let spinning = false;
-        function runGacha(times) {
-            if (spinning) return;
-            const cost = times === 5 ? COST_5 : COST_1;
-            const cKey = `khuVuon_coins_${currentUser.username}`, bKey = `khuVuon_bag_${currentUser.username}`;
-            let cur = currentUser.isAdmin ? Infinity : Math.max(0, Number(localStorage.getItem(cKey) ?? 20) || 0);
-            if (!currentUser.isAdmin && cur < cost) return showToast(`Cần ${cost} Xu (bạn có ${cur} Xu). Qua tab 🎯 Nhiệm Vụ nhận Xu nhé!`);
-            if (!currentUser.isAdmin) { cur -= cost; localStorage.setItem(cKey, String(cur)); refreshCoins(cur); }
-
-            const res = []; for (let i = 0; i < times; i++) res.push(rollOne());
-            const targetSlot = res[res.length - 1].item.slot;
-            document.getElementById("gachaResultBox").style.display = "none";
-            spinning = true;
-            document.getElementById("gachaSpinBtn").disabled = true;
-            document.getElementById("gachaSpin5Btn").disabled = true;
-
-            const total = (times === 5 ? 16 : 24) + targetSlot;
-            let step = 0;
-            function tick() {
-                RING_TO_GRID.forEach(g => cellEls[g].classList.remove("active"));
-                cellEls[RING_TO_GRID[step % 8]].classList.add("active");
-                if (step < total) { step++; const p = step / total; setTimeout(tick, 45 + Math.round(p * p * 180)); }
-                else finishGacha(res, cKey, bKey, cur);
-            }
-            tick();
-        }
-
-        async function finishGacha(res, cKey, bKey, cur) {
-            let bag = {}; try { bag = JSON.parse(localStorage.getItem(bKey) || "{}") || {}; } catch {}
-            let owned = getOwnedFrames(), finalCoins = cur;
-            const lines = [];
-            res.forEach(r => {
-                if (r.kind === "food") {
-                    bag[r.item.id] = (bag[r.item.id] || 0) + 1;
-                    lines.push(`🎁 Quà: <b>${r.item.name}</b>`);
-                } else {
-                    const f = r.item;
-                    if (!owned.includes(f.id)) { owned.push(f.id); lines.push(`${f.ico} <b>TRÚNG KHUNG SIÊU HIẾM: ${f.name}</b>!`); }
-                    else { if (!currentUser.isAdmin) finalCoins += 25; lines.push(`${f.ico} Trùng ${f.name} → Hoàn <b>+25 Xu</b>`); }
-                }
-            });
-            localStorage.setItem(bKey, JSON.stringify(bag));
-            localStorage.setItem(uFrameKey(), JSON.stringify(owned));
-            if (!currentUser.isAdmin) localStorage.setItem(cKey, String(finalCoins));
-            if (!currentUser.isAdmin && currentUser.username !== "guest") {
-                await Promise.all([
-                    ecoWrite(`bags/${safeKey(currentUser.username)}`, bag),
-                    ecoWrite(`wallets/${safeKey(currentUser.username)}`, { username: currentUser.username, name: currentUser.name, coins: finalCoins, updatedAt: Date.now() })
-                ]);
-            }
-            refreshCoins(finalCoins);
-            renderFramesGrid("uframeCollection");
-            const rb = document.getElementById("gachaResultBox");
-            rb.innerHTML = lines.join("<br>"); rb.style.display = "block";
-            showToast(res.some(r => r.kind === "frame") ? "👑 CHÚC MỪNG! Trúng Khung Hồ Sơ hiếm!" : "🎁 Đã nhận quà vào Túi Quà!");
-            spinning = false;
-            document.getElementById("gachaSpinBtn").disabled = false;
-            document.getElementById("gachaSpin5Btn").disabled = false;
-        }
-
-        document.getElementById("gachaSpinBtn").addEventListener("click", () => runGacha(1));
-        document.getElementById("gachaSpin5Btn").addEventListener("click", () => runGacha(5));
-        tabRow.addEventListener("click", e => {
-            const btn = e.target.closest(".coin-tab-btn"); if (!btn) return;
-            if (btn.dataset.stab === "gacha") {
-                ["shopPanelBuy", "shopPanelQuests", "shopPanelRedeem", "shopPanelAdmin"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
-                tabRow.querySelectorAll(".coin-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-                panel.style.display = "block"; renderFramesGrid("uframeCollection");
-            } else { panel.style.display = "none"; gBtn.classList.remove("active"); }
-        });
-        document.getElementById("openShopHubBtn")?.addEventListener("click", () => { panel.style.display = "none"; gBtn.classList.remove("active"); });
-        document.getElementById("bagGoShopBtn")?.addEventListener("click", () => { panel.style.display = "none"; gBtn.classList.remove("active"); });
-    }
-
-    const _ufAuth = updateAuthUI;
-    updateAuthUI = function() { _ufAuth(); syncUserFrameBadges(); };
-    syncUserFrameBadges();
-    if (location.hash === "#persona") openPersonaPage("charHub");
-})();
 </script>
-  <script>
-/* === CHỈ THÊM TAB MUA KHUNG (ADMIN TỰ SET GIÁ XU + ĐỒNG BỘ CLOUD) === */
-(function initBuyFramesAddon() {
-    const tabRow = document.getElementById("shopTabRow");
-    const glassCard = document.querySelector("#shopScreen .shop-glass-card");
-    if (!tabRow || !glassCard || document.getElementById("shopPanelFrames")) return;
-
-    const css = document.createElement("style");
-    css.textContent = `
-        .uframe-price-tag { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(255,215,120,0.22); color:#ffe79e; border:1px solid rgba(255,215,120,0.42); }
-        body.hub-light .uframe-price-tag { background:#fff0c7; color:#8c5412; border-color:#e4be6d; }
-        .uframe-edit-btn {
-            position:absolute; top:5px; right:5px; width:24px; height:24px; border-radius:50%;
-            border:1px solid #96cbff; background:rgba(45,65,115,0.92); color:#d6ecff; font-size:11px;
-            cursor:pointer; display:none; align-items:center; justify-content:center; z-index:4;
-        }
-        body.is-admin .uframe-edit-btn { display:inline-flex; }
-        .admin-batch-bar {
-            display:none; flex-wrap:wrap; gap:6px; justify-content:center; padding:10px; margin-bottom:10px;
-            border-radius:14px; background:rgba(84,182,137,0.18); border:1px dashed rgba(163,247,203,0.5);
-        }
-        body.is-admin .admin-batch-bar { display:flex; }
-        .uframe-card { position:relative; }
-    `;
-    document.head.appendChild(css);
-
-    function extractFrameUrl(key) {
-        const allCode = Array.from(document.scripts).map(s => s.textContent || "").join("\n");
-        const m = allCode.match(new RegExp(key + '\\s*:\\s*["\'](https?:[^"\']+)["\']'));
-        return m ? m[1] : "";
-    }
-
-    const SHEETS = {
-        s1: { url: extractFrameUrl("anh1_trang_anh_dao"), mode: "white",   cols: 1, rows: 1 },
-        s2: { url: extractFrameUrl("anh2_no_hong_ren"),   mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
-        s3: { url: extractFrameUrl("anh3_hoang_gia"),     mode: "black",   cols: 1, rows: 1 },
-        s4: { url: extractFrameUrl("anh4_vu_tru"),        mode: "black",   cols: 1, rows: 1 },
-        s5: { url: extractFrameUrl("anh5_rong_tim"),      mode: "checker", cols: 1, rows: 1 },
-        s6: { url: extractFrameUrl("anh6_to_18_hong"),    mode: "white",   cols: 3, rows: 6 },
-        s7: { url: extractFrameUrl("anh7_to_12_giap"),    mode: "black",   cols: 3, rows: 4 }
-    };
-
-    const FRAMES = [
-        { id: "uf_s1", name: "Trăng Hoa Anh Đào",   ico: "🌸", group: "ssr", sheet: "s1", cell: 0, defPrice: 600 },
-        { id: "uf_s2", name: "Nơ Ren Trái Tim",     ico: "🎀", group: "ssr", sheet: "s2", cell: 0, defPrice: 600 },
-        { id: "uf_s3", name: "Hoàng Gia Ngọc Bướm", ico: "👑", group: "ssr", sheet: "s3", cell: 0, defPrice: 800 },
-        { id: "uf_s4", name: "Vũ Trụ Phi Hành",     ico: "🪐", group: "ssr", sheet: "s4", cell: 0, defPrice: 900 },
-        { id: "uf_s5", name: "Rồng Tím Ánh Trăng",  ico: "🐉", group: "ssr", sheet: "s5", cell: 0, defPrice: 900 }
-    ];
-    for (let i = 0; i < 18; i++) FRAMES.push({ id: `uf_p${i + 1}`, name: `Hồng Pastel #${i + 1}`, ico: "🩷", group: "pink", sheet: "s6", cell: i, defPrice: 200 });
-    const ZODIAC = ["Tý (Chuột)", "Sửu (Bò)", "Dần (Hổ)", "Mão (Thỏ)", "Thìn (Rồng)", "Tỵ (Rắn)", "Ngọ (Ngựa)", "Mùi (Cừu)", "Thân (Khỉ)", "Dậu (Gà)", "Tuất (Chó)", "Hợi (Heo)"];
-    for (let i = 0; i < 12; i++) FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC[i]}`, ico: "🐾", group: "zodiac", sheet: "s7", cell: i, defPrice: 300 });
-
-    const cutCache = {}, pending = {};
-    function cutSheet(url, opts, cb) {
-        if (!url || !url.startsWith("http")) return;
-        const k = url + "|" + opts.mode + "|" + opts.cols + "x" + opts.rows;
-        if (cutCache[k]) return cb(cutCache[k]);
-        if (pending[k]) { pending[k].push(cb); return; }
-        pending[k] = [cb];
-        const img = new Image(); img.crossOrigin = "anonymous";
-        img.onload = function() {
-            try {
-                const W = img.width, H = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
-                const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-                const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, W, H, 0, 0, W, H);
-                const id = ctx.getImageData(0, 0, W, H), d = id.data, vis = new Uint8Array(W * H), q = new Int32Array(W * H);
-                const isBg = i => {
-                    const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
-                    if (d[p+3] < 20) return true;
-                    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
-                    if (opts.mode === "white") return mn > 220 && df < 28;
-                    if (opts.mode === "black") return mx < 42 && df < 26;
-                    if (opts.mode === "checker") return mn > 182 && df < 18;
-                    return false;
-                };
-                for (let row = 0; row < opts.rows; row++) for (let col = 0; col < opts.cols; col++) {
-                    const x0 = Math.floor(col * W / opts.cols), x1 = Math.floor((col + 1) * W / opts.cols);
-                    const y0 = Math.floor(row * H / opts.rows), y1 = Math.floor((row + 1) * H / opts.rows);
-                    let hd = 0, tl = 0;
-                    const ps = (x, y) => { if (x < x0 || x >= x1 || y < y0 || y >= y1) return; const idx = y * W + x; if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; } };
-                    for (let x = x0; x < x1; x++) { ps(x, y0); ps(x, y1 - 1); }
-                    for (let y = y0; y < y1; y++) { ps(x0, y); ps(x1 - 1, y); }
-                    const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
-                    for (let dy = -8; dy <= 8; dy += 4) for (let dx = -8; dx <= 8; dx += 4) ps(cx + dx, cy + dy);
-                    while (hd < tl) { const c = q[hd++]; d[c * 4 + 3] = 0; const x = c % W, y = (c - x) / W; if (x > x0) ps(x - 1, y); if (x + 1 < x1) ps(x + 1, y); if (y > y0) ps(x, y - 1); if (y + 1 < y1) ps(x, y + 1); }
-                }
-                ctx.putImageData(id, 0, 0);
-                const png = cv.toDataURL("image/png"); cutCache[k] = png;
-                pending[k].forEach(fn => fn(png)); delete pending[k];
-            } catch { delete pending[k]; }
-        };
-        img.onerror = () => { delete pending[k]; };
-        img.src = url;
-    }
-
-    const PRICE_KEY = "khuVuon_framePrices";
-    const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-    const uFrameKey = () => `khuVuon_userFrames_${currentUser.username}`;
-    const uEquipKey = () => `khuVuon_equippedUFrame_${currentUser.username}`;
-    const getAvt = () => (localStorage.getItem(`khuVuon_userAvatar_${currentUser.username}`) || "").trim() || "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
-    const getPrices = () => { try { return JSON.parse(localStorage.getItem(PRICE_KEY) || "{}") || {}; } catch { return {}; } };
-    const getPrice = f => { const m = getPrices(); return (typeof m[f.id] === "number" && m[f.id] >= 0) ? Math.floor(m[f.id]) : f.defPrice; };
-    const getOwned = () => { try { return JSON.parse(localStorage.getItem(uFrameKey()) || "[]") || []; } catch { return []; } };
-
-    async function ecoRead(path) {
-        const base = typeof getCloudUrl === "function" ? getCloudUrl() : ""; if (!base) return null;
-        try { const r = await fetch(`${base}/khuVuonEconomy/${path}.json?t=${Date.now()}`); return r.ok ? await r.json() : null; } catch { return null; }
-    }
-    async function ecoWrite(path, obj) {
-        const base = typeof getCloudUrl === "function" ? getCloudUrl() : ""; if (!base) return;
-        try { await fetch(`${base}/khuVuonEconomy/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); } catch {}
-    }
-    function refreshCoins(val) {
-        const txt = currentUser.isAdmin ? "∞ Vô hạn Xu (Admin)" : `${val} Xu`;
-        const b = document.getElementById("openShopHubBtn"); if (b) b.innerHTML = `<span>🛍 Quán Quà & Nhiệm Vụ (<strong>${txt}</strong>) ✨</span>`;
-        const sb = document.getElementById("shopScreenBal"); if (sb) sb.textContent = `🪙 Số dư: ${txt}`;
-        const bb = document.getElementById("bagCoinBal"); if (bb) bb.textContent = `🪙 Số dư: ${txt}`;
-    }
-
-    const framesTabBtn = document.createElement("button");
-    framesTabBtn.type = "button"; framesTabBtn.className = "coin-tab-btn"; framesTabBtn.dataset.stab = "frames";
-    framesTabBtn.textContent = "🖼️ Mua Khung";
-    const gachaBtn = tabRow.querySelector('[data-stab="gacha"]') || document.getElementById("shopAdminTabBtn");
-    if (gachaBtn) tabRow.insertBefore(framesTabBtn, gachaBtn); else tabRow.appendChild(framesTabBtn);
-
-    const panel = document.createElement("div");
-    panel.id = "shopPanelFrames"; panel.style.display = "none";
-    panel.innerHTML = `
-        <div class="admin-batch-bar">
-            <span style="width:100%;text-align:center;font-size:12px;font-weight:700;color:#bbfde0;">👑 Admin Set Giá Nhanh Theo Nhóm (Nhập 0 = Chỉ quay Gacha):</span>
-            <button type="button" class="btn sm js-batch" data-grp="ssr" style="padding:4px 10px;font-size:11.5px;">✏ Giá 5 Khung SSR</button>
-            <button type="button" class="btn sm js-batch" data-grp="pink" style="padding:4px 10px;font-size:11.5px;">✏ Giá 18 Khung Hồng</button>
-            <button type="button" class="btn sm js-batch" data-grp="zodiac" style="padding:4px 10px;font-size:11.5px;">✏ Giá 12 Con Giáp</button>
-        </div>
-        <p class="subnote" style="text-align:center;font-size:12.5px;opacity:0.86;margin-bottom:8px;">Mua trực tiếp Khung Hồ Sơ bằng Xu (Admin bấm ✏ để tự đặt giá từng khung):</p>
-        <div class="uframe-grid" id="shopBuyFramesGrid"></div>
-    `;
-    glassCard.appendChild(panel);
-
-    function renderBuyFrames() {
-        const grid = document.getElementById("shopBuyFramesGrid"); if (!grid) return;
-        const owned = getOwned(), eqId = localStorage.getItem(uEquipKey()) || "";
-        grid.innerHTML = "";
-        FRAMES.forEach(f => {
-            const has = owned.includes(f.id) || currentUser.isAdmin, isEq = eqId === f.id, price = getPrice(f);
-            const card = document.createElement("div");
-            card.className = `uframe-card ${has ? "" : "locked"} ${isEq ? "equipped" : ""}`;
-
-            const edit = document.createElement("button");
-            edit.type = "button"; edit.className = "uframe-edit-btn"; edit.textContent = "✏"; edit.title = "Admin set giá Xu";
-            edit.addEventListener("click", async e => {
-                e.stopPropagation(); if (!currentUser.isAdmin) return;
-                const ans = prompt(`Set giá Xu cho "${f.name}"\n(Nhập 0 nếu chỉ cho quay Gacha, không bán bằng Xu):`, String(price));
-                if (ans === null) return;
-                const np = Math.max(0, Math.floor(Number(ans) || 0)), map = getPrices(); map[f.id] = np;
-                localStorage.setItem(PRICE_KEY, JSON.stringify(map)); await ecoWrite("framePrices", map); renderBuyFrames();
-                showToast(np > 0 ? `✅ Đã đặt giá "${f.name}": ${np} Xu!` : `✅ Đã đặt "${f.name}": Chỉ quay Gacha!`);
-            });
-            card.appendChild(edit);
-
-            const box = document.createElement("div"); box.className = "uframe-box"; box.style.cssText = "width:58px;height:58px;";
-            const avt = document.createElement("img"); avt.className = "uframe-avt"; avt.src = getAvt(); avt.alt = "";
-            const ring = document.createElement("div"); ring.className = "uframe-ring";
-            const sh = SHEETS[f.sheet];
-            if (sh && sh.url) {
-                ring.style.backgroundSize = `${sh.cols * 100}% ${sh.rows * 100}%`;
-                const c = f.cell % sh.cols, r = Math.floor(f.cell / sh.cols);
-                ring.style.backgroundPosition = `${sh.cols > 1 ? c * 100 / (sh.cols - 1) : 0}% ${sh.rows > 1 ? r * 100 / (sh.rows - 1) : 0}%`;
-                cutSheet(sh.url, sh, png => { ring.style.backgroundImage = `url("${png}")`; });
-            } else { ring.style.border = "2.5px solid #f9a8d4"; ring.style.borderRadius = "50%"; }
-            box.appendChild(avt); box.appendChild(ring); card.appendChild(box);
-
-            const title = document.createElement("div"); title.style.cssText = "font-size:11.5px;font-weight:700;"; title.textContent = `${f.ico} ${f.name}`;
-            card.appendChild(title);
-
-            const tag = document.createElement("span");
-            tag.className = has ? "uframe-rarity" : "uframe-price-tag";
-            tag.textContent = isEq ? "✅ Đang đeo" : (has ? "✅ Đã có (Bấm đeo)" : (price <= 0 ? "🎰 Chỉ quay Gacha" : `🪙 Mua: ${price} Xu`));
-            card.appendChild(tag);
-
-            card.addEventListener("click", async () => {
-                if (has) {
-                    if (isEq) { localStorage.removeItem(uEquipKey()); showToast("Đã tháo khung!"); }
-                    else { localStorage.setItem(uEquipKey(), f.id); showToast(`${f.ico} Đã trang bị: ${f.name}!`); }
-                    renderBuyFrames();
-                    if (typeof renderRpMessages === "function" && activeRpChar) renderRpMessages();
-                    return;
-                }
-                if (price <= 0) return showToast(`"${f.name}" không bán bằng Xu — hãy quay 🎰 Gacha nhé!`);
-                const cKey = `khuVuon_coins_${currentUser.username}`, cur = Math.max(0, Number(localStorage.getItem(cKey) ?? 20) || 0);
-                if (cur < price) return showToast(`Cần ${price} Xu để mua "${f.name}" (bạn có ${cur} Xu).`);
-                if (!confirm(`Mua khung "${f.name}" với giá ${price} Xu?`)) return;
-
-                const nextCoins = cur - price, nextOwned = [...getOwned(), f.id];
-                localStorage.setItem(cKey, String(nextCoins));
-                localStorage.setItem(uFrameKey(), JSON.stringify(nextOwned));
-                localStorage.setItem(uEquipKey(), f.id);
-                refreshCoins(nextCoins);
-                if (currentUser.username !== "guest") {
-                    await Promise.all([
-                        ecoWrite(`wallets/${safeKey(currentUser.username)}`, { username: currentUser.username, name: currentUser.name, coins: nextCoins, updatedAt: Date.now() }),
-                        ecoWrite(`userFrames/${safeKey(currentUser.username)}`, nextOwned)
-                    ]);
-                }
-                renderBuyFrames();
-                if (typeof renderRpMessages === "function" && activeRpChar) renderRpMessages();
-                showToast(`🎉 Đã mua & trang bị "${f.name}"! 👑`);
-            });
-            grid.appendChild(card);
-        });
-    }
-
-    panel.querySelectorAll(".js-batch").forEach(btn => {
-        btn.addEventListener("click", async () => {
-            if (!currentUser.isAdmin) return;
-            const grp = btn.dataset.grp, lb = grp === "ssr" ? "5 Khung Siêu Hiếm" : (grp === "pink" ? "18 Khung Hồng Pastel" : "12 Khung Con Giáp");
-            const ans = prompt(`Nhập giá Xu cho cả nhóm "${lb}"\n(Nhập 0 = Chỉ quay Gacha):`, grp === "ssr" ? "600" : (grp === "pink" ? "200" : "300"));
-            if (ans === null) return;
-            const p = Math.max(0, Math.floor(Number(ans) || 0)), map = getPrices();
-            FRAMES.filter(f => f.group === grp).forEach(f => { map[f.id] = p; });
-            localStorage.setItem(PRICE_KEY, JSON.stringify(map)); await ecoWrite("framePrices", map); renderBuyFrames();
-            showToast(`✅ Đã set giá ${lb}: ${p > 0 ? p + " Xu" : "Chỉ quay Gacha"}!`);
-        });
-    });
-
-    tabRow.addEventListener("click", async e => {
-        const btn = e.target.closest(".coin-tab-btn"); if (!btn) return;
-        if (btn.dataset.stab === "frames") {
-            ["shopPanelBuy", "shopPanelQuests", "shopPanelRedeem", "shopPanelAdmin", "shopPanelGacha"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
-            tabRow.querySelectorAll(".coin-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-            panel.style.display = "block";
-            const pCloud = await ecoRead("framePrices"); if (pCloud && typeof pCloud === "object") localStorage.setItem(PRICE_KEY, JSON.stringify(pCloud));
-            renderBuyFrames();
-        } else { panel.style.display = "none"; framesTabBtn.classList.remove("active"); }
-    });
-
-    document.getElementById("openShopHubBtn")?.addEventListener("click", () => { panel.style.display = "none"; framesTabBtn.classList.remove("active"); });
-    document.getElementById("bagGoShopBtn")?.addEventListener("click", () => { panel.style.display = "none"; framesTabBtn.classList.remove("active"); });
-    (async () => {
-        const pCloud = await ecoRead("framePrices"); if (pCloud && typeof pCloud === "object") localStorage.setItem(PRICE_KEY, JSON.stringify(pCloud));
-        if (currentUser.username !== "guest" && !currentUser.isAdmin) {
-            const uf = await ecoRead(`userFrames/${safeKey(currentUser.username)}`);
-            if (Array.isArray(uf)) localStorage.setItem(uFrameKey(), JSON.stringify(Array.from(new Set([...getOwned(), ...uf]))));
-        }
-    })();
-})();
-</script>  
-   <script>
-/* === ĐỔI ICON QUÁN QUÀ & NHIỆM VỤ + TỰ TÁCH NỀN TRẮNG === */
-(function replaceShopAndQuestIcon() {
-    let iconSrc = "https://i.postimg.cc/gJWGsr0x/5f4de5ef4d574fc1aa8c9afc10b6f95e.jpg";
-    const openBtn = document.getElementById("openShopHubBtn");
-    const obs = new MutationObserver(() => applyShopIcon());
-
-    function applyShopIcon() {
-        obs.disconnect();
-        if (openBtn) {
-            if (openBtn.innerHTML.includes("🛍")) {
-                openBtn.innerHTML = openBtn.innerHTML.replace(/🛍\s*/g, "");
-            }
-            let img = openBtn.querySelector(".js-shop-custom-ico");
-            if (!img) {
-                img = document.createElement("img");
-                img.className = "pill-icon-img js-shop-custom-ico";
-                img.alt = "";
-                openBtn.insertBefore(img, openBtn.firstChild);
-            }
-            img.src = iconSrc;
-            obs.observe(openBtn, { childList: true, subtree: true });
-        }
-
-        const shopTitle = document.querySelector("#shopScreen .hub-brand-title");
-        if (shopTitle) {
-            let img2 = shopTitle.querySelector(".js-shop-custom-ico");
-            if (!img2) {
-                shopTitle.textContent = shopTitle.textContent.replace(/🎁/g, "").trim() + " ";
-                img2 = document.createElement("img");
-                img2.className = "nav-pill-icon js-shop-custom-ico";
-                img2.alt = "";
-                shopTitle.appendChild(img2);
-            }
-            img2.src = iconSrc;
-        }
-
-        const bagBtn = document.getElementById("bagGoShopBtn");
-        if (bagBtn) {
-            if (bagBtn.innerHTML.includes("🛍")) {
-                bagBtn.innerHTML = bagBtn.innerHTML.replace(/🛍\s*/g, "");
-            }
-            let img3 = bagBtn.querySelector(".js-shop-custom-ico");
-            if (!img3) {
-                img3 = document.createElement("img");
-                img3.className = "nav-pill-icon js-shop-custom-ico";
-                img3.style.marginRight = "4px";
-                img3.alt = "";
-                bagBtn.insertBefore(img3, bagBtn.firstChild);
-            }
-            img3.src = iconSrc;
-        }
-    }
-
-    applyShopIcon();
-
-    /* Tự tách nền trắng của ảnh icon */
-    const probe = new Image();
-    probe.crossOrigin = "anonymous";
-    probe.onload = function() {
-        try {
-            const W = probe.width, H = probe.height, cv = document.createElement("canvas");
-            cv.width = W; cv.height = H;
-            const ctx = cv.getContext("2d"); ctx.drawImage(probe, 0, 0);
-            const id = ctx.getImageData(0, 0, W, H), d = id.data;
-            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
-            const isW = i => {
-                const p = i * 4, r = d[p], g = d[p+1], b = d[p+2];
-                return Math.min(r, g, b) > 220 && (Math.max(r, g, b) - Math.min(r, g, b)) < 30;
-            };
-            let hd = 0, tl = 0;
-            const ps = (x, y) => {
-                if (x < 0 || x >= W || y < 0 || y >= H) return;
-                const idx = y * W + x;
-                if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
-            };
-            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }   
-    })();
-})();
-</script>
-<script>
+    <script>
 /* === TRANG HỒ SƠ RIÊNG + TỰ TÁCH NỀN 35 KHUNG (TRẮNG/ĐEN/CARO) + GACHA 90/10 === */
 (function initPersonaPageAndFramesGacha() {
     const FRAME_URLS = {
-        anh1_trang_anh_dao: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg", // Trăng hoa anh đào hồng (nền trắng)
-        anh2_no_hong_ren:   "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg", // Nơ hồng ren trái tim (tự cắt dòng chữ đáy)
-        anh3_hoang_gia:     "https://i.postimg.cc/cJNJ9F9N/232a29b32d997ce9d210a321e39fec8e.jpg", // Hoàng gia ngọc trai bướm (nền đen)
-        anh4_vu_tru:        "https://i.postimg.cc/ZqF5162H/5e2c7976af10e5635302219853004ed3.jpg", // Vũ trụ phi hành gia (nền đen)
-        anh5_rong_tim:      "https://i.postimg.cc/G2LmrH1r/d3e5a2452d5cf245c6decac9087cdd8a.jpg", // Rồng tím ánh trăng (nền caro)
-        anh6_to_18_hong:    "https://i.postimg.cc/MT9KGqWD/0e16937c1d52248bf576ef5a8f6d829d.jpg", // Tờ 18 khung hồng pastel (3x6 nền trắng)
-        anh7_to_12_giap:    "https://i.postimg.cc/BbySxpPQ/e19c17f5f1ab52915ce544c405734b79.jpg"  // Tờ 12 khung con giáp (3x4 nền đen)
+        anh1_trang_anh_dao: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg",
+        anh2_no_hong_ren:   "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg",
+        anh3_hoang_gia:     "https://i.postimg.cc/cJNJ9F9N/232a29b32d997ce9d210a321e39fec8e.jpg",
+        anh4_vu_tru:        "https://i.postimg.cc/ZqF5162H/5e2c7976af10e5635302219853004ed3.jpg",
+        anh5_rong_tim:      "https://i.postimg.cc/G2LmrH1r/d3e5a2452d5cf245c6decac9087cdd8a.jpg",
+        anh6_to_18_hong:    "https://i.postimg.cc/MT9KGqWD/0e16937c1d52248bf576ef5a8f6d829d.jpg",
+        anh7_to_12_giap:    "https://i.postimg.cc/BbySxpPQ/e19c17f5f1ab52915ce544c405734b79.jpg"
     };
 
     const COST_1 = 40, COST_5 = 180;
 
     const css = document.createElement("style");
     css.textContent = `
-        /* TRANG HỒ SƠ NGƯỜI CHƠI RIÊNG */
         #personaScreen {
             display:none; position:relative; overflow-x:hidden; flex-direction:column; align-items:center;
             justify-content:flex-start; padding:0 0 92px; color:#f6eeff;
@@ -3709,23 +2834,17 @@ pullGardenFromCloud(true);
         }
         body.hub-light .persona-hero { background:rgba(255,235,248,0.65); border-color:#eac7e6; }
 
-        /* KHUNG HỒ SƠ USER TÁCH NỀN TRONG SUỐT */
-        .uframe-box {
-            position:relative; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center;
-        }
+        .uframe-box { position:relative; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; }
         .uframe-avt {
             position:relative; z-index:1; width:64%; height:64%; border-radius:50%;
             object-fit:cover; background:linear-gradient(135deg,#ffd8ee,#d6b6ff); display:block;
         }
-        .uframe-box.no-frame .uframe-avt {
-            width:88%; height:88%; border:2px solid rgba(255,224,242,0.85);
-        }
+        .uframe-box.no-frame .uframe-avt { width:88%; height:88%; border:2px solid rgba(255,224,242,0.85); }
         .uframe-ring {
             position:absolute; inset:0; z-index:2; pointer-events:none;
             background-repeat:no-repeat; filter:drop-shadow(0 2px 6px rgba(255,165,220,0.45));
         }
 
-        /* BỘ SƯU TẬP 35 KHUNG */
         .uframe-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(126px, 1fr)); gap:9px; margin-top:10px; }
         .uframe-card {
             padding:10px 8px; border-radius:16px; border:1.5px solid rgba(255,215,240,0.28);
@@ -3738,10 +2857,8 @@ pullGardenFromCloud(true);
         .uframe-rarity { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.14); }
         body.hub-light .uframe-rarity { background:#fce7f3; color:#831843; }
 
-        /* BONG BÓNG USER TRONG PHÒNG CHAT KÈM KHUNG AVATAR */
         .rp-user-head { display:flex; align-items:center; gap:7px; margin-bottom:5px; font-size:11.5px; font-weight:700; }
 
-        /* GACHA UI */
         .gacha-rate-bar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; font-size:11.5px; font-weight:700; }
         .gacha-rate-pill { padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,215,240,0.32); }
         .gacha-rate-pill.rare { border-color:#fde047; color:#fef08a; background:rgba(253,224,71,0.14); }
@@ -3764,7 +2881,6 @@ pullGardenFromCloud(true);
     `;
     document.head.appendChild(css);
 
-    /* === TỰ ĐỘNG TÁCH NỀN THÔNG MINH (TRẮNG / ĐEN / CARO + LƯỚI 3x6 & 3x4) === */
     const cutCache = {};
     const pendingJobs = {};
     function isValidUrl(u) { return u && u.startsWith("http"); }
@@ -3845,7 +2961,6 @@ pullGardenFromCloud(true);
         img.src = url;
     }
 
-    /* === XÂY DỰNG DANH SÁCH 35 KHUNG HỒ SƠ USER (TỔNG TỶ LỆ 10%) === */
     const SHEETS = {
         s1: { url: FRAME_URLS.anh1_trang_anh_dao, mode: "white",   cols: 1, rows: 1 },
         s2: { url: FRAME_URLS.anh2_no_hong_ren,   mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
@@ -3871,7 +2986,6 @@ pullGardenFromCloud(true);
         USER_FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC_NAMES[i]}`, rarity: "Sử Thi • 0.29%", ico: "🐾", sheet: "s7", cell: i, weight: 3.5 / 12, slot: 3 });
     }
 
-    /* 11 MÓN QUÀ TẶNG CHAR (TỔNG ĐÚNG 90%) */
     const FOOD_PRIZES = [
         { id: "f1",  name: "Pudding",      ico: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg", weight: 15, slot: 0 },
         { id: "f2",  name: "Bánh ngọt",    ico: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg", weight: 13, slot: 1 },
@@ -3930,7 +3044,6 @@ pullGardenFromCloud(true);
         return box;
     }
 
-    /* === TẠO TRANG WEB RIÊNG CHO HỒ SƠ NGƯỜI CHƠI (#personaScreen) === */
     let pScreen = document.getElementById("personaScreen");
     if (!pScreen) {
         pScreen = document.createElement("section");
@@ -4090,7 +3203,6 @@ pullGardenFromCloud(true);
         showToast("Đã lưu Hồ Sơ Người Chơi! ♡");
     });
 
-    /* GHI ĐÈ NÚT HỒ SƠ Ở TRANG CHỦ & MENU PHÒNG CHAT */
     openPersonaModal = () => openPersonaPage();
     const hubPBtn = document.getElementById("openPersonaHubBtn");
     if (hubPBtn) {
@@ -4108,7 +3220,6 @@ pullGardenFromCloud(true);
         });
     }
 
-    /* HIỂN THỊ KHUNG USER Ở BONG BÓNG CHAT USER & TÊN TRÊN MENU */
     function syncUserFrameBadges() {
         const eq = getEquippedFrame();
         const authBtn = document.getElementById("userAuthBtn");
@@ -4146,7 +3257,6 @@ pullGardenFromCloud(true);
         });
     };
 
-    /* === GACHA TAB TRONG QUÁN QUÀ (90% QUÀ CHAR / 10% KHUNG USER) === */
     const VISUAL_SLOTS = [
         { label: "Pudding",         ico: "https://i.postimg.cc/N5gRxYKK/IMG-5501.jpg", rare: false },
         { label: "Bánh & Trà",      ico: "https://i.postimg.cc/2Vznxm13/IMG-5502.jpg", rare: false },
@@ -4770,7 +3880,7 @@ pullGardenFromCloud(true);
     cleanAvatarInputDisplay();
 })();
 </script>
-    <script>
+ <script>
 /* === THAY ICON CHO 3 NÚT: ĐĂNG NHẬP, NHẬP KEY, CHỐNG LAG === */
 (function replaceNavbarPillIcons() {
     const ICONS = {
@@ -4886,7 +3996,7 @@ pullGardenFromCloud(true);
     cutWhiteBg(ICONS.lag, png => { ICONS.lag = png; applyAll(); });
 })();
 </script>
-    <script>
+<script>
 /* === THAY ICON: XU, MUA QUÀ, NHIỆM VỤ, MUA KHUNG, NHẬP MÃ === */
 (function replaceShopAndCoinIcons() {
     const SHOP_ICONS = {
@@ -5032,7 +4142,7 @@ pullGardenFromCloud(true);
     });
 })();
 </script>
- <script>
+<script>
 /* === SỬA HIỆN 35 KHUNG + TÁCH NỀN KHÔNG BỊ CHẶN CORS + ICON GACHA/SSR/HIẾM + NÚT QUAY x1 === */
 (function fixAllFramesAndGacha() {
     const ICONS = {
@@ -5078,7 +4188,6 @@ pullGardenFromCloud(true);
     `;
     document.head.appendChild(st);
 
-    /* Tải ảnh có tự chuyển sang proxy CORS wsrv.nl nếu iPhone/Safari chặn postimg.cc */
     function cutWithCorsFallback(url, opts, onDone) {
         let triedProxy = false;
         const img = new Image();
@@ -5185,13 +4294,11 @@ pullGardenFromCloud(true);
         const py = rows > 1 ? (row * 100 / (rows - 1)) : 0;
         ring.style.backgroundPosition = `${px}% ${py}%`;
 
-        /* Hiện ảnh gốc dự phòng ngay lập tức để không bao giờ bị trống */
         if (!ring.style.backgroundImage) {
             ring.style.backgroundImage = `url("${sh.url}")`;
             ring.style.mixBlendMode = sh.mode === "black" ? "screen" : (sh.mode === "white" ? "multiply" : "normal");
         }
 
-        /* Thay bằng PNG đã tách nền trong suốt hoàn toàn */
         getSheetCutout(frameObj.sheet, png => {
             ring.style.mixBlendMode = "normal";
             ring.style.backgroundImage = `url("${png}")`;
@@ -5220,7 +4327,6 @@ pullGardenFromCloud(true);
         }
     }
 
-    /* === ICON GACHA, KHUNG SSR, KHUNG HIẾM & NÚT QUAY x1 === */
     function putGachaIcon(btn, sizePx) {
         if (!btn) return;
         Array.from(btn.childNodes).forEach(n => {
@@ -5312,8 +4418,8 @@ pullGardenFromCloud(true);
     cutWithCorsFallback(ICONS.ssr,   { mode: "white", maxSide: 400 }, png => { ICONS.ssr   = png; applyGachaUI(); });
     cutWithCorsFallback(ICONS.rare,  { mode: "white", maxSide: 400 }, png => { ICONS.rare  = png; applyGachaUI(); });
 })();
-</script>  
-   <script>
+</script>
+<script>
 /* === LỆNH TÁCH NỀN ĐỘC LẬP V4 (CHUẨN CẢ NỀN SÁNG & NỀN TỐI + SẠCH CARO) === */
 (function standaloneCutoutBgV4() {
     const SHEETS = {
@@ -5503,7 +4609,7 @@ pullGardenFromCloud(true);
     runCutAll();
 })();
 </script>
- <script>
+<script>
 /* === TỰ ĐỒNG BỘ LỜI CHÀO & SYSTEM MỚI NHẤT TỪ CLOUD KHI VÀO PHÒNG CHAT === */
 (function syncLatestCharGreetingFromCloud() {
     function applyLatestFromCloudToActiveRoom() {
@@ -5551,8 +4657,8 @@ pullGardenFromCloud(true);
         }
     });
 })();
-</script>   
-  <script>
+</script>
+<script>
 /* === HỖ TRỢ KEY AQ. & AIza + HƯỚNG DẪN RESET/ĐỔI GMAIL + TEST KEY + TỰ FALLBACK MODEL === */
 (function enableAqKeysAndUpdateGuideV2() {
     const _origStartsWith = String.prototype.startsWith;
@@ -5566,7 +4672,7 @@ pullGardenFromCloud(true);
     const guideFree = document.getElementById("pkGuideFree");
     if (guideFree) {
         guideFree.innerHTML = `
-            <b>Dùng được ngay 4H & Flash (không cần thẻ ngân hàng):</b>
+            <b>Dùng được ngay các model Flash miễn phí (không cần thẻ ngân hàng):</b>
             <ol>
                 <li>Bấm nút mở <b>Google AI Studio</b> bên dưới rồi đăng nhập Gmail của bạn.</li>
                 <li>Tick đồng ý điều khoản (<i>Terms of Service</i>) nếu là lần đầu vào.</li>
@@ -5628,7 +4734,7 @@ pullGardenFromCloud(true);
             });
         }
     }
-    /* Nâng cấp gọi Google AI: dùng ?key= ổn định + tự thử model Free dự phòng nếu 404/429 */
+
     callGeminiDirect = async function(model, payload) {
         const apiKey = getGoogleAiKey();
         if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) throw new Error("NO_GOOGLE_KEY");
@@ -5643,10 +4749,7 @@ pullGardenFromCloud(true);
             ]
         };
 
-        const isPaid = ["gemini-4-neon", "gemini-4-carbon"].includes(model);
-        const tryList = isPaid
-            ? [model]
-            : [model, ...["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"].filter(m => m !== model)];
+        const tryList = [model, ...["gemini-2.5-flash", "gemini-2.5-flash-lite"].filter(m => m !== model)];
 
         let lastErr = "Lỗi kết nối Google AI Studio.";
         for (let i = 0; i < tryList.length; i++) {
@@ -5679,14 +4782,13 @@ pullGardenFromCloud(true);
                 lastErr = `${m}: ${gMsg || resp.status}`;
                 continue;
             }
-            if (resp.status === 429) throw new Error(isPaid ? "Model Neon/Carbon cần Key trả phí (Paid Tier), hoặc đã quá lượt. Hãy đổi sang 4H / Flash!" : `Hết lượt miễn phí (${gMsg || "429"}). Đợi ~1 phút hoặc đổi sang Gmail khác lấy Key mới dán vào nhé!`);
+            if (resp.status === 429) throw new Error(`Hết lượt miễn phí (${gMsg || "429"}). Đợi ~1 phút hoặc đổi sang Gmail khác lấy Key mới dán vào nhé!`);
             if (resp.status === 400 || resp.status === 401 || resp.status === 403) throw new Error(`Key bị từ chối (${resp.status}): ${gMsg || "Kiểm tra lại Key Google AI!"}`);
             throw new Error(gMsg || `Lỗi Google AI (${resp.status})`);
         }
         throw new Error(lastErr);
     };
 
-    /* Nếu ô nhập trống nhưng tin cuối là của bạn chưa có AI trả lời -> bấm Gửi sẽ tự gửi tiếp luôn */
     const _origSubmit = submitRpMessage;
     submitRpMessage = async function(giftObj = null) {
         if (!rpIsSending && activeRpChar && !giftObj && !rpTextarea.value.trim()) {
@@ -5699,7 +4801,7 @@ pullGardenFromCloud(true);
 
     if (typeof syncKeyButtonsUI === "function") syncKeyButtonsUI();
 })();
-</script>
+</script>   
 <script>
 /* === CHECK PHONE TAI MÈO PASTEL HỒNG CUTE (PC & MOBILE) + CLICK XEM TỪNG CHAT + CLOUD SYNC === */
 (function initCuteCatEarsPhone() {
@@ -5709,9 +4811,6 @@ pullGardenFromCloud(true);
         document.getElementById(id)?.remove();
     });
 
-    /* =========================================================================
-       PHẦN A: NÂNG CẤP GOOGLE AI FALLBACK (TỰ ĐỔI MODEL KHI GẶP 503 HIGH DEMAND)
-       ========================================================================= */
     callGeminiDirect = async function(model, payload) {
         const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
         if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) throw new Error("NO_GOOGLE_KEY");
@@ -5778,9 +4877,6 @@ pullGardenFromCloud(true);
         throw new Error(lastErr);
     };
 
-    /* =========================================================================
-       PHẦN B: CSS ỐP TAI MÈO PASTEL HỒNG ĐƠN GIẢN & SIÊU CUTE (PC + MOBILE)
-       ========================================================================= */
     const css = document.createElement("style");
     css.textContent = `
         .rp-gift-btn { position: relative; overflow: visible !important; transition: transform 0.18s ease; }
@@ -5813,7 +4909,6 @@ pullGardenFromCloud(true);
         .hv-scroll::-webkit-scrollbar { width: 5px; }
         .hv-scroll::-webkit-scrollbar-thumb { background: rgba(243,154,203,0.45); border-radius: 999px; }
 
-        /* ỐP ĐIỆN THOẠI TAI MÈO PASTEL HỒNG */
         #rpPhoneModal { padding: 10px; }
         #rpPhoneModal .modal-card {
             width: min(410px, 95vw); max-height: 94dvh;
@@ -6148,9 +5243,6 @@ pullGardenFromCloud(true);
         im.src = PHONE_ICON_URL;
     })();
 
-    /* =========================================================================
-       PHẦN C: ĐỒNG BỘ LỊCH SỬ CHAT + MODAL XEM LỊCH SỬ TRÊN #historyScreen
-       ========================================================================= */
     const safeUserKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
     let _isApplyingCloudUserSync = false, _pushUserSyncTimer = null, _lastUserPullTs = 0;
 
@@ -6308,9 +5400,6 @@ pullGardenFromCloud(true);
     const _origUpdateAuth = updateAuthUI; updateAuthUI = function() { _origUpdateAuth(); pullUserSyncFromCloud(true); };
     const _origRenderHist = renderHistoryScreen; renderHistoryScreen = function() { _origRenderHist(); enhanceHistoryCardsClickable(); if (Date.now() - _lastUserPullTs > 5000) pullUserSyncFromCloud(true); };
 
-    /* =========================================================================
-       PHẦN D: GỘP NÚT HỘP QUÀ + CHECK PHONE & ỐP TAI MÈO PASTEL HỒNG
-       ========================================================================= */
     const giftBtn = document.getElementById("rpGiftBtn");
     let bypassToGiftBag = false;
 
@@ -6606,7 +5695,7 @@ pullGardenFromCloud(true);
         if (dock2) { dock2.textContent = s2.iconEmoji || "🌸"; dock2.title = s2.appName || "Mạng xã hội 2"; }
 
         const realChat = getRealUserChatMessages();
-        const npcList = (Array.isArray(d.chats) ? d.chats : []).filter(c => !isSenderUserAlias(c.sender, playerName));
+        const npcList = (Array.isArray(d.chats) ? d.chats : []).filter(c => c && !isSenderUserAlias(c.sender, playerName));
         const unreadNpcCount = npcList.filter(c => c.unread).length;
         const badgeCount = unreadNpcCount + (realChat.hasUserSent && realChat.messages.length > Number(d._msgCountAtCheck || 0) ? 1 : 0);
 
@@ -6895,7 +5984,7 @@ ${recentChat || "(Mới bắt đầu gặp gỡ)"}
   "chats": [
     {
       "sender": "Tên người nhắn (KHÔNG phải ${playerName})",
-      "relation": "Quan hệ",
+      "relation": "",
       "time": "10:15",
       "unread": true,
       "preview": "Tin nhắn mới nhất ngắn gọn",
@@ -7021,14 +6110,13 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats (mỗi 
     pullUserSyncFromCloud(true);
 })();
 </script>
-  <script>
+ <script>
 /* === CODE MỚI ĐỘC LẬP: TẠO TRANG MẠNG XÃ HỘI RIÊNG (NHIỀU NPC THEO THÂN PHẬN & CHỦ ĐỀ + GỬI BÀI VÀO CHAT) === */
 (function initStandaloneSocialPage() {
     ["socialScreen", "socialSharePromptModal", "menuSocialTile", "qhOpenSocialBtn", "phGoSocialBtn"].forEach(id => {
         document.getElementById(id)?.remove();
     });
 
-    /* 1. CSS RIÊNG CHO TRANG MẠNG XÃ HỘI (PC & MOBILE, NỀN SÁNG & TỐI) */
     const css = document.createElement("style");
     css.textContent = `
         #socialScreen {
@@ -7159,7 +6247,6 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats (mỗi 
     `;
     document.head.appendChild(css);
 
-    /* 2. TẠO TRANG RIÊNG #socialScreen + MODAL GỬI BÀI VÀO ĐOẠN CHAT */
     const socialScreen = document.createElement("section");
     socialScreen.className = "screen";
     socialScreen.id = "socialScreen";
@@ -7236,7 +6323,6 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats (mỗi 
     document.getElementById("spCancelBtn").addEventListener("click", () => sharePromptModal.classList.remove("open"));
     document.addEventListener("keydown", e => { if (e.key === "Escape") sharePromptModal.classList.remove("open"); });
 
-    /* 3. GẮN NÚT MỞ TRANG RIÊNG VÀO ⚙️ MENU, BẢNG TƯƠNG TÁC & CHECK PHONE */
     const menuGrid = document.querySelector("#rpControlModal .rp-menu-grid");
     if (menuGrid) {
         const sTile = document.createElement("button");
@@ -7275,7 +6361,6 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats (mỗi 
         });
     }
 
-    /* 4. TÍCH HỢP THẺ CHIA SẺ BÀI ĐĂNG VÀO KHUNG CHAT + ĐỂ CHAR ĐỌC HIỂU */
     const _origCreateGiftCard = typeof _createGiftCardEl === "function" ? _createGiftCardEl : null;
     _createGiftCardEl = function(gift) {
         if (gift && gift.isSocialPost) {
@@ -7310,7 +6395,6 @@ Tạo 2-3 bài cho social1 và social2, 2 entries cho bookApp, 2-3 chats (mỗi 
         return await _origAiEngine(enriched);
     };
 
-    /* 5. LƯU TRỮ, ĐỒNG BỘ CLOUD & XỬ LÝ TẠO BÀI + NHIỀU NPC */
     const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
     const fbCharKey = c => String(c || "char").replace(/[.#$\[\]\/]/g, "_");
     const getSocKey = c => `khuVuon_socialFeed_${currentUser.username}_${c}`;
@@ -7410,7 +6494,7 @@ ${recentChat || "(Mới bắt đầu)"}`
         const listEl = document.getElementById("socFeedList");
         listEl.innerHTML = "";
         if (!filtered.length) {
-            listEl.innerHTML = `<div class="soc-box" style="text-align:center;padding:28px 16px;opacity:0.86;">Chưa có bài viết nào ở mục này 🌸<br>Hãy viết bài đăng ở trên hoặc bấm <b>🎲 Char/NPC đăng bài</b> nhé!</div>`;
+            listEl.innerHTML = `<div class="soc-box" style="text-align:center;padding:28px 16px;opacity:0.86;">Chưa có bài viết nào ở mục này 🌸<br>Hãy viết bài đăng ở trên hoặc bấm <b>🎲 Bảng tin mới</b> nhé!</div>`;
             return;
         }
 
@@ -7517,16 +6601,15 @@ ${ctx.text}
 
 Hãy tự động tạo ra **3 bài đăng** đang hot trên bảng tin (${ctx.p1} và ${ctx.p2}):
 - Bài 1: Của chính **${charName}** ("role": "char") — hợp thân phận, tâm trạng & chủ đề truyện.
-- Bài 2 & Bài 3: Của **2 NPC khác nhau** ("role": "npc") — tự nghĩ tên + vai trò thật tự nhiên khớp thế giới truyện (VD: bạn cùng lớp, đồng nghiệp, trợ lý, fan, đối thủ, sư muội, hàng xóm, trang Confession/hóng hớt...).
+- Bài 2 & Bài 3: Của **2 NPC khác nhau** ("role": "npc") — tự nghĩ tên tự nhiên khớp thế giới truyện.
 - Mỗi bài có **4 đến 6 bình luận** từ nhiều NPC khác nhau & ${charName}, có thể **@tag trả lời chéo nhau** cho giống người thật!
-- Ghi vai trò của từng NPC trong ngoặc ở tên, ví dụ: "Miko (Bạn thân)", "Trần Phong (Bạn cùng phòng)".
 
 CHỈ trả về DUY NHẤT 1 JSON:
 {
   "posts": [
     {
       "role": "char hoặc npc",
-      "author": "Tên (Vai trò)",
+      "author": "Tên tự nhiên",
       "handle": "@username",
       "platform": "${ctx.p1} hoặc ${ctx.p2}",
       "time": "10 phút trước",
@@ -7534,7 +6617,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
       "imageDesc": "Mô tả ảnh nếu có hoặc để trống",
       "likes": 64,
       "comments": [
-        { "role": "npc hoặc char", "author": "Tên (Vai trò)", "text": "Bình luận tự nhiên, có thể @tag người khác" }
+        { "role": "npc hoặc char", "author": "Tên tự nhiên", "text": "Bình luận tự nhiên, có thể @tag người khác" }
       ]
     }
   ]
@@ -7568,7 +6651,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
             renderSocialFeed();
         } finally {
             socialBusy = false;
-            btn.disabled = false; btn.textContent = "🎲 Char/NPC đăng bài";
+            btn.disabled = false; btn.textContent = "🎲 Bảng tin mới";
         }
     }
 
@@ -7605,14 +6688,12 @@ ${ctx.text}
 - Nội dung: "${txt}"
 ${imgDesc ? `- Ảnh đính kèm: "${imgDesc}"\n` : ""}
 Hãy sinh ra phản ứng của **${charName}** (nếu hợp tình huống/quan hệ) CÙNG **5 đến 7 NPC đa dạng** phù hợp với THÂN PHẬN của ${ctx.playerName}, THÂN PHẬN của ${charName}, và CHỦ ĐỀ truyện!
-Các NPC phải có tên + vai trò rõ ràng (VD: "Hạ Vy (Bạn cùng lớp)", "Anh Khải (Tiền bối)", "Bé Mèo (Hóng hớt)") và hãy để các NPC **@tag trả lời qua lại với nhau hoặc trêu ${ctx.playerName} & ${charName}**!
 CHỈ trả về DUY NHẤT 1 JSON:
 {
   "likes": 86,
   "comments": [
     { "role": "char", "author": "${charName}", "text": "Bình luận của nhân vật chính đúng tính cách" },
-    { "role": "npc", "author": "Tên NPC 1 (Vai trò)", "text": "Bình luận tự nhiên" },
-    { "role": "npc", "author": "Tên NPC 2 (Vai trò)", "text": "@Tên_NPC_1 hoặc @${ctx.playerName} bình luận tiếp nối" }
+    { "role": "npc", "author": "Tên tự nhiên", "text": "Bình luận tự nhiên" }
   ]
 }`;
             const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
@@ -7649,7 +6730,7 @@ ${ctx.text}
 
 Hãy sinh thêm **3 bài đăng MỚI** (không trùng ý bài cũ):
 - 1 bài của **${charName}** ("role": "char")
-- 2 bài của **2 NPC mới khác nhau** ("role": "npc") có thân phận phù hợp với thế giới & chủ đề truyện (VD: đồng nghiệp, đàn em, đối thủ, bạn thân, diễn đàn/confession, hàng xóm, fanclub...).
+- 2 bài của **2 NPC mới khác nhau** ("role": "npc") có thân phận phù hợp với thế giới & chủ đề truyện.
 - Mỗi bài có sẵn **4 đến 6 bình luận** từ nhiều NPC khác nhau & ${charName} (có tương tác @tag qua lại như người thật).
 
 CHỈ trả về DUY NHẤT 1 JSON:
@@ -7657,7 +6738,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
   "posts": [
     {
       "role": "char hoặc npc",
-      "author": "Tên (Vai trò)",
+      "author": "Tên tự nhiên",
       "handle": "@handle",
       "platform": "${ctx.p1} hoặc ${ctx.p2}",
       "time": "Vừa xong",
@@ -7665,7 +6746,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
       "imageDesc": "Mô tả ảnh nếu có hoặc để trống",
       "likes": 73,
       "comments": [
-        { "role": "npc hoặc char", "author": "Tên (Vai trò)", "text": "Bình luận tự nhiên" }
+        { "role": "npc hoặc char", "author": "Tên tự nhiên", "text": "Bình luận tự nhiên" }
       ]
     }
   ]
@@ -7691,7 +6772,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 showToast("✨ Đã sinh thêm 3 bài viết & dàn NPC mới!");
             }
         } catch (err) { showToast("⚠ " + err.message); }
-        finally { socialBusy = false; btn.disabled = false; btn.textContent = "🎲 Char/NPC đăng bài"; }
+        finally { socialBusy = false; btn.disabled = false; btn.textContent = "🎲 Bảng tin mới"; }
     }
 
     async function handleUserComment(postId, commentText) {
@@ -7722,11 +6803,11 @@ ${ctx.text}
 ${cmtHist}
 
 Người chơi (${ctx.playerName}) vừa bình luận: "${commentText}".
-Hãy tạo **2 đến 4 câu trả lời** tự nhiên từ tác giả bài viết, ${charName} (nếu hợp ngữ cảnh), và 1-2 NPC khác đúng thân phận & chủ đề phản hồi trực tiếp lại bình luận của ${ctx.playerName} (có thể @tag ${ctx.playerName}).
+Hãy tạo **2 đến 4 câu trả lời** tự nhiên từ tác giả bài viết, ${charName} (nếu hợp ngữ cảnh), và 1-2 NPC khác phản hồi trực tiếp lại bình luận của ${ctx.playerName}.
 CHỈ trả về DUY NHẤT 1 JSON:
 {
   "replies": [
-    { "role": "char hoặc npc", "author": "Tên (Vai trò)", "text": "Câu trả lời tự nhiên" }
+    { "role": "char hoặc npc", "author": "Tên tự nhiên", "text": "Câu trả lời tự nhiên" }
   ]
 }`;
             const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
@@ -7768,12 +6849,12 @@ ${ctx.text}
 [BÌNH LUẬN ĐÃ CÓ]:
 ${cmtHist || "(Chưa có)"}
 
-Hãy gọi thêm **3 đến 5 NPC mới** (đúng thân phận & chủ đề truyện, KHÔNG lặp lại ý đã có) vào bình luận rôm rả dưới bài này (có thể @tag nhau hoặc nhắc tới ${post.author} / ${charName} / ${ctx.playerName}).
+Hãy gọi thêm **3 đến 5 NPC mới** vào bình luận rôm rả dưới bài này.
 CHỈ trả về DUY NHẤT 1 JSON:
 {
   "extraLikes": 18,
   "comments": [
-    { "role": "npc hoặc char", "author": "Tên (Vai trò)", "text": "Bình luận tự nhiên" }
+    { "role": "npc hoặc char", "author": "Tên tự nhiên", "text": "Bình luận tự nhiên" }
   ]
 }`;
             const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
@@ -7790,7 +6871,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
             }
             renderSocialFeed(); showToast("🔥 Đã kéo thêm dàn NPC vào hóng!");
         } catch (err) { showToast("⚠ " + err.message); }
-        finally { socialBusy = false; btnEl.disabled = false; btnEl.textContent = "🔥 Gọi thêm NPC cmt"; }
+        finally { socialBusy = false; btnEl.disabled = false; btnEl.textContent = "💬 Thêm bình luận"; }
     }
 
     function openShareDialog(post) {
@@ -7843,7 +6924,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         renderSocialFeed();
     });
 
-    /* 6. ĐOẠN CHAT MỚI = RESET MXH / CHUYỂN SINH = GIỮ NGUYÊN */
     const _prevReset = resetCurrentRpChat;
     resetCurrentRpChat = function() {
         const charName = activeRpChar?.name, prevLen = Array.isArray(rpHistory) ? rpHistory.length : 0, prevFirst = rpHistory?.[0]?.text;
@@ -7855,8 +6935,8 @@ CHỈ trả về DUY NHẤT 1 JSON:
         }
     };
 })();
-</script>   
-    <script>
+</script>
+<script>
 /* === ADD-ON CHỐNG OOC: ÉP CHAR ĐĂNG BÀI & BÌNH LUẬN KHỚP 100% SYSTEM PROMPT === */
 (function enforceCharPromptOnSocial() {
     const _prevCallGemini = callGeminiDirect;
@@ -7868,10 +6948,8 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 const strictRule =
 `\n\n[QUY TẮC TỐI QUAN TRỌNG KHI CHAR ĐĂNG BÀI & BÌNH LUẬN — CHỐNG OOC]:
 1. Mọi bài đăng ("role": "char") và bình luận của nhân vật chính PHẢI giữ đúng 100% tính cách, khẩu khí, cách xưng hô, mức độ nói nhiều/ít, và dùng/không dùng emoji giống hệt thiết lập trong [THÂN PHẬN & SYSTEM PROMPT CỦA CHAR].
-   - VD: Nếu char lạnh lùng, ít nói hoặc nghiêm túc -> status ngắn gọn, đúng chất, KHÔNG tự thêm icon nhí nhảnh hay nói chuyện quá lố.
-   - Nếu char đang có tâm trạng, giận dỗi, ghen, hoặc tình cảm đặc biệt với người chơi trong đoạn chat -> bài đăng/cmt phải phản ánh đúng tâm trạng đó.
 2. Nội dung bài viết của Char phải gắn với công việc, học tập, sở thích, vật dụng, địa điểm hoặc các mối quan hệ CÓ TRONG System Prompt & đoạn chat gần đây, không bịa chi tiết trái ngược với Prompt.
-3. Các NPC tương tác với Char cũng phải cư xử đúng vai vế & địa vị của Char trong Prompt (kính trọng, sợ sệt, cà khịa kiểu bạn thân, hay hâm mộ tùy thiết lập).`;
+3. Các NPC tương tác với Char cũng phải cư xử đúng vai vế & địa vị của Char trong Prompt.`;
                 parts[0].text = raw + strictRule;
             }
         } catch {}
@@ -7879,7 +6957,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
     };
 })();
 </script>
-    <script>
+<script>
 /* === ADD-ON MỚI: CHAR KHÔNG ĐĂNG/CMT LIÊN TỤC + ĐÚNG 100% SYSTEM PROMPT === */
 (function refineSocialCharRealism() {
     const _prevCallGemini = callGeminiDirect;
@@ -7888,14 +6966,14 @@ CHỈ trả về DUY NHẤT 1 JSON:
             const parts = payload?.contents?.[0]?.parts;
             let raw = parts?.[0]?.text;
             if (typeof raw === "string" && raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]")) {
-                const charShouldPost = Math.random() < 0.42; // ~42% cơ hội Char có hứng đăng bài, còn lại toàn NPC
-                const charShouldCmt = Math.random() < 0.55;  // ~55% cơ hội Char lướt thấy & cmt bài của user
+                const charShouldPost = Math.random() < 0.42;
+                const charShouldCmt = Math.random() < 0.55;
 
                 if (raw.includes("3 bài đăng")) {
                     if (!charShouldPost) {
                         raw = raw
-                            .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào cả!\n- Bài 1, 2, 3:")
-                            .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 NPC khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
+                            .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 người khác nhau trong cộng đồng** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào cả!\n- Bài 1, 2, 3:")
+                            .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 người khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
                     }
                 }
 
@@ -7907,10 +6985,9 @@ CHỈ trả về DUY NHẤT 1 JSON:
 
                 const strictRule =
 `\n\n[QUY TẮC CHỐNG OOC & TỰ NHIÊN NHƯ NGƯỜI THẬT]:
-1. KHÔNG bắt buộc lúc nào nhân vật chính (char) cũng phải đăng bài hay trả lời bình luận. Nếu char trong System Prompt thuộc kiểu lạnh lùng, bận rộn, ít nói, ít dùng MXH hoặc đang giận/không quan tâm -> cứ để dàn NPC tự tương tác với nhau, không cần nhét char vào cho gượng!
+1. KHÔNG bắt buộc lúc nào nhân vật chính (char) cũng phải đăng bài hay trả lời bình luận.
 2. Khi char CÓ đăng bài hoặc bình luận ("role": "char"): BẮT BUỘC giữ đúng 100% tính cách, khẩu khí, cách xưng hô, độ dài câu chữ và thói quen dùng/không dùng icon y hệt trong [THÂN PHẬN & SYSTEM PROMPT CỦA CHAR].
-3. Nội dung bài viết của char phải gắn với công việc, sở thích, thói quen, địa điểm hoặc tâm trạng thực tế trong Prompt & đoạn chat gần đây.
-4. Nếu người chơi bình luận dưới bài của NPC (không phải bài của char), ưu tiên để NPC chủ bài và các NPC khác trả lời thôi, không cần kéo char vào trừ khi có nhắc trực tiếp tới char.`;
+3. Nếu người chơi bình luận dưới bài của NPC (không phải bài của char), ưu tiên để NPC chủ bài và các NPC khác trả lời thôi.`;
 
                 parts[0].text = raw + strictRule;
             }
@@ -7919,7 +6996,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
     };
 })();
 </script>
- <script>
+<script>
 /* === GỘP FULL ADD-ON MXH & CHECK PHONE: TÊN THẬT + BỎ (...) + TRẢ LỜI BÌNH LUẬN + LỆNH XÓA === */
 (function socialAndPhonePolishPro() {
     const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
@@ -7968,9 +7045,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     `;
     document.head.appendChild(css);
 
-    /* =========================================================================
-       1. DỌN SẠCH (...) TRONG STORAGE (MXH + CHECK PHONE)
-       ========================================================================= */
     function cleanPhoneObj(d) {
         if (!d || typeof d !== "object") return d;
         if (Array.isArray(d.chats)) d.chats.forEach(c => { if (c) { c.sender = stripParens(c.sender) || c.sender; c.relation = ""; } });
@@ -8018,9 +7092,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     }
     cleanAllStoredData();
 
-    /* =========================================================================
-       2. CHỐNG OOC + CHAR TỰ NHIÊN + CẤM ĐÓNG NGOẶC (...)
-       ========================================================================= */
     const _prevCallGemini = callGeminiDirect;
     callGeminiDirect = async function(model, payload) {
         let isSocOrPhone = false;
@@ -8037,25 +7108,9 @@ CHỈ trả về DUY NHẤT 1 JSON:
                         .replace(/Tên \(Vai trò\)/g, "Tên tự nhiên")
                         .replace(/"relation":\s*"[^"]*"/g, `"relation": ""`);
 
-                    if (isSoc) {
-                        const charShouldPost = Math.random() < 0.42;
-                        const charShouldCmt = Math.random() < 0.55;
-                        if (raw.includes("3 bài đăng") && !charShouldPost) {
-                            raw = raw
-                                .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 người khác nhau trong cộng đồng** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào!\n- Bài 1, 2, 3:")
-                                .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 người khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
-                        }
-                        if (raw.includes("[SỰ KIỆN]: Người chơi") && !charShouldCmt) {
-                            raw = raw
-                                .replace(/Hãy sinh ra phản ứng của[\s\S]*?CÙNG/, "Lần này nhân vật chính đang bận/chưa lướt thấy bài nên KHÔNG bình luận. Hãy CHỈ sinh phản ứng của")
-                                .replace(/\{ "role": "char"[\s\S]*?\},\s*/m, "");
-                        }
-                    }
-
                     raw += `\n\n[QUY TẮC BẮT BUỘC — TÊN TỰ NHIÊN NHƯ NGƯỜI THẬT & CHỐNG OOC]:
-1. TUYỆT ĐỐI KHÔNG ghi chú thân phận, vai trò hay quan hệ trong dấu ngoặc đơn sau tên (CẤM viết kiểu "(Lớp trưởng)", "(Bạn thân)", "(Thích thầm)", "(Bạn cùng phòng)", "(Học sinh)"...). Chỉ ghi đúng Tên hoặc Biệt danh tự nhiên như người thật!
-2. Để trống "relation": "" trong tin nhắn điện thoại.
-3. KHÔNG bắt buộc lúc nào char cũng phải đăng bài hay trả lời bình luận; nếu char có đăng/cmt thì giữ 100% khẩu khí, độ dài chữ & tính cách trong System Prompt.`;
+1. TUYỆT ĐỐI KHÔNG ghi chú thân phận, vai trò hay quan hệ trong dấu ngoặc đơn sau tên (CẤM viết kiểu "(Lớp trưởng)", "(Bạn thân)"...). Chỉ ghi đúng Tên hoặc Biệt danh tự nhiên!
+2. Để trống "relation": "" trong tin nhắn điện thoại.`;
                     parts[0].text = raw;
                 }
             }
@@ -8078,9 +7133,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         return res;
     };
 
-    /* =========================================================================
-       3. ĐỔI NHÃN TÊN THẬT / CỘNG ĐỒNG + BẤM VÀO BÌNH LUẬN XEM ĐỐI ĐÁP & TRẢ LỜI
-       ========================================================================= */
     const feedListEl = document.getElementById("socFeedList");
     const getFeedKey = c => `khuVuon_socialFeed_${currentUser.username}_${c}`;
     function loadFeed(c) {
@@ -8172,8 +7224,8 @@ ${existingThread ? `[CÁC PHẢN HỒI ĐÃ CÓ DƯỚI BÌNH LUẬN NÀY]:\n${e
 ${userReplyText ? `[NGƯỜI CHƠI (${ctx.playerName}) VỪA TRẢ LỜI VÀO BÌNH LUẬN NÀY]: "${userReplyText}"` : `[NHIỆM VỤ]: Hãy để ${cmt.author}, các thành viên cộng đồng khác${allowChar ? ` và có thể cả ${charName} (nếu hợp ngữ cảnh & tính cách)` : ""} tương tác đối đáp qua lại tự nhiên dưới bình luận này!`}
 
 [QUY TẮC BẮT BUỘC]:
-1. TUYỆT ĐỐI KHÔNG viết đóng ngoặc ghi chú thân phận/vai trò sau tên (CẤM "(Bạn thân)", "(Lớp trưởng)", "(Thích thầm)"...). Chỉ dùng tên hoặc biệt danh tự nhiên.
-2. Nếu ${charName} có trả lời ("role": "char"), phải giữ 100% khẩu khí & tính cách trong System Prompt; nếu không hợp lúc thì chỉ để cộng đồng ("role": "npc") đối đáp với nhau.
+1. TUYỆT ĐỐI KHÔNG viết đóng ngoặc ghi chú thân phận/vai trò sau tên. Chỉ dùng tên hoặc biệt danh tự nhiên.
+2. Nếu ${charName} có trả lời ("role": "char"), phải giữ 100% khẩu khí & tính cách trong System Prompt.
 3. Tạo **2 đến 4 câu phản hồi** nối tiếp tự nhiên, có thể @tag tên nhau.
 CHỈ trả về DUY NHẤT 1 JSON:
 {
@@ -8213,20 +7265,20 @@ CHỈ trả về DUY NHẤT 1 JSON:
         const charName = activeRpChar ? activeRpChar.name : "Tác giả";
 
         const sub = document.getElementById("socPlatformSub");
-        if (sub) sub.textContent = "Bảng tin kết nối mọi người ♡";
+        if (sub && sub.textContent !== "Bảng tin kết nối mọi người ♡") sub.textContent = "Bảng tin kết nối mọi người ♡";
 
         const postTxt = document.getElementById("socPostText");
         if (postTxt) postTxt.placeholder = "Hôm nay bạn muốn chia sẻ gì thế?...";
 
         const genBtn = document.getElementById("socGenNewBtn");
-        if (genBtn && !genBtn.disabled) genBtn.textContent = "🎲 Bảng tin mới";
+        if (genBtn && !genBtn.disabled && !genBtn.textContent.includes("Bảng tin mới")) genBtn.textContent = "🎲 Bảng tin mới";
 
         const pChar = document.querySelector('#socFilterPills .soc-pill[data-sf="char"]');
         const pNpc = document.querySelector('#socFilterPills .soc-pill[data-sf="npc"]');
         const pUser = document.querySelector('#socFilterPills .soc-pill[data-sf="user"]');
-        if (pChar) pChar.textContent = `🌸 ${charName}`;
-        if (pNpc) pNpc.textContent = "🌐 Cộng đồng";
-        if (pUser) pUser.textContent = `💖 ${playerName}`;
+        if (pChar && !pChar.textContent.includes(charName)) pChar.textContent = `🌸 ${charName}`;
+        if (pNpc && !pNpc.textContent.includes("Cộng đồng")) pNpc.textContent = "🌐 Cộng đồng";
+        if (pUser && !pUser.textContent.includes(playerName)) pUser.textContent = `💖 ${playerName}`;
 
         if (!feedListEl) return;
         feedListEl.querySelectorAll(".soc-post-card").forEach(card => {
@@ -8240,17 +7292,18 @@ CHỈ trả về DUY NHẤT 1 JSON:
             }
             if (nameEl && nameEl.firstChild && nameEl.firstChild.nodeType === 3) {
                 const cleaned = stripParens(nameEl.firstChild.textContent);
-                if (cleaned) nameEl.firstChild.textContent = cleaned + " ";
+                if (cleaned && cleaned !== nameEl.firstChild.textContent.trim()) nameEl.firstChild.textContent = cleaned + " ";
             }
 
             const moreBtn = card.querySelector(".js-soc-more");
-            if (moreBtn && !moreBtn.disabled) moreBtn.textContent = "💬 Thêm bình luận";
+            if (moreBtn && !moreBtn.disabled && !moreBtn.textContent.includes("Thêm bình luận")) moreBtn.textContent = "💬 Thêm bình luận";
 
             card.querySelectorAll(".soc-cmt-author").forEach(ca => {
                 const raw = ca.textContent || "";
                 const hasColon = raw.endsWith(":");
                 const clean = stripParens(hasColon ? raw.slice(0, -1) : raw);
-                ca.textContent = clean + (hasColon ? ":" : "");
+                const nextTxt = clean + (hasColon ? ":" : "");
+                if (ca.textContent !== nextTxt) ca.textContent = nextTxt;
             });
         });
     }
@@ -8366,9 +7419,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         }
     }
 
-    /* =========================================================================
-       4. NÚT XÓA HẾT BÀI (MXH) & XÓA MÁY (CHECK PHONE) + QUAN SÁT DOM
-       ========================================================================= */
     const socFilterBar = document.querySelector("#socialScreen .soc-filter-bar");
     if (socFilterBar && !document.getElementById("socClearAllBtn")) {
         const clrBtn = document.createElement("button");
@@ -8439,28 +7489,29 @@ CHỈ trả về DUY NHẤT 1 JSON:
 
     refreshFeedEnhancements(false);
 })();
-</script> <script>
-/* === THAY 18 ICON TÙY CHỈNH (TỰ TÁCH NỀN TRẮNG + GHÉP ĐÚNG CHỮ) === */
+</script>   
+<script>
+/* === THAY 18 ICON TÙY CHỈNH (TỰ TÁCH NỀN TRẮNG + ĐÃ FIX CHỐNG TREO CHECK PHONE & MXH) === */
 (function applyAll18CustomIcons() {
     const ICON_URLS = {
-        view:      "https://i.postimg.cc/kMfhjnQw/IMG-5680.jpg", // bấm để xem
-        typing:    "https://i.postimg.cc/wTr4p0bG/IMG-5681.jpg", // Mọi người đang gõ phản hồi
-        interact:  "https://i.postimg.cc/C1JJ6Nqm/IMG-5682.jpg", // Xem mọi người tương tác
-        char:      "https://i.postimg.cc/m2KjqhtJ/IMG-5664.jpg", // Trước tên Char
-        community: "https://i.postimg.cc/GtVFZShJ/IMG-5671.jpg", // Cộng đồng
-        comment:   "https://i.postimg.cc/yxmcWhm4/IMG-5678.jpg", // Thêm bình luận / trả lời / nhắn 5 tin
-        user:      "https://i.postimg.cc/FKpj9KHR/IMG-5665.jpg", // Trước tên User
-        gift:      "https://i.postimg.cc/dQLfDhZf/IMG-5670.jpg", // Túi đồ ăn / tặng 1 món quà
-        newpost:   "https://i.postimg.cc/6QWjKqN5/IMG-5662.jpg", // Đăng bài mới của bạn
-        menu:      "https://i.postimg.cc/FR1Tf6z1/IMG-5669.jpg", // Menu
-        imgdesc:   "https://i.postimg.cc/bN132kyJ/IMG-5660.jpg", // Mô tả ảnh
-        feed:      "https://i.postimg.cc/259wfxwg/IMG-5661.jpg", // Bảng tin mới
-        instagram: "https://i.postimg.cc/PfwMBY86/IMG-5659.jpg", // Instagram
-        delpost:   "https://i.postimg.cc/tg8x5vDg/IMG-5668.jpg", // Xoá bài
-        publish:   "https://i.postimg.cc/dVxksNbR/IMG-5666.jpg", // Đăng bài
-        checkin:   "https://i.postimg.cc/QCfN6HhG/IMG-5677.jpg", // Điểm danh khu vườn
-        explore:   "https://i.postimg.cc/RF9M4cZ7/IMG-5679.jpg", // Ghé thăm hồi ức
-        chat15:    "https://i.postimg.cc/nLKJRCGY/IMG-5674.jpg"  // Nhắn 15 tin
+        view:      "https://i.postimg.cc/kMfhjnQw/IMG-5680.jpg",
+        typing:    "https://i.postimg.cc/wTr4p0bG/IMG-5681.jpg",
+        interact:  "https://i.postimg.cc/C1JJ6Nqm/IMG-5682.jpg",
+        char:      "https://i.postimg.cc/m2KjqhtJ/IMG-5664.jpg",
+        community: "https://i.postimg.cc/GtVFZShJ/IMG-5671.jpg",
+        comment:   "https://i.postimg.cc/yxmcWhm4/IMG-5678.jpg",
+        user:      "https://i.postimg.cc/FKpj9KHR/IMG-5665.jpg",
+        gift:      "https://i.postimg.cc/dQLfDhZf/IMG-5670.jpg",
+        newpost:   "https://i.postimg.cc/6QWjKqN5/IMG-5662.jpg",
+        menu:      "https://i.postimg.cc/FR1Tf6z1/IMG-5669.jpg",
+        imgdesc:   "https://i.postimg.cc/bN132kyJ/IMG-5660.jpg",
+        feed:      "https://i.postimg.cc/259wfxwg/IMG-5661.jpg",
+        instagram: "https://i.postimg.cc/PfwMBY86/IMG-5659.jpg",
+        delpost:   "https://i.postimg.cc/tg8x5vDg/IMG-5668.jpg",
+        publish:   "https://i.postimg.cc/dVxksNbR/IMG-5666.jpg",
+        checkin:   "https://i.postimg.cc/QCfN6HhG/IMG-5677.jpg",
+        explore:   "https://i.postimg.cc/RF9M4cZ7/IMG-5679.jpg",
+        chat15:    "https://i.postimg.cc/nLKJRCGY/IMG-5674.jpg"
     };
 
     const cutPngs = { ...ICON_URLS };
@@ -8560,20 +7611,32 @@ CHỈ trả về DUY NHẤT 1 JSON:
         }
     }
 
+    const OBSERVED_IDS = [
+        "socFeedList", "socialScreen", "shopQuestsBox", "phScrollArea",
+        "phDockBar", "rpUnifiedMenuBtn", "socGenNewBtn", "socFilterPills"
+    ];
     let isBusy = false;
+    const obs = new MutationObserver(() => { if (!isBusy) applyAllIconsNow(); });
+
+    function startObs() {
+        OBSERVED_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) obs.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "title", "disabled"] });
+        });
+    }
+
     function applyAllIconsNow() {
         if (isBusy) return;
         isBusy = true;
+        obs.disconnect();
         try {
             const p = typeof getPersona === "function" ? getPersona() : {};
             const playerName = (p.name || currentUser?.name || "Bạn").trim();
             const charName = (activeRpChar?.name || "").trim();
 
-            /* 1. Menu */
             setLeadingIcon(document.getElementById("rpUnifiedMenuBtn"), "menu", /⚙️\s*/g, "sm");
             setLeadingIcon(document.querySelector("#rpControlModal h3"), "menu", /⚙️\s*/g);
 
-            /* 2. Trang Mạng Xã Hội: Đăng bài mới, Mô tả ảnh, Đăng bài, Bảng tin mới, Xóa hết bài */
             const newPostLbl = document.querySelector("#socialScreen .soc-box .field-label");
             if (newPostLbl && newPostLbl.textContent.includes("Đăng bài mới")) {
                 setLeadingIcon(newPostLbl, "newpost", /✍️\s*/g);
@@ -8590,12 +7653,10 @@ CHỈ trả về DUY NHẤT 1 JSON:
             setLeadingIcon(document.getElementById("socGenNewBtn"), "feed", /🎲\s*/g, "sm");
             setLeadingIcon(document.getElementById("socClearAllBtn"), "delpost", /🗑\s*/g, "sm");
 
-            /* 3. Nút lọc Char / Cộng đồng / User */
             setLeadingIcon(document.querySelector('#socFilterPills .soc-pill[data-sf="char"]'), "char", /🌸\s*/g, "sm");
             setLeadingIcon(document.querySelector('#socFilterPills .soc-pill[data-sf="npc"]'), "community", /🌐\s*/g, "sm");
             setLeadingIcon(document.querySelector('#socFilterPills .soc-pill[data-sf="user"]'), "user", /💖\s*/g, "sm");
 
-            /* 4. Instagram trên tiêu đề MXH */
             const socNavTitle = document.getElementById("socNavTitle");
             if (socNavTitle && /instagram/i.test(socNavTitle.textContent)) {
                 setLeadingIcon(socNavTitle, "instagram", /(?:🌸|📸|🌐)\s*/g);
@@ -8605,7 +7666,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 setLeadingIcon(socPlatTitle, "instagram", /(?:🌸|📸|🌐)\s*/g);
             }
 
-            /* 5. Các bài đăng & bình luận trong #socFeedList */
             const feedList = document.getElementById("socFeedList");
             if (feedList) {
                 feedList.querySelectorAll(".soc-post-card").forEach(card => {
@@ -8633,7 +7693,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
                     if (imgBox) setLeadingIcon(imgBox, "imgdesc", /🖼\s*/g, "sm");
 
                     const delBtn = card.querySelector(".js-soc-del");
-                    if (delBtn) {
+                    if (delBtn && !delBtn.querySelector('img.kv-cico[data-cico="delpost"]')) {
                         delBtn.textContent = "";
                         delBtn.appendChild(makeIco("delpost", "sm"));
                     }
@@ -8641,14 +7701,12 @@ CHỈ trả về DUY NHẤT 1 JSON:
                     const moreBtn = card.querySelector(".js-soc-more");
                     if (moreBtn && !moreBtn.disabled) setLeadingIcon(moreBtn, "comment", /(?:💬|🔥)\s*/g, "sm");
 
-                    /* Trạng thái đang gõ phản hồi */
                     card.querySelectorAll(".soc-comments-wrap > div, .soc-reply-thread > div").forEach(d => {
                         if (d.textContent.includes("đang gõ phản hồi") || d.textContent.includes("đang ùa vào bình luận") || d.textContent.includes("đang có người trả lời")) {
                             setLeadingIcon(d, "typing", /(?:⏳|🔥)\s*/g, "sm");
                         }
                     });
 
-                    /* Bình luận & Phản hồi */
                     card.querySelectorAll(".soc-cmt-author").forEach(ca => {
                         const txt = ca.textContent || "";
                         const cleanName = txt.replace(/^[🌸💖💬👤\s]+/, "").replace(/:$/, "").trim();
@@ -8675,7 +7733,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 });
             }
 
-            /* 6. Bảng Tương tác (#rpGiftPhoneModal) & Túi Đồ Ăn (#rpGiftModal) */
             const qhGift = document.getElementById("qhOpenGiftBtn");
             if (qhGift) {
                 const sp = qhGift.querySelector("span");
@@ -8695,7 +7752,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
             setLeadingIcon(document.querySelector("#rpGiftModal h3"), "gift", /🎁\s*/g);
             setLeadingIcon(document.querySelector("#menuSocialTile .rp-menu-ico"), "community", /🌐\s*/g);
 
-            /* 7. Nhiệm Vụ trong Quán Quà (#shopQuestsBox) */
             document.querySelectorAll("#shopQuestsBox .quest-info strong").forEach(st => {
                 const t = st.textContent || "";
                 if (t.includes("Điểm danh Khu Vườn")) setLeadingIcon(st, "checkin", /☀️\s*/g);
@@ -8705,13 +7761,12 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 else if (t.includes("Ghé thăm Hồi ức")) setLeadingIcon(st, "explore", /✨\s*/g);
             });
 
-            /* 8. Trong Check Phone (#rpPhoneModal): Instagram + Mô tả ảnh + Bấm để xem */
             const phScroll = document.getElementById("phScrollArea");
             if (phScroll) {
                 phScroll.querySelectorAll(".ph-app-btn").forEach(ab => {
                     const lb = ab.querySelector(".ph-app-label");
                     const ic = ab.querySelector(".ph-app-ico span");
-                    if (lb && ic && /instagram/i.test(lb.textContent)) {
+                    if (lb && ic && /instagram/i.test(lb.textContent) && !ic.querySelector('img.kv-cico[data-cico="instagram"]')) {
                         ic.textContent = "";
                         ic.appendChild(makeIco("instagram", "lg"));
                     }
@@ -8736,23 +7791,16 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 }
             }
         } finally {
+            startObs();
             isBusy = false;
         }
     }
 
-    const obs = new MutationObserver(() => { if (!isBusy) applyAllIconsNow(); });
-    [
-        "socFeedList", "socialScreen", "shopQuestsBox", "phScrollArea",
-        "phDockBar", "rpUnifiedMenuBtn", "socGenNewBtn", "socFilterPills"
-    ].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) obs.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "title", "disabled"] });
-    });
-
+    startObs();
     applyAllIconsNow();
 })();
 </script>
- <script>
+<script>
 /* === ĐỔI NỀN TRANG MẠNG XÃ HỘI SANG GIF MỚI === */
 (function setSocialGifBackground() {
     const SOC_BG_GIF = "https://i.postimg.cc/j2w311YF/IMG-5672.gif";
@@ -8790,8 +7838,8 @@ CHỈ trả về DUY NHẤT 1 JSON:
         socScreen.insertBefore(bg, socScreen.firstChild);
     }
 })();
-</script>   
-   <script>
+</script>
+<script>
 /* === FIX TEXT "LOAD BÀI ĐĂNG MỚI", XÓA ⏳ & FIX MÀU CHỮ NỀN SÁNG TRÊN MXH === */
 (function fixSocialLoadingTextAndContrast() {
     const css = document.createElement("style");
@@ -8813,14 +7861,24 @@ CHỈ trả về DUY NHẤT 1 JSON:
     document.head.appendChild(css);
 
     let busy = false;
+    const obs = new MutationObserver(() => { if (!busy) cleanSocialLoadingUI(); });
+
+    function startObs() {
+        ["socGenNewBtn", "socFeedList"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) obs.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled"] });
+        });
+    }
+
     function cleanSocialLoadingUI() {
         if (busy) return;
         busy = true;
+        obs.disconnect();
         try {
             const genBtn = document.getElementById("socGenNewBtn");
             if (genBtn) {
                 const raw = genBtn.textContent || "";
-                if (genBtn.disabled || /đang gọi|đang sinh|đang đăng|⏳/i.test(raw)) {
+                if ((genBtn.disabled || /đang gọi|đang sinh|đang đăng|⏳/i.test(raw)) && raw.trim() !== "Load bài đăng mới...") {
                     const ico = genBtn.querySelector("img.kv-cico");
                     Array.from(genBtn.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
                     if (ico) genBtn.appendChild(document.createTextNode(" Load bài đăng mới..."));
@@ -8846,20 +7904,16 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 }
             }
         } finally {
+            startObs();
             busy = false;
         }
     }
 
-    const obs = new MutationObserver(() => { if (!busy) cleanSocialLoadingUI(); });
-    ["socGenNewBtn", "socFeedList"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) obs.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled"] });
-    });
-
+    startObs();
     cleanSocialLoadingUI();
 })();
 </script>
-    <script>
+<script>
 /* === TỰ ĐỒNG BỘ HỒ SƠ NGƯỜI CHƠI & THAY {{user}} / {{char}} TRONG ĐOẠN CHAT === */
 (function syncPersonaAndReplaceUserTag() {
     const safeKey = s => String(s || "guest").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
@@ -8884,7 +7938,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     }
     window.replaceUserCharTags = replaceUserCharTags;
 
-    /* 1. Tự thay {{user}} / {{char}} khi hiển thị tin nhắn AI & lời chào */
     if (typeof formatRpText === "function") {
         const _origFormat = formatRpText;
         formatRpText = function(text) {
@@ -8892,7 +7945,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         };
     }
 
-    /* 2. Tự thay {{user}} / {{char}} trong tin nhắn của User nếu có */
     if (typeof renderRpMessages === "function") {
         const _origRenderRp = renderRpMessages;
         renderRpMessages = function() {
@@ -8907,7 +7959,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         };
     }
 
-    /* 3. Tự thay {{user}} / {{char}} trong màn hình Lịch sử Hồi ức */
     if (typeof renderHistoryScreen === "function") {
         const _origRenderHist = renderHistoryScreen;
         renderHistoryScreen = function() {
@@ -8924,7 +7975,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         };
     }
 
-    /* 4. Tự đồng bộ Hồ sơ Người Chơi (Tên, xưng hô, mô tả) & thay {{user}} khi gửi cho AI */
     callAiEngine = async function(historyList) {
         const cleanHist = (historyList || []).filter(
             m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠"))
@@ -8971,7 +8021,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         });
     };
 
-    /* 5. Đồng bộ Hồ sơ Người Chơi lên Cloud (khi đã đăng nhập) & cập nhật ngay vào phòng chat */
     async function pushPersonaToCloud(pObj) {
         if (!currentUser || currentUser.username === "guest") return;
         const base = typeof getCloudUrl === "function" ? getCloudUrl() : "";
@@ -9037,14 +8086,13 @@ CHỈ trả về DUY NHẤT 1 JSON:
     pullPersonaFromCloud();
 })();
 </script>
- <script>
+<script>
 /* === CODE THƯ TAY HOÀN CHỈNH + ĐỒNG BỘ ICON XU & QUÁN TRÀ TÁCH NỀN === */
 (function initStandaloneFlowerLetter() {
     const LETTER_ICON_URL = "https://i.postimg.cc/cLHXCHHS/ccb53fb39d99842c793aefa006c4cfc2.jpg";
     const XU_ICON_URL     = "https://i.postimg.cc/bYRBVggP/IMG-5578.jpg";
     const SHOP_ICON_URL   = "https://i.postimg.cc/gJWGsr0x/5f4de5ef4d574fc1aa8c9afc10b6f95e.jpg";
 
-    /* Nền cánh hoa đào bay (SVG nhẹ mượt) */
     const PETAL_SVG_BG = "data:image/svg+xml;utf8," + encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
             <g opacity="0.55">
@@ -9075,7 +8123,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     let cleanXuUrl     = XU_ICON_URL;
     let cleanShopUrl   = SHOP_ICON_URL;
 
-    /* 1. CSS */
     if (!document.getElementById("kvLetterStyles")) {
         const st = document.createElement("style");
         st.id = "kvLetterStyles";
@@ -9145,7 +8192,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         document.head.appendChild(st);
     }
 
-    /* 2. Dọn modal/nút thư cũ và tạo mới */
     document.getElementById("dailyLetterModal")?.remove();
     document.getElementById("dailyLetterHubPill")?.remove();
     document.getElementById("dailyLetterNavBtn")?.remove();
@@ -9184,7 +8230,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
     document.getElementById("kvLetterCloseBtn").addEventListener("click", () => modal.classList.remove("open"));
 
-    /* 3. Tách nền trắng chung (có CORS proxy dự phòng cho iPhone/Safari) */
     function cutWhiteBg(url, onDone) {
         let triedProxy = false;
         const img = new Image();
@@ -9241,7 +8286,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         syncShopTeaIcons();
     });
 
-    /* Giữ nguyên icon Quán Trà & icon Xu ở nút Quán Quà + Tiêu đề Quán Trà */
     function syncShopTeaIcons() {
         const openBtn = document.getElementById("openShopHubBtn");
         if (openBtn) {
@@ -9317,7 +8361,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         } catch {}
     }
 
-    /* 4. Đọc tên {{user}} & phân tích 4 giai đoạn tình cảm */
     function getPlayerName() {
         const p = typeof getPersona === "function" ? getPersona() : {};
         if (p && p.name && p.name.trim()) return p.name.trim();
@@ -9345,7 +8388,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
                     `[CHAT GẦN ĐÂY]:\n${recentText || "(Chưa trò chuyện nhiều)"}\n\n` +
                     `Trả về DUY NHẤT 1 CON SỐ (1, 2, 3 hoặc 4) chỉ giai đoạn tình cảm hiện tại:\n` +
                     `1: Mới quen / xa cách / khách sáo\n2: Quen biết / bạn bè / tự nhiên\n3: Mập mờ / rung động / để ý nhau\n4: Yêu sâu đậm / thâm tình / gắn bó`;
-                const r = await callGeminiDirect("gemini-3.5-flash-lite", { contents: [{ role: "user", parts: [{ text: prompt }] }] });
+                const r = await callGeminiDirect("gemini-2.5-flash-lite", { contents: [{ role: "user", parts: [{ text: prompt }] }] });
                 const n = parseInt((r.reply || "").match(/[1-4]/)?.[0] || "0", 10);
                 if (n >= 1 && n <= 4) return n;
             } catch {}
@@ -9370,7 +8413,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
                     `- Tuân thủ 100% bối cảnh nhân vật (hiện đại thì xưng hô hiện đại anh/em, tôi/cậu, mày/tao...; cổ trang mới xưng hô cổ trang; tuyệt đối không tự tiện viết "nàng/phủ/viện" nếu nhân vật thuộc bối cảnh hiện đại!).\n` +
                     `- Viết đúng thái độ của Giai đoạn ${stageNum}, không sến hoặc thân mật quá mức nếu mới ở Giai đoạn 1–2.\n` +
                     `- Chỉ viết nội dung bức thư bằng tiếng Việt, không viết tiêu đề hay ghi chú.`;
-                const r = await callGeminiDirect(rpModelSelect?.value || "gemini-3.8-flash", { contents: [{ role: "user", parts: [{ text: prompt }] }] });
+                const r = await callGeminiDirect(rpModelSelect?.value || "gemini-2.5-flash", { contents: [{ role: "user", parts: [{ text: prompt }] }] });
                 if (r.reply) return r.reply.replace(/^(Bức thư:|Thư gửi .*?:|Lời nhắn:)/i, "").trim();
             } catch {}
         }
@@ -9512,6 +8555,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
                         await syncCoinsToCloud(next);
                     }
                     document.getElementById("letterBadge")?.classList.remove("has-unread");
+                    document.getElementById("bnLetterDot")?.classList.remove("has-unread");
                     if (typeof showToast === "function") showToast(`Đã nhận +${data.giftCoins} Xu từ thư của ${data.charName}! ✨`);
                 };
             }
@@ -9522,7 +8566,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     }
     window.openDailyLetter = openFlowerLetterModal;
 
-    /* 5. Gắn ĐÚNG 1 NÚT trên thanh Menu (#charHub .nav-actions) */
     function mountNavButton() {
         const navActions = document.querySelector("#charHub .nav-actions");
         if (!navActions || document.getElementById("dailyLetterNavBtn")) return;
@@ -9541,6 +8584,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
             const st = JSON.parse(localStorage.getItem(`khuVuon_letterData_${safeKey(uKey)}`) || "null");
             if (st && st.date === new Date().toDateString() && st.hasLetter && !st.claimed) {
                 document.getElementById("letterBadge")?.classList.add("has-unread");
+                document.getElementById("bnLetterDot")?.classList.add("has-unread");
             }
         } catch {}
     }
@@ -9548,9 +8592,8 @@ CHỈ trả về DUY NHẤT 1 JSON:
     mountNavButton();
     setTimeout(mountNavButton, 400);
 })();
-</script> 
-   
-   <script>
+</script>    
+    <script>
 /* === XOÁ MODEL KHÔNG DÙNG ĐƯỢC & CHỈ GIỮ MODEL THẬT CHẠY ĐƯỢC TỪ GOOGLE AI === */
 (function fixWorkingModelsOnly() {
     const sel = document.getElementById("rpModelSelect");
@@ -9564,7 +8607,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     ]);
     let modelCache = null;
 
-    /* 1. Xoá ngay mấy dòng model ảo/đã ngừng hoạt động khỏi bảng chọn */
     function cleanDefaultOptions() {
         if (!sel) return;
         sel.innerHTML = `
@@ -9583,7 +8625,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         if (typeof syncModeSubText === "function") syncModeSubText();
     }
 
-    /* 2. Hỏi trực tiếp Google lấy đúng danh sách Model thật dùng được với Key */
     async function fetchRealModels(apiKey) {
         if (!apiKey) return [];
         if (modelCache && modelCache.key === apiKey) return modelCache.list;
@@ -9602,7 +8643,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
                 !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisociate/i.test(m.id)
             );
 
-        /* Đưa các bản Flash mới nhất lên đầu cho dễ chọn */
         list.sort((a, b) => {
             const score = id => (/flash/i.test(id) && !/lite/i.test(id) ? 3 : (/flash/i.test(id) ? 2 : (/pro/i.test(id) ? 1 : 0)));
             return score(b.id) - score(a.id);
@@ -9641,7 +8681,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         } catch {}
     }
 
-    /* 3. Cập nhật lại phần chữ hướng dẫn Key cho gọn, không nhắc tên model ảo nữa */
     const guideFree = document.getElementById("pkGuideFree");
     if (guideFree) {
         const firstBold = guideFree.querySelector("b");
@@ -9660,7 +8699,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         });
     }
 
-    /* 4. Gọi AI bằng đúng model thật + tự chuyển sang model thật khác nếu model hiện tại bị 404/429 */
     callGeminiDirect = async function(model, payload) {
         const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
         if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) {
@@ -9734,7 +8772,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         throw new Error(lastErr);
     };
 
-    /* Tự làm mới danh sách model mỗi khi mở Menu hoặc vừa lưu Key mới */
     document.getElementById("menuModeTile")?.addEventListener("click", syncDropdownFromGoogle);
     document.getElementById("savePlayerDedicatedKeyBtn")?.addEventListener("click", () => {
         modelCache = null;
@@ -9744,7 +8781,8 @@ CHỈ trả về DUY NHẤT 1 JSON:
     cleanDefaultOptions();
     syncDropdownFromGoogle();
 })();
-</script> <script>
+</script>
+<script>
 /* === TỰ ĐỘNG CUỘN XUỐNG TIN NHẮN MỚI NHẤT KHI MỞ LỊCH SỬ / PHÒNG CHAT === */
 (function autoScrollPlayRoomToBottom() {
     function scrollToLatestMsg() {
@@ -9781,7 +8819,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     const CAT_KEY = "khuVuon_catBubbleMode";
     let catEnabled = localStorage.getItem(CAT_KEY) !== "0";
 
-    /* --- PHẦN 1: FIX ẢNH & TÁCH NỀN KHUNG 18 MẪU --- */
     let frameSt = document.getElementById("kvUltimateFrameFixCss");
     if (!frameSt) {
         frameSt = document.createElement("style");
@@ -9918,7 +8955,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
     }
     setTimeout(runFrameCutout, 450);
 
-    /* --- PHẦN 2: TAI MÈO & ĐUÔI MÈO ÔM KHUNG + CHẠM TIN NHẮN --- */
     const oldCatCss = document.getElementById("kvCatTapComboCss");
     if (oldCatCss) oldCatCss.remove();
     const catCss = document.createElement("style");
@@ -9942,7 +8978,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Chừa khoảng trống đều 2 bên cho Đuôi Mèo ôm trọn góc ngoài */
         body.cat-chat-on #rpMessages {
             padding: 26px 40px 24px 40px !important;
         }
@@ -9966,7 +9001,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         }
         body.cat-chat-on .cat-deco { display: block; }
 
-        /* 2 Tai mèo mọc liền từ mép đỉnh trên khung */
         .cat-ear-l, .cat-ear-r {
             width: 32px;
             height: 26px;
@@ -9975,7 +9009,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         .cat-ear-l { left: 18px; transform: rotate(-10deg); }
         .cat-ear-r { right: 18px; transform: rotate(10deg) scaleX(-1); }
 
-        /* Đuôi mèo ôm cong từ dưới đáy vòng ra ngoài bên hông khung */
         .cat-tail {
             width: 58px;
             height: 58px;
@@ -10098,11 +9131,10 @@ CHỈ trả về DUY NHẤT 1 JSON:
 
     syncCatState();
 })();
-</script>   
+</script>
 <script>
 /* === FIX CHECK PHONE MÀN HÌNH TÍM IPHONE + FIX NÚT BẢNG TIN MỚI + CHỐNG NGHẼN 503 === */
 (function fixPhoneBlankAndSocialRandom() {
-    /* 1. Fix lỗi Safari iPhone sập/tím màn hình khi mở Check Phone */
     const css = document.createElement("style");
     css.textContent = `
         #rpPhoneModal {
@@ -10140,7 +9172,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
             overflow-y: auto !important;
             -webkit-overflow-scrolling: touch;
         }
-        /* Tạm ẩn lớp GIF nền nặng phía sau lúc đang mở Phone để iPhone không bao giờ lag/đen màn */
         body.kv-phone-lite .hub-starfall,
         body.kv-phone-lite .rp-weather-layer {
             display: none !important;
@@ -10155,7 +9186,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         }).observe(phoneModal, { attributes: true, attributeFilter: ["class"] });
     }
 
-    /* 2. Đổi chữ "Char/NPC đăng bài" -> "Bảng tin mới" */
     const feedList = document.getElementById("socFeedList");
     function fixSocialEmptyText() {
         if (!feedList) return;
@@ -10172,7 +9202,6 @@ CHỈ trả về DUY NHẤT 1 JSON:
         fixSocialEmptyText();
     }
 
-    /* 3. Khôi phục chống nghẽn 503 + sửa định dạng JSON cho Mạng Xã Hội & Check Phone */
     const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
     if (typeof callGeminiDirect === "function") {
         const _baseCall = callGeminiDirect;
@@ -10236,6 +9265,224 @@ CHỈ trả về DUY NHẤT 1 JSON:
         };
     }
 })();
-</script>    
-</body>                   
+</script>
+<script>
+/* === THANH 5 ICON Ở DƯỚI CÙNG (GIỐNG MẪU ẢNH + TỰ ĐỘNG TÁCH NỀN ICON) === */
+(function initBottomNavBar() {
+    const BAR_ICONS = {
+        home:    "https://i.postimg.cc/hvfTTQVz/IMG-5716.jpg",
+        history: "https://i.postimg.cc/KjwLNc5Q/IMG-5717.jpg",
+        shop:    "https://i.postimg.cc/gJWGsr0x/5f4de5ef4d574fc1aa8c9afc10b6f95e.jpg",
+        letter:  "https://i.postimg.cc/cLHXCHHS/ccb53fb39d99842c793aefa006c4cfc2.jpg",
+        persona: "https://i.postimg.cc/pr48ZVZR/IMG-5718.jpg"
+    };
+
+    const VISIBLE_SCREENS = new Set(["charHub", "historyScreen", "shopScreen", "personaScreen"]);
+
+    const css = document.createElement("style");
+    css.textContent = `
+        #kvBottomNav {
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            z-index: 35;
+            display: none;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            align-items: center;
+            padding: 6px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+            background: rgba(30, 21, 56, 0.94);
+            border-top: 1px solid rgba(255, 215, 240, 0.2);
+            box-shadow: 0 -6px 24px rgba(10, 4, 24, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        #kvBottomNav.visible { display: grid; }
+        body.hub-light #kvBottomNav {
+            background: rgba(255, 250, 254, 0.96);
+            border-top: 1px solid rgba(228, 175, 218, 0.55);
+            box-shadow: 0 -4px 20px rgba(215, 130, 180, 0.16);
+        }
+        body.anti-lag #kvBottomNav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+        .kv-bnav-btn {
+            position: relative;
+            background: none;
+            border: none;
+            padding: 4px 0 6px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .kv-bnav-btn:active { transform: scale(0.92); }
+        .kv-bnav-ico-wrap {
+            position: relative;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .kv-bnav-ico {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.18s ease, filter 0.18s ease;
+            opacity: 0.78;
+        }
+        .kv-bnav-btn.active .kv-bnav-ico {
+            opacity: 1;
+            transform: scale(1.08);
+            filter: drop-shadow(0 2px 6px rgba(244, 114, 182, 0.42));
+        }
+        .kv-bnav-bar {
+            width: 22px;
+            height: 3px;
+            border-radius: 999px;
+            background: transparent;
+            transition: background 0.18s ease, width 0.18s ease;
+        }
+        .kv-bnav-btn.active .kv-bnav-bar {
+            background: linear-gradient(90deg, #ff7eb9, #f472b6);
+        }
+        .kv-bnav-dot {
+            position: absolute;
+            top: -1px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff477e;
+            border: 1.5px solid #fff;
+            display: none;
+        }
+        .kv-bnav-dot.has-unread { display: block; }
+    `;
+    document.head.appendChild(css);
+
+    const nav = document.createElement("nav");
+    nav.id = "kvBottomNav";
+    nav.setAttribute("aria-label", "Thanh điều hướng chính");
+    nav.innerHTML = `
+        <button type="button" class="kv-bnav-btn active" data-bnav="charHub" title="Trang chủ">
+            <span class="kv-bnav-ico-wrap"><img class="kv-bnav-ico" data-bkey="home" src="${BAR_ICONS.home}" alt="Trang chủ"></span>
+            <span class="kv-bnav-bar"></span>
+        </button>
+        <button type="button" class="kv-bnav-btn" data-bnav="historyScreen" title="Lịch sử đoạn chat">
+            <span class="kv-bnav-ico-wrap"><img class="kv-bnav-ico" data-bkey="history" src="${BAR_ICONS.history}" alt="Lịch sử đoạn chat"></span>
+            <span class="kv-bnav-bar"></span>
+        </button>
+        <button type="button" class="kv-bnav-btn" data-bnav="shopScreen" title="Quán quà & Nhiệm vụ">
+            <span class="kv-bnav-ico-wrap"><img class="kv-bnav-ico" data-bkey="shop" src="${BAR_ICONS.shop}" alt="Quán quà và Nhiệm vụ"></span>
+            <span class="kv-bnav-bar"></span>
+        </button>
+        <button type="button" class="kv-bnav-btn" data-bnav="letter" title="Thư tay">
+            <span class="kv-bnav-ico-wrap">
+                <img class="kv-bnav-ico" data-bkey="letter" src="${BAR_ICONS.letter}" alt="Thư tay">
+                <span class="kv-bnav-dot" id="bnLetterDot"></span>
+            </span>
+            <span class="kv-bnav-bar"></span>
+        </button>
+        <button type="button" class="kv-bnav-btn" data-bnav="personaScreen" title="Hồ sơ người chơi">
+            <span class="kv-bnav-ico-wrap"><img class="kv-bnav-ico" data-bkey="persona" src="${BAR_ICONS.persona}" alt="Hồ sơ người chơi"></span>
+            <span class="kv-bnav-bar"></span>
+        </button>
+    `;
+    document.body.appendChild(nav);
+
+    function cutWhiteBg(key, url) {
+        function processImg(im) {
+            const rawW = im.width, rawH = im.height;
+            if (!rawW || !rawH) return;
+            const sc = Math.min(1, 220 / Math.max(rawW, rawH));
+            const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
+            const cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(im, 0, 0, rawW, rawH, 0, 0, W, H);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+            const isW = i => {
+                const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                return d[p + 3] < 25 || (Math.min(r, g, b) > 218 && (Math.max(r, g, b) - Math.min(r, g, b)) < 32);
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isW(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
+                if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
+            }
+            ctx.putImageData(id, 0, 0);
+            const png = cv.toDataURL("image/png");
+            nav.querySelectorAll(`img.kv-bnav-ico[data-bkey="${key}"]`).forEach(el => { el.src = png; });
+        }
+        let triedProxy = false;
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => { try { processImg(im); } catch {} };
+        im.onerror = () => {
+            if (triedProxy) return;
+            triedProxy = true;
+            im.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=220&output=png`;
+        };
+        im.src = url + "?cors=1";
+    }
+
+    Object.entries(BAR_ICONS).forEach(([k, u]) => cutWhiteBg(k, u));
+
+    function syncBottomNavState() {
+        const activeScreen = document.querySelector(".screen.active");
+        const activeId = activeScreen ? activeScreen.id : "";
+        nav.classList.toggle("visible", VISIBLE_SCREENS.has(activeId));
+        nav.querySelectorAll(".kv-bnav-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.bnav === activeId);
+        });
+        const topBadge = document.getElementById("letterBadge");
+        const botDot = document.getElementById("bnLetterDot");
+        if (topBadge && botDot) {
+            botDot.classList.toggle("has-unread", topBadge.classList.contains("has-unread"));
+        }
+    }
+
+    nav.addEventListener("click", e => {
+        const btn = e.target.closest(".kv-bnav-btn");
+        if (!btn) return;
+        const target = btn.dataset.bnav;
+        if (target === "charHub") showScreen("charHub");
+        else if (target === "historyScreen") openHistoryScreenDirect();
+        else if (target === "shopScreen") document.getElementById("openShopHubBtn")?.click();
+        else if (target === "letter") window.openDailyLetter?.();
+        else if (target === "personaScreen") document.getElementById("openPersonaHubBtn")?.click();
+        setTimeout(syncBottomNavState, 30);
+    });
+
+    const scrObs = new MutationObserver(syncBottomNavState);
+    document.querySelectorAll(".screen").forEach(sc => {
+        scrObs.observe(sc, { attributes: true, attributeFilter: ["class"] });
+    });
+
+    const _origShow = showScreen;
+    showScreen = function(id) {
+        _origShow(id);
+        syncBottomNavState();
+    };
+
+    syncBottomNavState();
+    setTimeout(syncBottomNavState, 450);
+})();
+</script>
+</body>
 </html>
+
+
