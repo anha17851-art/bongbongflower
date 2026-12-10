@@ -9339,7 +9339,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
 })();
 </script>
 <script>
-/* === THANH 5 ICON Ở DƯỚI CÙNG (GIỐNG MẪU ẢNH + TỰ ĐỘNG TÁCH NỀN ICON) === */
+/* === THANH 5 ICON Ở DƯỚI CÙNG (FIX TÁCH NỀN THƯ TAY + ĐỆM PASTEL ĐỀU ĐẸP) === */
 (function initBottomNavBar() {
     const BAR_ICONS = {
         home:    "https://i.postimg.cc/hvfTTQVz/IMG-5716.jpg",
@@ -9360,18 +9360,19 @@ CHỈ trả về DUY NHẤT 1 JSON:
             display: none;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             align-items: center;
-            padding: 6px 8px calc(7px + env(safe-area-inset-bottom, 0px));
-            background: rgba(30, 21, 56, 0.94);
-            border-top: 1px solid rgba(255, 215, 240, 0.2);
-            box-shadow: 0 -6px 24px rgba(10, 4, 24, 0.35);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            border-radius: 22px 22px 0 0;
+            padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+            background: linear-gradient(180deg, rgba(48, 32, 82, 0.94), rgba(29, 19, 54, 0.97));
+            border-top: 1.5px solid rgba(255, 205, 238, 0.34);
+            box-shadow: 0 -8px 26px rgba(10, 4, 24, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
         }
         #kvBottomNav.visible { display: grid; }
         body.hub-light #kvBottomNav {
             background: rgba(255, 250, 254, 0.96);
-            border-top: 1px solid rgba(228, 175, 218, 0.55);
-            box-shadow: 0 -4px 20px rgba(215, 130, 180, 0.16);
+            border-top: 1.5px solid rgba(232, 180, 222, 0.65);
+            box-shadow: 0 -5px 22px rgba(215, 130, 180, 0.2);
         }
         body.anti-lag #kvBottomNav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
@@ -9379,53 +9380,78 @@ CHỈ trả về DUY NHẤT 1 JSON:
             position: relative;
             background: none;
             border: none;
-            padding: 4px 0 6px;
+            padding: 2px 0 3px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            transition: transform 0.15s ease, opacity 0.15s ease;
+            gap: 5px;
+            transition: transform 0.16s ease;
         }
         .kv-bnav-btn:active { transform: scale(0.92); }
+
         .kv-bnav-ico-wrap {
             position: relative;
-            width: 30px;
-            height: 30px;
+            width: 44px;
+            height: 38px;
+            border-radius: 15px;
             display: flex;
             align-items: center;
             justify-content: center;
+            background: rgba(255, 240, 250, 0.13);
+            border: 1px solid rgba(255, 220, 242, 0.18);
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
+        body.hub-light .kv-bnav-ico-wrap {
+            background: rgba(255, 235, 246, 0.55);
+            border-color: rgba(235, 190, 224, 0.35);
+        }
+        .kv-bnav-btn.active .kv-bnav-ico-wrap {
+            background: linear-gradient(135deg, rgba(255, 158, 212, 0.42), rgba(190, 145, 255, 0.34));
+            border-color: rgba(255, 210, 238, 0.78);
+            box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35);
+            transform: translateY(-2px);
+        }
+        body.hub-light .kv-bnav-btn.active .kv-bnav-ico-wrap {
+            background: linear-gradient(135deg, #ffe2f2, #efe2ff);
+            border-color: #f49ac9;
+            box-shadow: 0 4px 12px rgba(244, 114, 182, 0.26);
+        }
+
         .kv-bnav-ico {
             width: 28px;
             height: 28px;
             object-fit: contain;
             display: block;
-            transition: transform 0.18s ease, filter 0.18s ease;
-            opacity: 0.78;
+            opacity: 0.94;
+            filter: drop-shadow(0 1px 3px rgba(255, 235, 248, 0.32));
+            transition: transform 0.18s ease, opacity 0.18s ease;
         }
         .kv-bnav-btn.active .kv-bnav-ico {
             opacity: 1;
             transform: scale(1.08);
-            filter: drop-shadow(0 2px 6px rgba(244, 114, 182, 0.42));
+            filter: drop-shadow(0 2px 6px rgba(255, 185, 225, 0.55));
         }
+
         .kv-bnav-bar {
             width: 22px;
             height: 3px;
             border-radius: 999px;
             background: transparent;
-            transition: background 0.18s ease, width 0.18s ease;
+            transition: background 0.18s ease, box-shadow 0.18s ease;
         }
         .kv-bnav-btn.active .kv-bnav-bar {
-            background: linear-gradient(90deg, #ff7eb9, #f472b6);
+            background: linear-gradient(90deg, #ff7eb9, #ffb6dc);
+            box-shadow: 0 0 8px rgba(255, 126, 185, 0.8);
         }
+
         .kv-bnav-dot {
             position: absolute;
-            top: -1px;
-            right: -2px;
-            width: 8px;
-            height: 8px;
+            top: 2px;
+            right: 3px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
             background: #ff477e;
             border: 1.5px solid #fff;
@@ -9469,7 +9495,8 @@ CHỈ trả về DUY NHẤT 1 JSON:
         function processImg(im) {
             const rawW = im.width, rawH = im.height;
             if (!rawW || !rawH) return;
-            const sc = Math.min(1, 220 / Math.max(rawW, rawH));
+            /* Giữ nguyên độ nét gốc (tối đa 520px) & ngưỡng trắng chặt để không ăn lẹm vào phong bì thư */
+            const sc = Math.min(1, 520 / Math.max(rawW, rawH));
             const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
             const cv = document.createElement("canvas");
             cv.width = W; cv.height = H;
@@ -9477,9 +9504,13 @@ CHỈ trả về DUY NHẤT 1 JSON:
             ctx.drawImage(im, 0, 0, rawW, rawH, 0, 0, W, H);
             const id = ctx.getImageData(0, 0, W, H), d = id.data;
             const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+
+            const minWhite = key === "letter" ? 238 : 224;
+            const maxDiff  = key === "letter" ? 18  : 28;
+
             const isW = i => {
                 const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
-                return d[p + 3] < 25 || (Math.min(r, g, b) > 218 && (Math.max(r, g, b) - Math.min(r, g, b)) < 32);
+                return d[p + 3] < 25 || (Math.min(r, g, b) > minWhite && (Math.max(r, g, b) - Math.min(r, g, b)) < maxDiff);
             };
             let hd = 0, tl = 0;
             const ps = (x, y) => {
@@ -9490,11 +9521,19 @@ CHỈ trả về DUY NHẤT 1 JSON:
             for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
             for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
             while (hd < tl) {
-                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const c = q[hd++];
                 const x = c % W, y = (c - x) / W;
                 if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
                 if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
             }
+            /* Nếu bị lọt vào trong làm xóa quá 82% ảnh thì giữ khung gọn bằng bo góc thay vì làm mất icon */
+            if (tl > W * H * 0.82) {
+                nav.querySelectorAll(`img.kv-bnav-ico[data-bkey="${key}"]`).forEach(el => {
+                    el.style.borderRadius = "8px";
+                });
+                return;
+            }
+            for (let k = 0; k < tl; k++) d[q[k] * 4 + 3] = 0;
             ctx.putImageData(id, 0, 0);
             const png = cv.toDataURL("image/png");
             nav.querySelectorAll(`img.kv-bnav-ico[data-bkey="${key}"]`).forEach(el => { el.src = png; });
@@ -9506,7 +9545,7 @@ CHỈ trả về DUY NHẤT 1 JSON:
         im.onerror = () => {
             if (triedProxy) return;
             triedProxy = true;
-            im.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=220&output=png`;
+            im.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=520&output=png`;
         };
         im.src = url + "?cors=1";
     }
