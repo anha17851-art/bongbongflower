@@ -11037,6 +11037,411 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     };
 })();
 </script>    
+   <script>
+/* === GỘP FULL: ICON LỊCH SỬ + ICON CARD + ĐỔI CHỦ VƯỜN + AVATAR KHUNG USER BÊN PHẢI + CHỐNG OOC === */
+(function kvMergedAddonsBundle() {
+    const ICONS = {
+        viewSync: "https://i.postimg.cc/nLkkycQW/IMG-5769.gif",
+        resume:   "https://i.postimg.cc/QMXgJGnQ/IMG-5767.gif",
+        delAll:   "https://i.postimg.cc/tg8x5vDg/IMG-5668.jpg",
+        playGif:  "https://i.postimg.cc/dV8PTdz1/IMG-5770.gif",
+        ggaiGif:  "https://i.postimg.cc/mZq0X84F/IMG-5768.gif"
+    };
+    const DEFAULT_AVT = "https://i.postimg.cc/QCq7DfSv/IMG-5476.jpg";
+
+    const SHEETS = {
+        s1: { url: "https://i.postimg.cc/kMjBJF4z/818daf72ecc78bf492cb8226d4891db3.jpg", mode: "white",   cols: 1, rows: 1 },
+        s2: { url: "https://i.postimg.cc/Z5NRxGLP/cc66342a385a3eedee7fc9fc38e5edb6.jpg", mode: "white",   cols: 1, rows: 1, cropBottom: 0.90 },
+        s3: { url: "https://i.postimg.cc/cJNJ9F9N/232a29b32d997ce9d210a321e39fec8e.jpg", mode: "black",   cols: 1, rows: 1 },
+        s4: { url: "https://i.postimg.cc/ZqF5162H/5e2c7976af10e5635302219853004ed3.jpg", mode: "black",   cols: 1, rows: 1 },
+        s5: { url: "https://i.postimg.cc/G2LmrH1r/d3e5a2452d5cf245c6decac9087cdd8a.jpg", mode: "checker", cols: 1, rows: 1 },
+        s6: { url: "https://i.postimg.cc/MT9KGqWD/0e16937c1d52248bf576ef5a8f6d829d.jpg", mode: "white",   cols: 3, rows: 6 },
+        s7: { url: "https://i.postimg.cc/BbySxpPQ/e19c17f5f1ab52915ce544c405734b79.jpg", mode: "black",   cols: 3, rows: 4 }
+    };
+
+    const FRAMES = [
+        { id: "uf_s1", name: "Trăng Hoa Anh Đào",   sheet: "s1", cell: 0 },
+        { id: "uf_s2", name: "Nơ Ren Trái Tim",     sheet: "s2", cell: 0 },
+        { id: "uf_s3", name: "Hoàng Gia Ngọc Bướm", sheet: "s3", cell: 0 },
+        { id: "uf_s4", name: "Vũ Trụ Phi Hành",     sheet: "s4", cell: 0 },
+        { id: "uf_s5", name: "Rồng Tím Ánh Trăng",  sheet: "s5", cell: 0 }
+    ];
+    for (let i = 0; i < 18; i++) FRAMES.push({ id: `uf_p${i + 1}`, name: `Hồng Pastel #${i + 1}`, sheet: "s6", cell: i });
+    const ZODIAC = ["Tý (Chuột)", "Sửu (Bò)", "Dần (Hổ)", "Mão (Thỏ)", "Thìn (Rồng)", "Tỵ (Rắn)", "Ngọ (Ngựa)", "Mùi (Cừu)", "Thân (Khỉ)", "Dậu (Gà)", "Tuất (Chó)", "Hợi (Heo)"];
+    for (let i = 0; i < 12; i++) FRAMES.push({ id: `uf_z${i + 1}`, name: `Con Giáp: ${ZODIAC[i]}`, sheet: "s7", cell: i });
+
+    const css = document.createElement("style");
+    css.textContent = `
+        #historyScreen .hub-brand-title { display: none !important; }
+        .kv-hist-ico {
+            width: 18px; height: 18px; object-fit: contain;
+            vertical-align: middle; flex-shrink: 0; display: inline-block; pointer-events: none;
+        }
+        .kv-hist-ico.gif, .kv-card-gif-ico { border-radius: 50%; }
+        .kv-card-gif-ico {
+            width: 18px; height: 18px; object-fit: contain;
+            flex-shrink: 0; display: inline-block; pointer-events: none;
+        }
+        #syncHistoryCloudBtn, #clearAllHistoryBtn,
+        #historyListContainer .js-view-history,
+        #historyListContainer .js-resume-chat {
+            display: inline-flex !important; align-items: center; justify-content: center; gap: 5px;
+        }
+        .rp-bubble.user .rp-user-head {
+            display: flex !important;
+            flex-direction: row-reverse;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+            border-bottom: 1.5px dotted rgba(255,255,255,0.45);
+            font-size: 12px;
+            font-weight: 700;
+            text-align: right;
+        }
+        .rp-bubble.user .rp-user-head .uframe-box {
+            width: 42px !important;
+            height: 42px !important;
+            flex-shrink: 0;
+        }
+        .rp-bubble.user .rp-user-head .uframe-box.no-frame .uframe-avt {
+            width: 86%;
+            height: 86%;
+            border: 2px solid rgba(255,255,255,0.92);
+        }
+    `;
+    document.head.appendChild(css);
+
+    /* === TÁCH NỀN CHUNG === */
+    function processCut(img, opts) {
+        const rawW = img.width, rawH = opts.cropBottom ? Math.floor(img.height * opts.cropBottom) : img.height;
+        const sc = Math.min(1, (opts.maxSide || 900) / Math.max(rawW, rawH));
+        const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
+        const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, rawW, rawH, 0, 0, W, H);
+        const id = ctx.getImageData(0, 0, W, H), d = id.data, vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+        const isBg = i => {
+            const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+            if (d[p + 3] < 20) return true;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
+            if (opts.mode === "white") return mn > 218 && df < 32;
+            if (opts.mode === "black") return mx < 45 && df < 28;
+            if (opts.mode === "checker") return mn > 165 && df < 36;
+            return false;
+        };
+        const cols = opts.cols || 1, rows = opts.rows || 1;
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+            const x0 = Math.floor(col * W / cols), x1 = Math.floor((col + 1) * W / cols);
+            const y0 = Math.floor(row * H / rows), y1 = Math.floor((row + 1) * H / rows);
+            let hd = 0, tl = 0;
+            const ps = (x, y) => { if (x < x0 || x >= x1 || y < y0 || y >= y1) return; const idx = y * W + x; if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; } };
+            for (let x = x0; x < x1; x++) { ps(x, y0); ps(x, y1 - 1); }
+            for (let y = y0; y < y1; y++) { ps(x0, y); ps(x1 - 1, y); }
+            const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+            for (let dy = -12; dy <= 12; dy += 4) for (let dx = -12; dx <= 12; dx += 4) ps(cx + dx, cy + dy);
+            while (hd < tl) {
+                const c = q[hd++]; d[c * 4 + 3] = 0;
+                const x = c % W, y = (c - x) / W;
+                if (x > x0) ps(x - 1, y); if (x + 1 < x1) ps(x + 1, y);
+                if (y > y0) ps(x, y - 1); if (y + 1 < y1) ps(x, y + 1);
+            }
+        }
+        ctx.putImageData(id, 0, 0);
+        return cv.toDataURL("image/png");
+    }
+
+    const cutCache = {}, waiters = {};
+    async function getCutImage(cacheKey, url, opts, cb) {
+        if (cutCache[cacheKey]) return cb(cutCache[cacheKey]);
+        if (waiters[cacheKey]) return waiters[cacheKey].push(cb);
+        waiters[cacheKey] = [cb];
+        const wLimit = opts.maxSide || 900;
+        const urls = [
+            url + (url.includes("?") ? "&" : "?") + "cors=1",
+            `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${wLimit}&output=png`,
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
+        ];
+        for (const u of urls) {
+            try {
+                const im = await new Promise((res, rej) => {
+                    const img = new Image(); img.crossOrigin = "anonymous";
+                    img.onload = () => res(img); img.onerror = rej; img.src = u;
+                });
+                const png = processCut(im, opts);
+                cutCache[cacheKey] = png;
+                waiters[cacheKey].forEach(fn => fn(png));
+                delete waiters[cacheKey];
+                return;
+            } catch {}
+        }
+        delete waiters[cacheKey];
+    }
+
+    /* === 1. ICON MÀN HÌNH LỊCH SỬ === */
+    let cleanDelUrl = ICONS.delAll;
+    function setHistBtnIcon(btn, src, isGif, stripRe, putAfter) {
+        if (!btn) return;
+        Array.from(btn.childNodes).forEach(n => {
+            if (n.nodeType === 3 && stripRe) {
+                const cleaned = n.textContent.replace(stripRe, "").trim();
+                if (cleaned !== n.textContent) n.textContent = cleaned;
+            }
+        });
+        let img = btn.querySelector("img.kv-hist-ico");
+        if (!img) {
+            img = document.createElement("img");
+            img.className = "kv-hist-ico" + (isGif ? " gif" : "");
+            img.alt = "";
+            if (putAfter) btn.appendChild(img);
+            else btn.insertBefore(img, btn.firstChild);
+        }
+        if (img.src !== src) img.src = src;
+    }
+
+    let histBusy = false;
+    const histObs = new MutationObserver(() => { if (!histBusy) applyHistoryIcons(); });
+    function startHistObs() {
+        ["historyListContainer", "syncHistoryCloudBtn", "clearAllHistoryBtn"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) histObs.observe(el, { childList: true, subtree: true, characterData: true });
+        });
+    }
+    function applyHistoryIcons() {
+        if (histBusy) return;
+        histBusy = true;
+        histObs.disconnect();
+        try {
+            const syncBtn = document.getElementById("syncHistoryCloudBtn");
+            if (syncBtn && !syncBtn.disabled) setHistBtnIcon(syncBtn, ICONS.viewSync, true, /(?:☁️|⏳)\s*/g, false);
+            const clrBtn = document.getElementById("clearAllHistoryBtn");
+            if (clrBtn) {
+                setHistBtnIcon(clrBtn, cleanDelUrl, false, /🗑\s*/g, false);
+                const img = clrBtn.querySelector("img.kv-hist-ico");
+                if (img) img.dataset.histDel = "1";
+            }
+            document.querySelectorAll("#historyListContainer .js-view-history").forEach(btn => {
+                setHistBtnIcon(btn, ICONS.viewSync, true, /👁\s*/g, false);
+            });
+            document.querySelectorAll("#historyListContainer .js-resume-chat").forEach(btn => {
+                setHistBtnIcon(btn, ICONS.resume, true, /\s*✨/g, true);
+            });
+        } finally {
+            startHistObs();
+            histBusy = false;
+        }
+    }
+    getCutImage("histDel", ICONS.delAll, { mode: "white", maxSide: 180 }, png => {
+        cleanDelUrl = png;
+        document.querySelectorAll('img.kv-hist-ico[data-hist-del="1"]').forEach(el => { el.src = png; });
+    });
+
+    /* === 2. ICON CARD "CHƠI TRONG KHU VƯỜN" & "AI STUDIO" === */
+    function setTrailingGif(el, src, stripRe) {
+        if (!el) return;
+        Array.from(el.childNodes).forEach(n => {
+            if (n.nodeType === 3) {
+                const cleaned = n.textContent.replace(stripRe, "").trim();
+                if (cleaned !== n.textContent) n.textContent = cleaned;
+            }
+        });
+        let img = el.querySelector("img.kv-card-gif-ico");
+        if (!img) {
+            img = document.createElement("img");
+            img.className = "kv-card-gif-ico";
+            img.alt = "";
+            el.appendChild(img);
+        }
+        if (img.src !== src) img.src = src;
+    }
+
+    let cardBusy = false;
+    const cardObs = new MutationObserver(() => { if (!cardBusy) applyCardIcons(); });
+    function startCardObs() {
+        const list = document.getElementById("charList");
+        if (list) cardObs.observe(list, { childList: true, subtree: true });
+    }
+    function applyCardIcons() {
+        if (cardBusy) return;
+        cardBusy = true;
+        cardObs.disconnect();
+        try {
+            document.querySelectorAll("#charList .js-open-room").forEach(btn => setTrailingGif(btn, ICONS.playGif, /\s*✨/g));
+            document.querySelectorAll("#charList a.char-play-btn.ghost").forEach(a => {
+                if (/ai studio/i.test(a.textContent || "")) setTrailingGif(a, ICONS.ggaiGif, /\s*↗/g);
+            });
+            const optAi = document.getElementById("rpExternalAiLink");
+            if (optAi && /ai studio/i.test(optAi.textContent || "")) setTrailingGif(optAi, ICONS.ggaiGif, /\s*↗/g);
+        } finally {
+            startCardObs();
+            cardBusy = false;
+        }
+    }
+
+    /* === 3. ĐỔI CHỮ "ADMIN" -> "CHỦ VƯỜN" === */
+    const replaceAdminWord = str => String(str).replace(/\bAdmin\b/g, "Chủ vườn").replace(/\badmin\b/g, "chủ vườn");
+    let adminBusy = false;
+    const adminObs = new MutationObserver(() => { if (!adminBusy) applyAdminRename(); });
+    function startAdminObs() {
+        adminObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    function applyAdminRename() {
+        if (adminBusy) return;
+        adminBusy = true;
+        adminObs.disconnect();
+        try {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                const p = node.parentElement;
+                if (!p) continue;
+                const tag = p.tagName;
+                if (tag === "SCRIPT" || tag === "STYLE" || tag === "CODE" || tag === "TEXTAREA" || tag === "INPUT") continue;
+                if (node.nodeValue && /\badmin\b/i.test(node.nodeValue)) {
+                    node.nodeValue = replaceAdminWord(node.nodeValue);
+                }
+            }
+            document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+                const ph = el.getAttribute("placeholder");
+                if (ph && /\badmin\b/i.test(ph)) el.setAttribute("placeholder", replaceAdminWord(ph));
+            });
+        } finally {
+            startAdminObs();
+            adminBusy = false;
+        }
+    }
+    if (typeof showToast === "function") {
+        const _origToast = showToast;
+        showToast = function(msg) {
+            return _origToast(typeof msg === "string" ? replaceAdminWord(msg) : msg);
+        };
+    }
+
+    /* === 4. HIỆN ẢNH & KHUNG HỒ SƠ CỦA {{user}} NẰM BÊN PHẢI TRONG ĐOẠN CHAT === */
+    function getUserInfo() {
+        const uname = typeof currentUser !== "undefined" ? currentUser.username : "guest";
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const name = (p?.name || "").trim() || (typeof currentUser !== "undefined" ? currentUser.name : "Bạn");
+        const avt = (localStorage.getItem(`khuVuon_userAvatar_${uname}`) || "").trim() || DEFAULT_AVT;
+        const eqId = localStorage.getItem(`khuVuon_equippedUFrame_${uname}`) || "";
+        const eq = FRAMES.find(f => f.id === eqId) || null;
+        return { name, avt, eq };
+    }
+    function buildChatUserBox(info) {
+        const box = document.createElement("div");
+        box.className = "uframe-box" + (info.eq ? "" : " no-frame");
+        box.style.width = "42px"; box.style.height = "42px";
+        const avt = document.createElement("img");
+        avt.className = "uframe-avt"; avt.referrerPolicy = "no-referrer"; avt.src = info.avt; avt.alt = "";
+        box.appendChild(avt);
+
+        if (info.eq) {
+            const sh = SHEETS[info.eq.sheet];
+            const ring = document.createElement("div");
+            ring.className = "uframe-ring";
+            const cols = sh.cols || 1, rows = sh.rows || 1;
+            const col = info.eq.cell % cols, row = Math.floor(info.eq.cell / cols);
+            ring.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+            ring.style.backgroundPosition = `${cols > 1 ? (col * 100 / (cols - 1)) : 0}% ${rows > 1 ? (row * 100 / (rows - 1)) : 0}%`;
+            ring.style.backgroundImage = `url("${sh.url}")`;
+            ring.style.mixBlendMode = sh.mode === "black" ? "screen" : (sh.mode === "white" ? "multiply" : "normal");
+            box.appendChild(ring);
+            getCutImage("sheet_" + info.eq.sheet, sh.url, sh, png => {
+                ring.style.mixBlendMode = "normal";
+                ring.style.backgroundImage = `url("${png}")`;
+            });
+        }
+        return box;
+    }
+    function applyUserHeadersInChat() {
+        const rpBox = document.getElementById("rpMessages");
+        if (!rpBox) return;
+        const info = getUserInfo();
+        rpBox.querySelectorAll(".rp-bubble.user").forEach(b => {
+            let head = b.querySelector(".rp-user-head");
+            if (!head) {
+                head = document.createElement("div");
+                head.className = "rp-user-head";
+                b.insertBefore(head, b.firstChild);
+            }
+            const wantKey = `${info.name}|${info.avt}|${info.eq ? info.eq.id : "none"}`;
+            if (head.dataset.uheadKey === wantKey && head.querySelector(".uframe-box")) return;
+            head.dataset.uheadKey = wantKey;
+            head.innerHTML = "";
+            head.appendChild(buildChatUserBox(info));
+            const lb = document.createElement("span");
+            lb.textContent = info.eq ? `${info.name} • ${info.eq.name}` : info.name;
+            head.appendChild(lb);
+        });
+    }
+    if (typeof renderRpMessages === "function") {
+        const _origRender = renderRpMessages;
+        renderRpMessages = function() {
+            _origRender();
+            applyUserHeadersInChat();
+        };
+    }
+    const rpBox = document.getElementById("rpMessages");
+    if (rpBox) new MutationObserver(applyUserHeadersInChat).observe(rpBox, { childList: true });
+
+    /* === 5. NỐI LẠI LỚP CHỐNG OOC + BỎ NGOẶC (VAI TRÒ) TRÊN ĐÚNG MODEL CỦA KEY === */
+    if (typeof callGeminiDirect === "function") {
+        const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+        const _prevDirect = callGeminiDirect;
+        callGeminiDirect = async function(model, payload) {
+            let isSocOrPhone = false;
+            try {
+                const parts = payload?.contents?.[0]?.parts;
+                let raw = parts?.[0]?.text;
+                if (typeof raw === "string") {
+                    const isSoc = raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]");
+                    const isPhone = raw.includes("mô phỏng thiết bị cá nhân") || raw.includes("hệ điều hành mô phỏng điện thoại");
+                    if (isSoc || isPhone) {
+                        isSocOrPhone = true;
+                        if (isSoc) {
+                            const charShouldPost = Math.random() < 0.42;
+                            const charShouldCmt = Math.random() < 0.55;
+                            if (raw.includes("3 bài đăng") && !charShouldPost) {
+                                raw = raw
+                                    .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Cả 3 bài đều của **3 người khác nhau trong cộng đồng** (\"role\": \"npc\") — lần này nhân vật chính KHÔNG đăng bài nào!\n- Bài 1, 2, 3:")
+                                    .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Cả **3 bài đều của 3 người khác nhau** (\"role\": \"npc\") — lần này nhân vật chính bận/không online nên KHÔNG đăng bài nào!\n");
+                            }
+                            if (raw.includes("[SỰ KIỆN]: Người chơi") && !charShouldCmt) {
+                                raw = raw
+                                    .replace(/Hãy sinh ra phản ứng của[\s\S]*?CÙNG/, "Lần này nhân vật chính đang bận/chưa lướt thấy bài nên KHÔNG bình luận. Hãy CHỈ sinh phản ứng của")
+                                    .replace(/\{ "role": "char"[\s\S]*?\},\s*/m, "");
+                            }
+                        }
+                        raw += `\n\n[QUY TẮC BẮT BUỘC — TÊN TỰ NHIÊN & CHỐNG OOC]:\n1. TUYỆT ĐỐI KHÔNG ghi chú thân phận/vai trò trong dấu ngoặc đơn sau tên. Chỉ ghi Tên hoặc Biệt danh tự nhiên.\n2. Để trống "relation": "" trong tin nhắn điện thoại.\n3. Khi nhân vật chính (char) đăng bài hoặc bình luận, giữ 100% tính cách, khẩu khí, cách xưng hô trong System Prompt.`;
+                        parts[0].text = raw;
+                    }
+                }
+            } catch {}
+
+            const res = await _prevDirect(model, payload);
+            if (isSocOrPhone && res && typeof res.reply === "string") {
+                try {
+                    const obj = JSON.parse(res.reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim());
+                    if (obj) {
+                        if (Array.isArray(obj.chats)) obj.chats.forEach(c => { if (c) { c.sender = stripParens(c.sender) || c.sender; c.relation = ""; } });
+                        if (Array.isArray(obj.calls)) obj.calls.forEach(cl => { if (cl) cl.contact = stripParens(cl.contact) || cl.contact; });
+                        if (Array.isArray(obj.posts)) obj.posts.forEach(pt => { if (pt) { pt.author = stripParens(pt.author) || pt.author; if (Array.isArray(pt.comments)) pt.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; }); } });
+                        if (Array.isArray(obj.comments)) obj.comments.forEach(c => { if (c) c.author = stripParens(c.author) || c.author; });
+                        if (Array.isArray(obj.replies)) obj.replies.forEach(r => { if (r) r.author = stripParens(r.author) || r.author; });
+                        res.reply = JSON.stringify(obj);
+                    }
+                } catch {}
+            }
+            return res;
+        };
+    }
+
+    startHistObs(); applyHistoryIcons();
+    startCardObs(); applyCardIcons();
+    startAdminObs(); applyAdminRename();
+    applyUserHeadersInChat();
+})();
+</script>
 </body>
 </html>
 
