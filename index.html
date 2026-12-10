@@ -11442,6 +11442,181 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     applyUserHeadersInChat();
 })();
 </script>
+   <script>
+/* === LỆNH FIX TẤT CẢ: LỖI GỬI CHAT TRÊN IPHONE + ĐỔI NGƯỠNG TOKEN 200K / 400K === */
+(function fixSendFreezeAnd400kTokenAllInOne() {
+    let lastExactCache = null;
+
+    function shrinkSessions(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(s => {
+            if (!s || typeof s !== "object") return s;
+            const msgs = Array.isArray(s.messages)
+                ? s.messages.map(m => {
+                    if (!m || typeof m !== "object") return m;
+                    const clean = { role: m.role, text: m.text || "" };
+                    if (typeof m.frameIndex === "number") clean.frameIndex = m.frameIndex;
+                    if (m.gift) clean.gift = m.gift;
+                    return clean;
+                })
+                : [];
+            return { ...s, messages: msgs };
+        });
+    }
+
+    function freeOldPhoneHistSpace() {
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith("khuVuon_charPhoneHist_")) {
+                    const arr = JSON.parse(localStorage.getItem(k) || "[]");
+                    if (Array.isArray(arr) && arr.length > 2) {
+                        localStorage.setItem(k, JSON.stringify(arr.slice(0, 2)));
+                    }
+                }
+            }
+        } catch {}
+    }
+
+    /* 1. Tự dọn rawParts trùng lặp để giải phóng bộ nhớ 5MB iPhone */
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("khuVuon_historySessions_")) {
+                const arr = JSON.parse(localStorage.getItem(k) || "[]");
+                localStorage.setItem(k, JSON.stringify(shrinkSessions(arr)));
+            }
+        }
+    } catch {}
+
+    /* 2. Bọc an toàn saveUserSessions & nhiệm vụ để không bao giờ chặn nút Gửi */
+    if (typeof saveUserSessions === "function") {
+        saveUserSessions = function(s) {
+            const compact = shrinkSessions(s);
+            try {
+                localStorage.setItem(getUserHistoryKey(), JSON.stringify(compact));
+            } catch {
+                freeOldPhoneHistSpace();
+                try {
+                    localStorage.setItem(getUserHistoryKey(), JSON.stringify(compact));
+                } catch {}
+            }
+        };
+    }
+
+    if (typeof window._bumpMsgQuest === "function") {
+        const _origBump = window._bumpMsgQuest;
+        window._bumpMsgQuest = function() {
+            try { _origBump(); } catch {}
+        };
+    }
+
+    if (typeof submitRpMessage === "function") {
+        const _origSubmitSafe = submitRpMessage;
+        submitRpMessage = async function(giftObj = null) {
+            const backupText = rpTextarea ? rpTextarea.value : "";
+            try {
+                return await _origSubmitSafe(giftObj);
+            } catch (err) {
+                if (rpTextarea && !rpTextarea.value && backupText) rpTextarea.value = backupText;
+                if (typeof rpIsSending !== "undefined") rpIsSending = false;
+                if (typeof rpSendBtn !== "undefined" && rpSendBtn) rpSendBtn.disabled = false;
+                if (typeof showToast === "function") showToast("⚠️ Lỗi gửi tin: " + (err?.message || "Thử lại nhé!"));
+            }
+        };
+    }
+
+    /* 3. Ghi đè hiển thị Token sang ngưỡng mới: <200k 🟢, >=200k 🟡, >=400k 🔴 */
+    function calcEstimateTokens() {
+        if (typeof activeRpChar === "undefined" || !activeRpChar) return 0;
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const baseChars =
+            (currentSystemPrompt || "").length +
+            (currentGreeting || "").length +
+            (p.name || "").length + (p.gender || "").length + (p.bio || "").length +
+            (currentRpMemory || "").length + 350;
+        const histChars = (rpHistory || []).reduce((sum, m) => sum + (m.text ? m.text.length : 0) + 18, 0);
+        return Math.max(1, Math.round((baseChars + histChars) / 3.1));
+    }
+
+    function getNewTokenInfo() {
+        const isExact = Boolean(
+            lastExactCache &&
+            typeof activeRpChar !== "undefined" && activeRpChar &&
+            lastExactCache.charName === activeRpChar.name &&
+            lastExactCache.msgCount === (rpHistory ? rpHistory.length : 0)
+        );
+        const tokens = isExact ? lastExactCache.tokens : calcEstimateTokens();
+        const prefix = isExact ? "" : "~";
+        let icon = "🟢", status = "Nhẹ mượt", color = "";
+        if (tokens >= 400000) {
+            icon = "🔴"; status = "Nặng! Bấm chuyển sinh"; color = "#fda4af";
+        } else if (tokens >= 200000) {
+            icon = "🟡"; status = "Khá dài (nên chuyển sinh)"; color = "#fde047";
+        }
+        return { tokens, text: `${prefix}${tokens.toLocaleString("en-US")} tokens`, icon, status, color };
+    }
+
+    function apply400kTokenUI() {
+        if (typeof activeRpChar === "undefined" || !activeRpChar) return;
+        const info = getNewTokenInfo();
+        const subEl = document.getElementById("rpCharSub");
+        if (subEl) {
+            subEl.innerHTML = `${info.icon} <b>${info.text}</b>${info.tokens >= 200000 ? " • " + info.status : " • " + escapeHtml(currentUser.name)}`;
+            subEl.style.color = info.color || "";
+        }
+        const menuSub = document.querySelector("#menuSummaryTile .rp-menu-sub");
+        if (menuSub) {
+            menuSub.textContent = `${info.icon} ${info.text} (${info.status})`;
+        }
+    }
+
+    if (typeof callGeminiDirect === "function") {
+        const _prevDirect = callGeminiDirect;
+        callGeminiDirect = async function(model, payload) {
+            const res = await _prevDirect(model, payload);
+            try {
+                const subEl = document.getElementById("rpCharSub");
+                const m = subEl?.textContent?.match(/([\d,]+)\s*tokens/i);
+                if (m && typeof activeRpChar !== "undefined" && activeRpChar && payload?.systemInstruction) {
+                    const exact = Number(m[1].replace(/,/g, ""));
+                    if (exact > 0) {
+                        lastExactCache = {
+                            charName: activeRpChar.name,
+                            msgCount: (rpHistory ? rpHistory.length : 0) + 1,
+                            tokens: exact
+                        };
+                        apply400kTokenUI();
+                    }
+                }
+            } catch {}
+            return res;
+        };
+    }
+
+    if (typeof renderRpMessages === "function") {
+        const _prevRender = renderRpMessages;
+        renderRpMessages = function() {
+            _prevRender();
+            apply400kTokenUI();
+        };
+    }
+
+    if (typeof openSummaryModal === "function") {
+        const _prevSum = openSummaryModal;
+        openSummaryModal = function() {
+            _prevSum();
+            const info = getNewTokenInfo();
+            const box = document.getElementById("rpSummaryCountInfo");
+            if (box && typeof activeRpChar !== "undefined" && activeRpChar) {
+                box.innerHTML = `Đang có <strong>${rpHistory.length} tin nhắn</strong> (${info.icon} <strong>${info.text}</strong> — ${info.status}). Khi thấy nặng, hãy bấm tự tóm tắt rồi bấm <strong>Chuyển sinh</strong> để dọn nhẹ chat mà AI vẫn nhớ 100%!`;
+            }
+        };
+    }
+
+    apply400kTokenUI();
+})();
+</script>
 </body>
 </html>
 
