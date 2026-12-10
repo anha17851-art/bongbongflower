@@ -10203,6 +10203,840 @@ Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
     });
 })();
 </script>
+ <script>
+/* === FIX FULL: GỬI TIN NHẮN (3.6/3.7/3.8) + TÁCH NỀN SẠCH 18 ICON + ĐỔI 💬 + CHAR ĐĂNG BÀI & TRẢ LỜI THEO PROMPT + CHECK PHONE [nhắn tin với char] === */
+(function fixAllLatestIssuesPro() {
+    const css = document.createElement("style");
+    css.textContent = `
+        .ph-back-pill { white-space: nowrap !important; flex-shrink: 0 !important; }
+        #phTopTime { max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ph-sub-header > span { min-width: 0; }
+        .soc-cmt-author { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+    `;
+    document.head.appendChild(css);
+
+    /* 1. TÁCH NỀN SẠCH (LẤY MÀU GÓC + FALLBACK CORS PROXY) & ĐỔI HẾT 💬 SANG ICON COMMENT */
+    const EXTRA_ICON_URLS = {
+        view:      "https://i.postimg.cc/kMfhjnQw/IMG-5680.jpg",
+        typing:    "https://i.postimg.cc/wTr4p0bG/IMG-5681.jpg",
+        interact:  "https://i.postimg.cc/C1JJ6Nqm/IMG-5682.jpg",
+        char:      "https://i.postimg.cc/m2KjqhtJ/IMG-5664.jpg",
+        community: "https://i.postimg.cc/GtVFZShJ/IMG-5671.jpg",
+        comment:   "https://i.postimg.cc/yxmcWhm4/IMG-5678.jpg",
+        user:      "https://i.postimg.cc/FKpj9KHR/IMG-5665.jpg",
+        gift:      "https://i.postimg.cc/dQLfDhZf/IMG-5670.jpg",
+        newpost:   "https://i.postimg.cc/6QWjKqN5/IMG-5662.jpg",
+        menu:      "https://i.postimg.cc/FR1Tf6z1/IMG-5669.jpg",
+        imgdesc:   "https://i.postimg.cc/bN132kyJ/IMG-5660.jpg",
+        feed:      "https://i.postimg.cc/259wfxwg/IMG-5661.jpg",
+        instagram: "https://i.postimg.cc/PfwMBY86/IMG-5659.jpg",
+        delpost:   "https://i.postimg.cc/tg8x5vDg/IMG-5668.jpg",
+        publish:   "https://i.postimg.cc/dVxksNbR/IMG-5666.jpg",
+        checkin:   "https://i.postimg.cc/QCfN6HhG/IMG-5677.jpg",
+        explore:   "https://i.postimg.cc/RF9M4cZ7/IMG-5679.jpg",
+        chat15:    "https://i.postimg.cc/nLKJRCGY/IMG-5674.jpg"
+    };
+    const cutPngMap = { ...EXTRA_ICON_URLS };
+
+    function smartCutIcon(key, url) {
+        let triedProxy = false;
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+
+        function run() {
+            const rawW = im.width, rawH = im.height;
+            if (!rawW || !rawH) return;
+            const sc = Math.min(1, 220 / Math.max(rawW, rawH));
+            const W = Math.max(1, Math.round(rawW * sc)), H = Math.max(1, Math.round(rawH * sc));
+            const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+            const ctx = cv.getContext("2d"); ctx.drawImage(im, 0, 0, rawW, rawH, 0, 0, W, H);
+            const id = ctx.getImageData(0, 0, W, H), d = id.data;
+            const r0 = d[0], g0 = d[1], b0 = d[2], lightCorner = Math.max(r0, g0, b0) > 205;
+            const vis = new Uint8Array(W * H), q = new Int32Array(W * H);
+
+            const isBg = i => {
+                const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+                if (d[p + 3] < 25) return true;
+                const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+                if (mn > 218 && (mx - mn) < 34) return true;
+                if (lightCorner && mn > 188 && (Math.abs(r - r0) + Math.abs(g - g0) + Math.abs(b - b0)) < 70) return true;
+                return false;
+            };
+            let hd = 0, tl = 0;
+            const ps = (x, y) => {
+                if (x < 0 || x >= W || y < 0 || y >= H) return;
+                const idx = y * W + x;
+                if (!vis[idx] && isBg(idx)) { vis[idx] = 1; q[tl++] = idx; }
+            };
+            for (let x = 0; x < W; x++) { ps(x, 0); ps(x, H - 1); }
+            for (let y = 0; y < H; y++) { ps(0, y); ps(W - 1, y); }
+            while (hd < tl) {
+                const c = q[hd++];
+                const x = c % W, y = (c - x) / W;
+                if (x > 0) ps(x - 1, y); if (x + 1 < W) ps(x + 1, y);
+                if (y > 0) ps(x, y - 1); if (y + 1 < H) ps(x, y + 1);
+            }
+            if (tl > 0 && tl < W * H * 0.88) {
+                for (let k = 0; k < tl; k++) d[q[k] * 4 + 3] = 0;
+                ctx.putImageData(id, 0, 0);
+                cutPngMap[key] = cv.toDataURL("image/png");
+                document.querySelectorAll(`img.kv-cico[data-cico="${key}"]`).forEach(el => { el.src = cutPngMap[key]; });
+            }
+        }
+        function retryProxy() {
+            if (triedProxy) return;
+            triedProxy = true;
+            im.src = `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=220&output=png`;
+        }
+        im.onload = () => { try { run(); } catch { retryProxy(); } };
+        im.onerror = retryProxy;
+        im.src = url + (url.includes("?") ? "&" : "?") + "cors=1";
+    }
+    Object.entries(EXTRA_ICON_URLS).forEach(([k, u]) => smartCutIcon(k, u));
+
+    let icoBusy = false;
+    const icoObs = new MutationObserver(() => { if (!icoBusy) syncCustomCommentIcons(); });
+    function startIcoObs() {
+        ["socFeedList", "phScrollArea"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) icoObs.observe(el, { childList: true, subtree: true });
+        });
+    }
+    function makeCommentIco() {
+        const img = document.createElement("img");
+        img.className = "kv-cico sm";
+        img.dataset.cico = "comment";
+        img.src = cutPngMap.comment;
+        img.alt = "";
+        return img;
+    }
+    function syncCustomCommentIcons() {
+        if (icoBusy) return;
+        icoBusy = true;
+        icoObs.disconnect();
+        try {
+            document.querySelectorAll("img.kv-cico[data-cico]").forEach(el => {
+                const k = el.dataset.cico;
+                if (k && cutPngMap[k] && el.src !== cutPngMap[k]) el.src = cutPngMap[k];
+            });
+
+            document.querySelectorAll("#socFeedList .soc-cmt-author").forEach(ca => {
+                Array.from(ca.childNodes).forEach(n => {
+                    if (n.nodeType === 3 && n.textContent.includes("💬")) {
+                        n.textContent = n.textContent.replace(/💬\s*/g, "").replace(/^\s+/, "");
+                        if (!ca.querySelector("img.kv-cico")) ca.insertBefore(makeCommentIco(), ca.firstChild);
+                    }
+                });
+            });
+
+            document.querySelectorAll("#phScrollArea .phone-card-top span:first-child, #phScrollArea .ph-sub-header > span").forEach(sp => {
+                Array.from(sp.childNodes).forEach(n => {
+                    if (n.nodeType === 3 && n.textContent.includes("💬")) {
+                        n.textContent = n.textContent.replace(/💬\s*/g, "").replace(/^\s+/, "");
+                        if (!sp.querySelector("img.kv-cico")) sp.insertBefore(makeCommentIco(), sp.firstChild);
+                    }
+                });
+            });
+        } finally {
+            startIcoObs();
+            icoBusy = false;
+        }
+    }
+    startIcoObs();
+    syncCustomCommentIcons();
+
+    /* 2. GỌI GOOGLE AI + CHAR ĐĂNG BÀI & TRẢ LỜI BÌNH LUẬN DỰA 100% THEO PROMPT */
+    const BLOCKED = new Set(["gemini-4-hydrogen","gemini-4-neon","gemini-4-carbon","gemini-3.5-flash-lite","gemini-2.0-flash"]);
+    const stripParens = s => String(s || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    const modelCache = { key: "", list: [] };
+
+    async function getWorkingModels(apiKey) {
+        if (!apiKey) return ["gemini-2.5-flash"];
+        if (modelCache.key === apiKey && modelCache.list.length) return modelCache.list;
+        try {
+            const ctrl = new AbortController();
+            const tm = setTimeout(() => ctrl.abort(), 10000);
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
+            clearTimeout(tm);
+            if (!r.ok) return ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+            const d = await r.json().catch(() => ({}));
+            const list = (d.models || [])
+                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+                .map(m => String(m.name || "").replace(/^models\//, ""))
+                .filter(id => id && !BLOCKED.has(id) && !/gemma|embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisociate|banana/i.test(id));
+            list.sort((a, b) => {
+                const sc = id => (/flash/i.test(id) && !/lite/i.test(id) ? 3 : (/flash/i.test(id) ? 2 : (/pro/i.test(id) ? 1 : 0)));
+                return sc(b) - sc(a);
+            });
+            if (list.length) { modelCache.key = apiKey; modelCache.list = list; return list; }
+        } catch {}
+        return ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    }
+
+    callGeminiDirect = async function(model, payload) {
+        const apiKey = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!apiKey || (!apiKey.startsWith("AIza") && !apiKey.startsWith("AQ."))) throw new Error("NO_GOOGLE_KEY");
+
+        let isSoc = false, isPhone = false;
+        const clonedPayload = JSON.parse(JSON.stringify(payload || {}));
+        try {
+            const parts = clonedPayload?.contents?.[0]?.parts;
+            let raw = parts?.[0]?.text;
+            if (typeof raw === "string") {
+                isSoc = raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]") || raw.includes("[SYSTEM PROMPT CỦA NHÂN VẬT]:");
+                isPhone = raw.includes("hệ điều hành mô phỏng điện thoại") || raw.includes("mô phỏng thiết bị cá nhân");
+                if (isSoc || isPhone) {
+                    raw = raw
+                        .replace(/Ghi vai trò của từng NPC trong ngoặc[\s\S]*?\./g, "")
+                        .replace(/Tên \(Vai trò\)/g, "Tên tự nhiên")
+                        .replace(/"relation":\s*"[^"]*"/g, `"relation": ""`);
+
+                    if (isSoc) {
+                        raw = raw
+                            .replace(/- Bài 1: Của chính[\s\S]*?- Bài 2 & Bài 3:/, "- Bài viết tự do của **các NPC trong cộng đồng** (\"role\": \"npc\") hoặc tối đa 1 bài của nhân vật chính (\"role\": \"char\") **CHỈ KHI** hợp với tính cách trong System Prompt.\n- Bài 1, 2, 3:")
+                            .replace(/- 1 bài của[\s\S]*?- 2 bài của[\s\S]*?\n/, "- Sinh 3 bài của các NPC hoặc tối đa 1 bài của nhân vật chính nếu hợp tính cách trong System Prompt.\n")
+                            .replace(/\{ "role": "char"[\s\S]*?\},\s*/m, "")
+                            .replace(/Hãy tạo \*\*2 đến 4 câu trả lời\*\* tự nhiên từ tác giả bài viết,[\s\S]*?nhau\)\./, "Hãy tạo **2 đến 4 câu trả lời** tự nhiên từ tác giả bài viết và các NPC trong cộng đồng (KHÔNG tự ý nhét nhân vật chính vào nếu không hợp tính cách/bối cảnh).")
+                            + `\n[QUY TẮC TỐI QUAN TRỌNG — CHAR ĐĂNG BÀI & TRẢ LỜI ĐÚNG 100% THEO THIẾT LẬP PROMPT]:
+- Đọc thật kỹ tính cách, thói quen dùng MXH, tâm trạng hiện tại và mối quan hệ với người chơi trong System Prompt & [ĐOẠN CHAT GẦN ĐÂY]:
+  1. **KHÔNG phải lúc nào nhân vật chính cũng đăng bài hay vào bình luận/trả lời (rep)!**
+  2. Nếu nhân vật thuộc kiểu lạnh lùng, kiêu ngạo, bận rộn, ít nói, kín tiếng, ít lướt MXH, đang giận, hoặc đang bận việc ngoài đời -> **TUYỆT ĐỐI KHÔNG cho nhân vật chính đăng bài, bình luận hay rep lại** (hãy để 100% là `"role": "npc"` trong cộng đồng tự nói chuyện, cà khịa, trả lời qua lại với nhau!).
+  3. Nếu người chơi bình luận dưới bài của một NPC khác (không phải bài của nhân vật chính và không nhắc đích danh) -> **KHÔNG kéo nhân vật chính vào trả lời**, chỉ để tác giả bài viết và các NPC khác rep.
+  4. Ngay cả khi nhân vật chính CÓ đăng bài hoặc rep ("role": "char") vì hợp thiết lập/được tag trực tiếp -> phải giữ đúng 100% khẩu khí, độ dài câu, thái độ và cách xưng hô của System Prompt (lạnh lùng thì rep 2–5 chữ cộc lốc, không tự sến hay thân thiện quá mức!).`;
+                    }
+                    raw += `\n[QUY TẮC TÊN]: TUYỆT ĐỐI KHÔNG ghi chú trong ngoặc đơn sau tên (CẤM "(Bạn thân)", "(Lớp trưởng)"...). Để trống "relation": "".`;
+                    parts[0].text = raw;
+                }
+            }
+        } catch {}
+
+        const safePayload = {
+            ...clonedPayload,
+            safetySettings: [
+                { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+            ]
+        };
+
+        const realList = await getWorkingModels(apiKey);
+        const sel = document.getElementById("rpModelSelect");
+        let chosen = (!model || BLOCKED.has(model)) ? (sel?.value || realList[0]) : model;
+        if (!realList.includes(chosen)) chosen = realList[0];
+
+        const tryList = [chosen, ...realList.filter(m => m !== chosen && /flash/i.test(m)), ...realList.filter(m => m !== chosen)]
+            .filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 3);
+
+        let lastErr = "Không kết nối được Google AI.";
+        for (let i = 0; i < tryList.length; i++) {
+            const m = tryList[i];
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 28000);
+            try {
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(safePayload),
+                    signal: ctrl.signal
+                });
+                clearTimeout(timer);
+                const data = await resp.json().catch(() => ({}));
+
+                if (resp.ok && !data.error) {
+                    if (sel && Array.from(sel.options).some(o => o.value === m)) sel.value = m;
+                    if (safePayload.systemInstruction && data?.usageMetadata && activeRpChar) {
+                        const u = data.usageMetadata;
+                        const total = Number(u.totalTokenCount || ((u.promptTokenCount || 0) + (u.candidatesTokenCount || 0)));
+                        const subEl = document.getElementById("rpCharSub");
+                        if (total > 0 && subEl) {
+                            const icon = total >= 45000 ? "🔴" : (total >= 20000 ? "🟡" : "🟢");
+                            subEl.innerHTML = `${icon} <b>${total.toLocaleString("en-US")} tokens</b> • ${escapeHtml(currentUser.name)}`;
+                        }
+                    }
+                    const rawParts = data?.candidates?.[0]?.content?.parts || [];
+                    let reply = rawParts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+                    if (!reply) throw new Error("Google AI trả về câu trả lời rỗng.");
+
+                    if (isSoc || isPhone) {
+                        try {
+                            const obj = JSON.parse(reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim());
+                            if (obj) {
+                                if (Array.isArray(obj.chats)) obj.chats.forEach(c => { if (c) { c.sender = stripParens(c.sender) || c.sender; c.relation = ""; } });
+                                if (Array.isArray(obj.calls)) obj.calls.forEach(cl => { if (cl) cl.contact = stripParens(cl.contact) || cl.contact; });
+                                [obj.posts, obj.social1?.posts, obj.social2?.posts].forEach(arr => {
+                                    if (Array.isArray(arr)) arr.forEach(pt => {
+                                        if (pt) {
+                                            pt.author = stripParens(pt.author) || pt.author;
+                                            if (Array.isArray(pt.comments)) pt.comments.forEach(c => { if (c && typeof c === "object") c.author = stripParens(c.author) || c.author; });
+                                        }
+                                    });
+                                });
+                                if (Array.isArray(obj.comments)) obj.comments.forEach(c => { if (c && typeof c === "object") c.author = stripParens(c.author) || c.author; });
+                                if (Array.isArray(obj.replies)) obj.replies.forEach(r => { if (r && typeof r === "object") r.author = stripParens(r.author) || r.author; });
+                                reply = JSON.stringify(obj);
+                            }
+                        } catch {}
+                    }
+                    return { reply, rawParts };
+                }
+
+                const gMsg = data?.error?.message || "";
+                if (resp.status === 400 && /response_mime_type|json/i.test(gMsg) && safePayload.generationConfig) {
+                    delete safePayload.generationConfig;
+                    i--; continue;
+                }
+                if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+                    throw new Error(`Key bị từ chối (${resp.status}): ${gMsg || "Kiểm tra lại Key Google AI!"}`);
+                }
+                lastErr = gMsg || `Lỗi Google AI (${resp.status})`;
+                if (i < tryList.length - 1) { await new Promise(r => setTimeout(r, 350)); continue; }
+                if (resp.status === 429) throw new Error("Hết lượt miễn phí tạm thời (429). Đợi ~1 phút hoặc đổi Key Gmail khác nha!");
+                throw new Error(lastErr);
+            } catch (err) {
+                clearTimeout(timer);
+                if (err.name === "AbortError") lastErr = "Mạng phản hồi quá lâu (timeout 28s), đang thử model khác...";
+                else if (/Key bị từ chối|NO_GOOGLE_KEY|Hết lượt/i.test(err.message)) throw err;
+                else lastErr = err.message || "Lỗi mạng";
+                if (i >= tryList.length - 1) throw new Error(lastErr);
+            }
+        }
+        throw new Error(lastErr);
+    };
+
+    rpIsSending = false;
+    if (rpSendBtn) rpSendBtn.disabled = false;
+
+    const _origSubmit2 = submitRpMessage;
+    submitRpMessage = async function(giftObj = null) {
+        if (!activeRpChar) return showToast("Hãy chọn một bông hoa trước nhé!");
+        if (rpIsSending) return showToast("⏳ Đợi nhân vật trả lời xong tin trước nhé!");
+        const txt = rpTextarea ? rpTextarea.value.trim() : "";
+        if (!txt && !giftObj) {
+            if (Array.isArray(rpHistory) && rpHistory.length > 0 && rpHistory[rpHistory.length - 1].role === "user") {
+                return await regenerateAiAfterIndex(rpHistory.length);
+            }
+            return showToast("Hãy nhập lời thoại hoặc *hành động* trước khi bấm Gửi!");
+        }
+        try {
+            return await _origSubmit2(giftObj);
+        } finally {
+            rpIsSending = false;
+            if (rpSendBtn) rpSendBtn.disabled = false;
+        }
+    };
+
+    /* 3. LỆNH [nhắn tin với char] & [gọi điện với char] CHO CHECK PHONE */
+    function parsePhoneCmd(text, type) {
+        const t = String(text || "");
+        const re = type === "call"
+            ? /\[(?:gọi\s*điện|goi\s*dien|gọi|goi)(?:\s+với\s+[^\]:\]]+)?(?::\s*([^\]]*))?\]/i
+            : /\[(?:nhắn\s*tin|nhan\s*tin)(?:\s+với\s+[^\]:\]]+)?(?::\s*([^\]]*))?\]/i;
+        const m = t.match(re);
+        if (!m) return null;
+        const insideColon = (m[1] || "").trim();
+        const afterBracket = t.slice(m.index + m[0].length).trim();
+        let content = insideColon || afterBracket || t.replace(m[0], "").trim();
+        if (/^\([\s\S]+\)$/.test(content)) content = content.slice(1, -1).trim();
+        return content || (type === "call" ? "Cuộc gọi thoại" : "Tin nhắn");
+    }
+
+    const smsLogKey = c => `khuVuon_userSmsLog_${currentUser.username}_${c}`;
+    const callLogKey = c => `khuVuon_userCallLog_${currentUser.username}_${c}`;
+    const loadSmsLog = c => { try { const a = JSON.parse(localStorage.getItem(smsLogKey(c)) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+    const loadCallLog = c => { try { const a = JSON.parse(localStorage.getItem(callLogKey(c)) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+
+    function syncUserPhoneLogsFromHistory() {
+        if (!activeRpChar || !Array.isArray(rpHistory)) return;
+        const cName = activeRpChar.name;
+        const clean = rpHistory.filter(m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠")));
+        const smsMap = new Map(loadSmsLog(cName).map(x => [x.key, x]));
+        const callMap = new Map(loadCallLog(cName).map(x => [x.key, x]));
+
+        for (let i = 0; i < clean.length; i++) {
+            const m = clean[i];
+            if (m.role !== "user") continue;
+            const smsContent = parsePhoneCmd(m.text, "text");
+            if (smsContent !== null) {
+                const nextReply = (clean[i + 1] && clean[i + 1].role === "model") ? clean[i + 1].text : "";
+                const k = smsContent.slice(0, 80);
+                smsMap.set(k, {
+                    key: k,
+                    userText: smsContent,
+                    charText: nextReply,
+                    time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+                });
+            }
+            const callContent = parsePhoneCmd(m.text, "call");
+            if (callContent !== null) {
+                const k = callContent.slice(0, 80);
+                callMap.set(k, {
+                    key: k,
+                    contact: getPersona()?.name || currentUser.name || "Bạn",
+                    time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+                    status: `Gọi với bạn: ${callContent.slice(0, 40)}`,
+                    type: "outgoing"
+                });
+            }
+        }
+        try {
+            localStorage.setItem(smsLogKey(cName), JSON.stringify(Array.from(smsMap.values()).slice(-30)));
+            localStorage.setItem(callLogKey(cName), JSON.stringify(Array.from(callMap.values()).slice(-20)));
+        } catch {}
+    }
+
+    const _origRecSync = recordSessionChat;
+    recordSessionChat = function(charName, messages, modeName) {
+        _origRecSync(charName, messages, modeName);
+        if (activeRpChar && activeRpChar.name === charName) syncUserPhoneLogsFromHistory();
+    };
+
+    /* 4. CHECK PHONE PRO: ĐỦ 3–4 NPC + 8 APP + CHỈ HIỆN TIN NHẮN KHI CÓ [nhắn tin với char] */
+    const PHONE_ICON = "https://i.postimg.cc/SN6Xd8rh/tai-xuong-(10).png";
+    const phoneModal = document.getElementById("rpPhoneModal");
+    if (!phoneModal) return;
+
+    function cloneWithoutOldListeners(id) {
+        const el = document.getElementById(id);
+        if (!el || !el.parentNode) return el;
+        const c = el.cloneNode(true);
+        el.parentNode.replaceChild(c, el);
+        return c;
+    }
+
+    const qhPhoneBtn = cloneWithoutOldListeners("qhOpenPhoneBtn");
+    const menuPhoneTile = cloneWithoutOldListeners("menuPhoneTile");
+    const phRefreshBtn = cloneWithoutOldListeners("phRefreshBtn");
+    const phDockBar = cloneWithoutOldListeners("phDockBar");
+    const phWipeBtn = cloneWithoutOldListeners("phWipeBtn");
+
+    let pApp = "home", pData = null, pBusy = false, pThread = null, pArchIdx = -1, pMusicPaused = false;
+    const getCurKey = c => `khuVuon_charPhone_${currentUser.username}_${c}`;
+    const getHistKey = c => `khuVuon_charPhoneHist_${currentUser.username}_${c}`;
+    const loadCur = c => { try { return JSON.parse(localStorage.getItem(getCurKey(c)) || "null"); } catch { return null; } };
+    const loadHist = c => { try { const a = JSON.parse(localStorage.getItem(getHistKey(c)) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+    const isEmptyPhone = d => !d || ((!d.chats || !d.chats.length) && (!d.social1?.posts?.length) && (!d.social2?.posts?.length) && (!d.notes?.length) && (!d.searches?.length));
+
+    function saveSnap(c, data) {
+        try {
+            localStorage.setItem(getCurKey(c), JSON.stringify(data));
+            const h = loadHist(c);
+            h.unshift({ savedAt: new Date().toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }), reincarnated: Boolean(currentRpMemory), data });
+            localStorage.setItem(getHistKey(c), JSON.stringify(h.slice(0, 10)));
+        } catch {}
+    }
+
+    function askFromPhone(line) {
+        if (!rpTextarea) return;
+        rpTextarea.value = line; rpTextarea.style.height = "auto";
+        rpTextarea.style.height = Math.min(rpTextarea.scrollHeight, 130) + "px";
+        phoneModal.classList.remove("open"); rpTextarea.focus();
+        showToast("Đã điền gợi ý vào ô chat — bấm Gửi nếu muốn hỏi char nhé! 💬");
+    }
+    function makeAsk(line) {
+        const row = document.createElement("div"); row.className = "phone-ask-row";
+        const b = document.createElement("button"); b.type = "button"; b.className = "phone-ask-btn"; b.textContent = "💬 Hỏi char về điều này";
+        b.addEventListener("click", e => { e.stopPropagation(); askFromPhone(line); });
+        row.appendChild(b); return row;
+    }
+    function addHdr(box, title, backLabel = "‹ Trang chủ", onBack) {
+        const hd = document.createElement("div"); hd.className = "ph-sub-header";
+        hd.innerHTML = `<button type="button" class="ph-back-pill">${backLabel}</button><span style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(title)}</span>`;
+        hd.querySelector(".ph-back-pill").addEventListener("click", onBack || (() => { pApp = "home"; pThread = null; renderPhone(); }));
+        box.appendChild(hd);
+    }
+
+    function renderPhone() {
+        const area = document.getElementById("phScrollArea");
+        if (!area) return;
+        const charName = activeRpChar ? activeRpChar.name : "Nhân vật";
+        const p = typeof getPersona === "function" ? getPersona() : {};
+        const playerName = p.name || currentUser.name || "Bạn";
+
+        document.querySelectorAll("#phDockBar .ph-dock-btn").forEach(b => b.classList.toggle("active", b.dataset.app === pApp));
+
+        if (!pData) {
+            area.innerHTML = `<div class="phone-loading">Chưa mở khóa điện thoại của ${escapeHtml(charName)}.<br><br><button type="button" class="btn sm" id="phTapLoadBtn">📱 Mở máy ngay</button></div>`;
+            document.getElementById("phTapLoadBtn")?.addEventListener("click", fetchPhoneNow);
+            return;
+        }
+
+        const d = pData;
+        document.getElementById("phTopTime").textContent = String(d.timeText || "10:48").split(/[—\-]/)[0].trim() || "10:48";
+        document.getElementById("phTopSignal").textContent = d.signalText || "5G";
+        document.getElementById("phTopBat").textContent = `🔋 ${d.battery || "78%"}`;
+
+        const s1 = d.social1 || { appName: "Instagram", iconEmoji: "📸", posts: [] };
+        const s2 = d.social2 || { appName: "Diễn đàn", iconEmoji: "🌸", badge: "Hot", posts: [] };
+        const bk = d.bookApp || { appName: "Mộng Thư", badge: "VIP", entries: [] };
+
+        const d1 = document.getElementById("phDockSoc1"), d2 = document.getElementById("phDockSoc2");
+        if (d1) { d1.textContent = s1.iconEmoji || "🌐"; d1.title = s1.appName || "MXH 1"; }
+        if (d2) { d2.textContent = s2.iconEmoji || "🌸"; d2.title = s2.appName || "MXH 2"; }
+
+        syncUserPhoneLogsFromHistory();
+        const smsLogs = loadSmsLog(charName);
+        const callLogs = loadCallLog(charName);
+        const npcList = Array.isArray(d.chats) ? d.chats : [];
+        const unreadCount = npcList.filter(c => c && c.unread).length;
+
+        area.innerHTML = "";
+
+        if (pApp === "home") {
+            pThread = null;
+            const w = document.createElement("div"); w.className = "ph-weather-widget";
+            w.innerHTML = `<div class="ph-w-top"><span>🌸 ${escapeHtml(d.dayWeather || "Hôm nay")}</span><span class="ph-w-loc">${escapeHtml(d.location || charName)}</span></div><div class="ph-w-temp"><span>🌤️</span><span>${escapeHtml(d.temp || "26°C")}</span></div><div class="ph-w-mood">🎀 Tâm trạng: ${escapeHtml(d.mood || "Bình thường")}</div>`;
+            area.appendChild(w);
+
+            const m = document.createElement("div"); m.className = "ph-music-widget";
+            m.innerHTML = `<div class="ph-music-ico">🎵</div><div class="ph-music-info"><div class="ph-music-title">${escapeHtml(d.music?.title || "Nhạc nền")}</div><div class="ph-music-sub">${escapeHtml(d.music?.artist || "Đang phát")}</div></div><button type="button" class="ph-music-ctrl" id="phMTBtn">${pMusicPaused ? "▶" : "⏸"}</button>`;
+            m.querySelector("#phMTBtn").addEventListener("click", () => { pMusicPaused = !pMusicPaused; renderPhone(); });
+            area.appendChild(m);
+
+            const apps = [
+                { id: "chats",    label: "Tin nhắn",                 ico: "💬", cls: "bg-pink",  badge: unreadCount ? String(unreadCount) : (npcList.length ? String(npcList.length) : ""), bCls: "" },
+                { id: "book",     label: bk.appName || "Mộng Thư",   ico: "📖", cls: "bg-lilac", badge: bk.badge || "VIP", bCls: "vip" },
+                { id: "social1",  label: s1.appName || "MXH",        ico: s1.iconEmoji || "🌐", cls: "bg-sky", badge: s1.posts?.length ? String(s1.posts.length) : "", bCls: "" },
+                { id: "social2",  label: s2.appName || "Diễn đàn",   ico: s2.iconEmoji || "🌸", cls: "bg-flame", badge: s2.badge || "Hot", bCls: "hot" },
+                { id: "searches", label: "Tìm kiếm",                 ico: "🔍", cls: "bg-soft",  badge: "", bCls: "" },
+                { id: "notes",    label: "Ghi chú",                  ico: "📝", cls: "bg-lemon", badge: "", bCls: "" },
+                { id: "wallet",   label: "Ví tiền",                  ico: "💳", cls: "bg-mint",  badge: "", bCls: "" },
+                { id: "settings", label: "Cài đặt",                  ico: "⚙️", cls: "bg-slate", badge: "", bCls: "" }
+            ];
+            const grid = document.createElement("div"); grid.className = "ph-app-grid";
+            apps.forEach(a => {
+                const btn = document.createElement("button"); btn.type = "button"; btn.className = "ph-app-btn";
+                btn.innerHTML = `<div class="ph-app-ico ${a.cls}"><span>${a.ico}</span>${a.badge ? `<span class="ph-app-badge ${a.bCls}">${escapeHtml(a.badge)}</span>` : ""}</div><span class="ph-app-label">${escapeHtml(a.label)}</span>`;
+                btn.addEventListener("click", () => { pApp = a.id; pThread = null; renderPhone(); });
+                grid.appendChild(btn);
+            });
+            area.appendChild(grid);
+            syncCustomCommentIcons();
+            return;
+        }
+
+        if (pApp === "chats") {
+            if (pThread?.type === "user" && smsLogs.length) {
+                addHdr(area, `${playerName} ↔ ${charName}`, "‹ Tin nhắn", () => { pThread = null; renderPhone(); });
+                const listEl = document.createElement("div"); listEl.className = "phone-thread-list";
+                smsLogs.forEach(item => {
+                    const b1 = document.createElement("div"); b1.className = "phone-msg-bubble from-user";
+                    b1.innerHTML = `<div class="phone-msg-sender">${escapeHtml(playerName)}${item.time ? ` • ${escapeHtml(item.time)}` : ""}</div><div>${escapeHtml(item.userText || "")}</div>`;
+                    listEl.appendChild(b1);
+                    if (item.charText) {
+                        const b2 = document.createElement("div"); b2.className = "phone-msg-bubble from-char";
+                        b2.innerHTML = `<div class="phone-msg-sender">${escapeHtml(charName)}</div><div>${escapeHtml(item.charText)}</div>`;
+                        listEl.appendChild(b2);
+                    }
+                });
+                area.appendChild(listEl);
+                syncCustomCommentIcons();
+                return;
+            }
+            if (pThread?.type === "npc" && npcList[pThread.index]) {
+                const npc = npcList[pThread.index], sender = stripParens(npc.sender) || "Ẩn danh";
+                addHdr(area, `${sender}`, "‹ Tin nhắn", () => { pThread = null; renderPhone(); });
+                const listEl = document.createElement("div"); listEl.className = "phone-thread-list";
+                const th = Array.isArray(npc.thread) && npc.thread.length ? npc.thread : [{ from: "npc", text: npc.preview || "..." }];
+                th.forEach(msg => {
+                    const isC = msg.from === "char";
+                    const b = document.createElement("div"); b.className = `phone-msg-bubble ${isC ? "from-user" : "from-char"}`;
+                    b.innerHTML = `<div class="phone-msg-sender">${escapeHtml(isC ? charName : sender)}${msg.time ? ` • ${escapeHtml(msg.time)}` : ""}</div><div>${escapeHtml(msg.text || "")}</div>`;
+                    listEl.appendChild(b);
+                });
+                area.appendChild(listEl);
+                area.appendChild(makeAsk(`*Bạn vừa lén đọc đoạn tin nhắn giữa ${charName} và ${sender}, khẽ nhướng mày hỏi:* "Vừa rồi ${sender} nhắn cho ngươi chuyện này là sao?"`));
+                syncCustomCommentIcons();
+                return;
+            }
+
+            addHdr(area, "💬 Tin nhắn");
+            if (smsLogs.length) {
+                const last = smsLogs[smsLogs.length - 1];
+                const uc = document.createElement("div"); uc.className = "phone-card-item is-user-thread";
+                uc.innerHTML = `<div class="phone-card-top"><span>💬 ${escapeHtml(playerName)} <small>(Bạn)</small><span class="phone-unread-dot">${smsLogs.length} tin</span></span><span style="font-size:11px;font-weight:700;">Xem ›</span></div><div class="phone-card-text">${escapeHtml(last.userText || "")}</div><div class="phone-card-sub">👆 Bấm để xem tin nhắn [nhắn tin với char]</div>`;
+                uc.addEventListener("click", () => { pThread = { type: "user" }; renderPhone(); });
+                area.appendChild(uc);
+            }
+            if (!npcList.length && !smsLogs.length) {
+                area.innerHTML += `<div class="phone-loading">Chưa có tin nhắn NPC.<br><small>Muốn nhắn tin với char, hãy gõ <b>[nhắn tin với char] (nội dung)</b> ngoài khung chat!</small><br><br><button type="button" class="btn sm" id="phReloadChatsBtn">🔄 Tải tin nhắn NPC</button></div>`;
+                document.getElementById("phReloadChatsBtn")?.addEventListener("click", fetchPhoneNow);
+                syncCustomCommentIcons();
+                return;
+            }
+            npcList.forEach((c, idx) => {
+                if (!c) return;
+                const sender = stripParens(c.sender) || "Ẩn danh";
+                const el = document.createElement("div"); el.className = "phone-card-item is-clickable";
+                const cnt = Array.isArray(c.thread) && c.thread.length ? c.thread.length : 1;
+                el.innerHTML = `<div class="phone-card-top"><span>💬 ${escapeHtml(sender)}${c.unread ? `<span class="phone-unread-dot">Mới</span>` : ""}</span><span style="font-size:11px;opacity:0.8;">${escapeHtml(c.time || "")} • Xem ›</span></div><div class="phone-card-text">${escapeHtml(c.preview || c.thread?.[c.thread.length - 1]?.text || "")}</div><div class="phone-card-sub">👆 Bấm để xem đoạn chat (${cnt} tin)</div>`;
+                el.appendChild(makeAsk(`*Bạn liếc thấy tin nhắn của ${sender} trong máy ${charName}, khẽ nhướng mày hỏi:* "Vừa rồi ${sender} nhắn gì cho ngươi vậy?"`));
+                el.addEventListener("click", () => { pThread = { type: "npc", index: idx }; renderPhone(); });
+                area.appendChild(el);
+            });
+            syncCustomCommentIcons();
+            return;
+        }
+
+        if (pApp === "book") {
+            addHdr(area, `📖 ${bk.appName || "Mộng Thư"}`);
+            const list = Array.isArray(bk.entries) ? bk.entries : [];
+            if (!list.length) { area.innerHTML += `<div class="phone-loading">Chưa có trang nào.</div>`; return; }
+            list.forEach(en => {
+                const el = document.createElement("div"); el.className = "phone-card-item";
+                el.innerHTML = `<div class="phone-card-top"><span>📖 ${escapeHtml(en.title || "Trang bí mật")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(en.time || "")}</span></div><div class="phone-card-text">${escapeHtml(en.content || "")}</div>`;
+                el.appendChild(makeAsk(`*Bạn thấy mục "${en.title || "này"}" trong ${bk.appName || "Mộng Thư"} của ${charName}:* "Đây là chuyện thầm kín của cậu sao?"`));
+                area.appendChild(el);
+            });
+            return;
+        }
+
+        if (pApp === "social1" || pApp === "social2") {
+            const so = pApp === "social1" ? s1 : s2;
+            addHdr(area, `${so.iconEmoji || "🌸"} ${so.appName || "Mạng xã hội"}`);
+            if (so.handle || so.bio || so.stats) {
+                const prof = document.createElement("div"); prof.className = "ph-social-profile";
+                prof.innerHTML = `<div style="font-size:13.5px;font-weight:700;">${so.iconEmoji || "🌸"} ${escapeHtml(charName)} <small style="opacity:0.78">${escapeHtml(so.handle || "")}</small></div>${so.bio ? `<div style="font-size:11.8px;margin-top:3px;">${escapeHtml(so.bio)}</div>` : ""}${so.stats ? `<div style="font-size:11px;font-weight:700;opacity:0.84;margin-top:4px;">${escapeHtml(so.stats)}</div>` : ""}`;
+                area.appendChild(prof);
+            }
+            const posts = Array.isArray(so.posts) ? so.posts : [];
+            if (!posts.length) { area.innerHTML += `<div class="phone-loading">Chưa có bài đăng nào.</div>`; return; }
+            posts.forEach(pt => {
+                const cmts = Array.isArray(pt.comments) ? pt.comments : [];
+                const card = document.createElement("div"); card.className = "phone-card-item";
+                card.innerHTML = `<div class="phone-card-top"><span>🎀 ${escapeHtml(stripParens(pt.author) || charName)} ${pt.tag ? `<span class="phone-unread-dot">${escapeHtml(pt.tag)}</span>` : ""}</span><span style="font-size:10.8px;opacity:0.72;">${escapeHtml(pt.time || "")}</span></div><div class="phone-card-text">${escapeHtml(pt.content || "")}</div>${pt.imageDesc ? `<div class="ph-social-imgbox">🖼 [Ảnh đính kèm]: ${escapeHtml(pt.imageDesc)}</div>` : ""}<div class="phone-card-sub">🩷 ${escapeHtml(pt.likes || "0")} thích • ${cmts.length} bình luận</div>${cmts.length ? `<div class="ph-social-comments">${cmts.map(c => `<div><img class="kv-cico sm" data-cico="comment" src="${cutPngMap.comment}" alt=""> ${escapeHtml(typeof c === "string" ? c : `${c.author || ""}: ${c.text || ""}`)}</div>`).join("")}</div>` : ""}`;
+                card.appendChild(makeAsk(`*Bạn thấy bài đăng trên ${so.appName || "MXH"} trong máy ${charName}:* "Này, bài '${String(pt.content || "").slice(0, 32)}...' này là sao đây?"`));
+                area.appendChild(card);
+            });
+            return;
+        }
+
+        if (pApp === "searches") {
+            addHdr(area, "🔍 Lịch sử tìm kiếm");
+            const list = Array.isArray(d.searches) ? d.searches : [];
+            if (!list.length) { area.innerHTML += `<div class="phone-loading">Lịch sử tìm kiếm trống.</div>`; return; }
+            list.forEach(s => {
+                const el = document.createElement("div"); el.className = "phone-card-item";
+                el.innerHTML = `<div class="phone-card-top"><span>🔍 ${escapeHtml(s.query || "")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(s.time || "")}</span></div>${s.reason ? `<div class="phone-card-sub">💭 ${escapeHtml(s.reason)}</div>` : ""}`;
+                el.appendChild(makeAsk(`*Bạn thấy lịch sử tìm kiếm "${s.query || ""}" trong máy ${charName}, bật cười hỏi:* "Sao tự dưng lại đi tra cái này thế?"`));
+                area.appendChild(el);
+            });
+            return;
+        }
+
+        if (pApp === "notes") {
+            addHdr(area, "📝 Ghi chú bí mật");
+            const list = Array.isArray(d.notes) ? d.notes : [];
+            if (!list.length) { area.innerHTML += `<div class="phone-loading">Chưa có ghi chú nào.</div>`; return; }
+            list.forEach(n => {
+                const el = document.createElement("div"); el.className = "phone-card-item";
+                el.innerHTML = `<div class="phone-card-top"><span>📝 ${escapeHtml(n.title || "Ghi chú")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(n.time || "")}</span></div><div class="phone-card-text">${escapeHtml(n.content || "")}</div>`;
+                el.appendChild(makeAsk(`*Bạn đọc được ghi chú "${n.title || "bí mật"}" của ${charName}:* "Chuyện trong ghi chú này là thật sao?"`));
+                area.appendChild(el);
+            });
+            return;
+        }
+
+        if (pApp === "wallet") {
+            addHdr(area, "💳 Ví tiền & Cuộc gọi");
+            if (d.wallet) {
+                const wb = document.createElement("div"); wb.className = "phone-wallet-box";
+                wb.innerHTML = `<div style="font-size:11px;font-weight:700;">💳 ${escapeHtml(d.wallet.name || "Ví / Tài khoản")}</div><div class="phone-wallet-amt">${escapeHtml(d.wallet.balance || "Ẩn số dư")}</div>${d.wallet.recent ? `<div style="font-size:11px;opacity:0.9;">${escapeHtml(d.wallet.recent)}</div>` : ""}`;
+                area.appendChild(wb);
+            }
+            const calls = [...callLogs, ...(Array.isArray(d.calls) ? d.calls : [])];
+            calls.forEach(cl => {
+                const el = document.createElement("div"); el.className = "phone-card-item";
+                const ico = cl.type === "missed" ? "📵" : (cl.type === "outgoing" ? "📲" : "📞");
+                el.innerHTML = `<div class="phone-card-top"><span>${ico} ${escapeHtml(stripParens(cl.contact) || "Không rõ")}</span><span style="font-size:10.5px;opacity:0.7;">${escapeHtml(cl.time || "")}</span></div><div class="phone-card-sub">${escapeHtml(cl.status || "")}</div>`;
+                area.appendChild(el);
+            });
+            return;
+        }
+
+        if (pApp === "settings") {
+            addHdr(area, "⚙️ Ảnh & Lịch sử máy");
+            (Array.isArray(d.gallery) ? d.gallery : []).forEach(g => {
+                const el = document.createElement("div"); el.className = "phone-card-item";
+                el.innerHTML = `<div class="phone-card-top"><span>🖼 ${escapeHtml(g.title || "Ảnh")}</span></div><div class="phone-card-text">${escapeHtml(g.desc || "")}</div>${g.caption ? `<div class="phone-card-sub">“${escapeHtml(g.caption)}”</div>` : ""}`;
+                area.appendChild(el);
+            });
+            const hist = loadHist(charName);
+            const ht = document.createElement("div"); ht.style.cssText = "font-size:11.5px;font-weight:700;margin-top:4px;";
+            ht.textContent = `🕰 Lịch sử Check Phone (${hist.length} bản):`;
+            area.appendChild(ht);
+            hist.forEach((h, idx) => {
+                const card = document.createElement("div"); card.className = "phone-card-item is-clickable";
+                card.innerHTML = `<div class="phone-card-top"><span>🎀 ${escapeHtml(h.savedAt)} ${pArchIdx === idx ? '<span class="phone-unread-dot">Đang xem</span>' : ''}</span></div><div class="phone-card-text">${escapeHtml(h.data?.mood || "...")}</div>`;
+                card.addEventListener("click", () => { pData = h.data; pArchIdx = idx; pApp = "home"; renderPhone(); });
+                area.appendChild(card);
+            });
+        }
+    }
+
+    async function fetchPhoneNow() {
+        if (pBusy || !activeRpChar) return;
+        const key = typeof getGoogleAiKey === "function" ? getGoogleAiKey() : "";
+        if (!key || (!key.startsWith("AIza") && !key.startsWith("AQ."))) {
+            phoneModal.classList.remove("open");
+            if (typeof openPlayerKeyModal === "function") openPlayerKeyModal();
+            return showToast("Hãy nhập Key Google AI trước để Check Phone nhé! 🔑");
+        }
+        pBusy = true; pThread = null;
+        if (phRefreshBtn) { phRefreshBtn.disabled = true; phRefreshBtn.textContent = "⏳ Đang mở khóa..."; }
+        document.getElementById("phScrollArea").innerHTML = `<div class="phone-loading"><img class="js-phone-custom-ico" src="${PHONE_ICON}" style="width:32px;height:32px;margin-bottom:8px;" alt=""><br>Đang tải đầy đủ tin nhắn NPC & ứng dụng của <b>${escapeHtml(activeRpChar.name)}</b>...</div>`;
+
+        try {
+            const p = typeof getPersona === "function" ? getPersona() : {};
+            const playerName = p.name || currentUser.name || "Người chơi";
+            const recentChat = (rpHistory || []).filter(m => !(m.role === "model" && String(m.text || "").trim().startsWith("⚠"))).slice(-10)
+                .map(m => `${m.role === "user" ? playerName : activeRpChar.name}: ${m.text}`).join("\n---\n");
+
+            const prompt =
+`Bạn là hệ điều hành mô phỏng điện thoại & mạng xã hội của nhân vật "${activeRpChar.name}" trong game nhập vai.
+[SYSTEM PROMPT CỦA NHÂN VẬT]:
+${currentSystemPrompt}
+
+[HỒ SƠ NGƯỜI CHƠI]: Tên: ${playerName}${p.gender ? ` | ${p.gender}` : ""}${p.bio ? ` | ${p.bio}` : ""}
+${currentRpMemory ? `[KÝ ỨC CHUYỂN SINH]: ${currentRpMemory}\n` : ""}
+[DIỄN BIẾN TRÒ CHUYỆN GẦN ĐÂY]:
+${recentChat || "(Mới bắt đầu)"}
+
+[QUY TẮC BẮT BUỘC — KHÔNG ĐƯỢC BỎ TRỐNG]:
+1. Phải điền ĐẦY ĐỦ 100% TẤT CẢ các mục bên dưới (tuyệt đối KHÔNG để mảng rỗng):
+   - "chats": BẮT BUỘC tạo **3 đến 4 cuộc trò chuyện với các NPC khác nhau** (KHÔNG tạo tin nhắn với ${playerName}, chỉ tạo NPC như bạn bè, đồng nghiệp, người thân trong truyện). Mỗi cuộc phải có "thread" gồm 3–4 tin nhắn qua lại. Dùng tên tự nhiên, KHÔNG ghi chú trong ngoặc đơn.
+   - "calls": Tạo **2 đến 3 cuộc gọi** với NPC.
+   - "social1" & "social2": Mỗi MXH tạo **2 đến 3 bài đăng** đầy đủ bình luận, khớp bối cảnh truyện.
+   - "bookApp": 2 trang nhật ký/truyện; "searches": 3 từ khóa; "notes": 2 ghi chú; "wallet": đủ số dư & giao dịch; "gallery": 2 ảnh.
+2. "timeText" chỉ ghi ngắn gọn đúng giờ (VD: "22:25"). "location" ghi ngắn gọn địa điểm.
+
+Trả về DUY NHẤT 1 JSON hợp lệ đúng cấu trúc:
+{
+  "timeText": "22:25",
+  "signalText": "5G",
+  "battery": "78%",
+  "dayWeather": "Thứ Bảy • Trời dịu mát",
+  "location": "Địa điểm ngắn",
+  "temp": "26°C",
+  "mood": "Câu tâm trạng đúng tính cách char",
+  "music": { "title": "Tên bài hát", "artist": "Ca sĩ" },
+  "social1": {
+    "appName": "Instagram", "iconEmoji": "📸", "handle": "@nick", "bio": "Bio", "stats": "1.2K theo dõi",
+    "posts": [
+      { "author": "Tên", "time": "1 giờ trước", "tag": "", "content": "Nội dung", "imageDesc": "Mô tả ảnh", "likes": "124", "comments": ["Bình luận 1", "Bình luận 2"] }
+    ]
+  },
+  "social2": {
+    "appName": "Confession", "iconEmoji": "🔥", "badge": "Hot", "subtitle": "Diễn đàn",
+    "posts": [
+      { "author": "Ẩn danh", "time": "20 phút trước", "tag": "Hot", "content": "Nội dung", "imageDesc": "", "likes": "312", "comments": ["Bình luận 1", "Bình luận 2"] }
+    ]
+  },
+  "bookApp": {
+    "appName": "Nhật ký", "badge": "VIP",
+    "entries": [{ "title": "Tiêu đề", "time": "Đêm qua", "content": "Nội dung" }]
+  },
+  "chats": [
+    {
+      "sender": "Tên NPC 1", "relation": "", "time": "21:40", "unread": true, "preview": "Tin nhắn mới nhất",
+      "thread": [
+        { "from": "npc", "time": "21:35", "text": "Câu 1" },
+        { "from": "char", "time": "21:38", "text": "Câu trả lời của ${activeRpChar.name}" },
+        { "from": "npc", "time": "21:40", "text": "Câu mới nhất" }
+      ]
+    }
+  ],
+  "searches": [{ "query": "Từ khóa", "time": "15 phút trước", "reason": "Lý do" }],
+  "notes": [{ "title": "Tiêu đề", "time": "Hôm nay", "content": "Nội dung" }],
+  "wallet": { "name": "Ví điện tử", "balance": "Số dư", "recent": "Giao dịch gần nhất" },
+  "calls": [{ "type": "incoming", "contact": "Tên NPC", "time": "20:10", "status": "Gọi đến 2 phút" }],
+  "gallery": [{ "title": "Tên ảnh", "desc": "Mô tả ảnh", "caption": "Chú thích" }]
+}`;
+
+            const { reply } = await callGeminiDirect(rpModelSelect ? rpModelSelect.value : "gemini-2.5-flash", {
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json" }
+            });
+
+            let parsed = null;
+            try { parsed = JSON.parse(reply.replace(/```json\s*/gi, "").replace(/```/g, "").trim()); } catch {}
+            if (!parsed) {
+                const f = reply.indexOf("{"), l = reply.lastIndexOf("}");
+                if (f !== -1 && l > f) { try { parsed = JSON.parse(reply.slice(f, l + 1)); } catch {} }
+            }
+            if (!parsed || isEmptyPhone(parsed)) throw new Error("Dữ liệu điện thoại trả về chưa đầy đủ, hãy bấm Check mới nhất lại nhé!");
+
+            pData = parsed;
+            pArchIdx = 0;
+            saveSnap(activeRpChar.name, parsed);
+            renderPhone();
+        } catch (err) {
+            document.getElementById("phScrollArea").innerHTML = `<div class="phone-loading">⚠ ${escapeHtml(err.message || "Lỗi kết nối")}<br><br><button type="button" class="btn sm" id="phRetryNowBtn">🔄 Thử lại ngay</button></div>`;
+            document.getElementById("phRetryNowBtn")?.addEventListener("click", fetchPhoneNow);
+        } finally {
+            pBusy = false;
+            if (phRefreshBtn) { phRefreshBtn.disabled = false; phRefreshBtn.textContent = "🔄 Check mới nhất"; }
+        }
+    }
+
+    function openPhonePro() {
+        if (!activeRpChar) return showToast("Hãy chọn một bông hoa để trò chuyện trước nhé!");
+        pThread = null; pApp = "home";
+        phoneModal.classList.add("open");
+        const cached = loadCur(activeRpChar.name);
+        if (cached && !isEmptyPhone(cached)) {
+            pData = cached; pArchIdx = 0; renderPhone();
+        } else {
+            localStorage.removeItem(getCurKey(activeRpChar.name));
+            fetchPhoneNow();
+        }
+    }
+
+    qhPhoneBtn?.addEventListener("click", () => { document.getElementById("rpGiftPhoneModal")?.classList.remove("open"); openPhonePro(); });
+    menuPhoneTile?.addEventListener("click", () => { document.getElementById("rpControlModal")?.classList.remove("open"); openPhonePro(); });
+    phRefreshBtn?.addEventListener("click", fetchPhoneNow);
+    phDockBar?.addEventListener("click", e => {
+        const btn = e.target.closest(".ph-dock-btn");
+        if (!btn) return;
+        pApp = btn.dataset.app || "home"; pThread = null; renderPhone();
+    });
+    phWipeBtn?.addEventListener("click", () => {
+        if (!activeRpChar) return;
+        if (!confirm(`Xóa sạch dữ liệu Check Phone của ${activeRpChar.name}?`)) return;
+        const c = activeRpChar.name;
+        localStorage.removeItem(getCurKey(c));
+        localStorage.removeItem(getHistKey(c));
+        localStorage.removeItem(smsLogKey(c));
+        localStorage.removeItem(callLogKey(c));
+        pData = null; pThread = null;
+        phoneModal.classList.remove("open");
+        showToast("🗑 Đã xóa sạch dữ liệu điện thoại!");
+    });
+})();
+</script> 
+<script>
+/* === ĐÚNG THIẾT LẬP NPC MẶC ĐỊNH TRONG SYSTEM PROMPT (MXH VẪN ĐÔNG NPC LẠ) === */
+(function enforceSystemNpcDesignOnly() {
+    if (typeof callGeminiDirect !== "function") return;
+    const _prev = callGeminiDirect;
+    callGeminiDirect = async function(model, payload) {
+        try {
+            const parts = payload?.contents?.[0]?.parts;
+            const raw = parts?.[0]?.text;
+            if (typeof raw === "string" && (
+                raw.includes("[THÂN PHẬN & SYSTEM PROMPT CỦA CHAR]") ||
+                raw.includes("[SYSTEM PROMPT CỦA NHÂN VẬT]:") ||
+                raw.includes("hệ điều hành mô phỏng điện thoại")
+            )) {
+                parts[0].text = raw + `\n\n[QUY TẮC VỀ NPC LẠ & NPC MẶC ĐỊNH TRONG SYSTEM PROMPT]:
+- Trên Mạng Xã Hội: cứ thoải mái tạo ĐÔNG NPC lạ (người qua đường, cư dân mạng, bạn học/đồng nghiệp khác, hóng hớt...) phù hợp bối cảnh truyện để bảng tin & bình luận thật xôm tụ tự nhiên!
+- Tuy nhiên, bất cứ khi nào có **NPC mặc định đã được nhắc/thiết lập trong System Prompt** xuất hiện (dù là nhắn tin/gọi điện trong Check Phone hay đăng bài/bình luận/rep comment trên Mạng Xã Hội): BẮT BUỘC phải tuân thủ 100% thiết lập của NPC đó trong System Prompt (đúng tên, tính cách, khẩu khí, cách xưng hô, vai vế và thái độ với nhân vật chính & người chơi, tuyệt đối không làm OOC!).`;
+            }
+        } catch {}
+        return await _prev(model, payload);
+    };
+})();
+</script>    
 </body>
 </html>
 
